@@ -4,19 +4,19 @@
       "path": ".",
     },
     {
-      "path": "./src/common",
+      "path": "./common",
     },
     {
-      "path": "./src/plugins",
+      "path": "./plugins",
     },
     {
-      "path": "./src/backend",
+      "path": "./backend",
     },
     {
-      "path": "./src/frontend",
+      "path": "./frontend",
     },
     {
-      "path": "./src/sketches",
+      "path": "./sketches",
     },
   ],
   "settings": {

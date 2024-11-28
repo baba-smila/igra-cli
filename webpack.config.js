@@ -5,7 +5,7 @@ const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
 
 const paths = {
-  commonAssets: path.resolve(__dirname, 'src/frontend/assets'),
+  commonAssets: path.resolve(__dirname, 'assets'),
 };
 const copy = {
   to:
