@@ -1,0 +1,186 @@
+{
+  "folders": [
+    {
+      "path": ".",
+    },
+    {
+      "path": "./src/common",
+    },
+    {
+      "path": "./src/plugins",
+    },
+    {
+      "path": "./src/backend",
+    },
+    {
+      "path": "./src/frontend",
+    },
+    {
+      "path": "./src/sketches",
+    },
+  ],
+  "settings": {
+    "git.ignoreLimitWarning": true,
+  },
+}
+// "launch": {
+//   "version": "0.2.0",
+//   "configurations": [
+//     {
+//       "name": "Backend",
+//       "request": "launch",
+//       "cwd": "${workspaceFolder}/src/backend",
+//       "command": "npm run start:dev",
+//       "type": "node-terminal",
+//       "sourceMaps": true,
+//       "smartStep": true,
+//       "outFiles": [
+//         "${workspaceFolder}/src/backend/dist/**/*.js"
+//       ],
+//       "resolveSourceMapLocations": [
+//         "${workspaceFolder}/src/backend/../**"
+//       ],
+//       "presentation": {
+//         "hidden": true,
+//         "group": "Backend",
+//       },
+//     },
+//     {
+//       "name": "launch",
+//       "type": "chrome",
+//       "request": "launch",
+//       "url": "http://localhost:3000",
+//       "webRoot": "${workspaceFolder}/src",
+//       "sourceMaps": true,
+//       "preLaunchTask": "delay",
+//       "presentation": {
+//         "order": 4,
+//         "hidden": true,
+//         "group": "Frontend"
+//       }
+//     },
+//     {
+//       "name": "sacred",
+//       "type": "node-terminal",
+//       "request": "launch",
+//       "cwd": "${workspaceFolder}/src/sketches",
+//       "command": "npm run dev sacred",
+//       "presentation": {
+//         "hidden": true,
+//         "group": "Frontend"
+//       }
+//     },
+//     {
+//       "name": "testing",
+//       "type": "node-terminal",
+//       "request": "launch",
+//       "cwd": "${workspaceFolder}/src/sketches",
+//       "command": "npm run dev testing",
+//       "presentation": {
+//         "hidden": true,
+//         "group": "Frontend"
+//       }
+//     },
+//   ],
+//   "compounds": [
+//     {
+//       "name": "Sacred",
+//       "configurations": [
+//         "Backend",
+//         "sacred",
+//         "launch"
+//       ],
+//       "stopAll": true,
+//       "presentation": {
+//         "order": 0,
+//         "group": "Frontend"
+//       }
+//     },
+//     {
+//       "name": "Testing",
+//       "configurations": [
+//         "testing",
+//         "launch"
+//       ],
+//       "stopAll": true,
+//       "presentation": {
+//         "order": 3,
+//         "group": "Frontend"
+//       }
+//     }
+//   ]
+// },
+// "tasks": {
+//   "version": "2.0.0",
+//   "tasks": [
+//     {
+//       "label": "Watch backend",
+//       "type": "shell",
+//       "command": "tsc -w -p ./src/backend",
+//       "group": {
+//         "kind": "build",
+//         "isDefault": true
+//       },
+//       "problemMatcher": [
+//         "$tsc-watch"
+//       ],
+//       "isBackground": true
+//     },
+//     {
+//       "label": "Watch sketches",
+//       "type": "shell",
+//       "command": "tsc -w -p ./src/sketches",
+//       "group": {
+//         "kind": "build",
+//         "isDefault": true
+//       },
+//       "problemMatcher": [
+//         "$tsc-watch"
+//       ],
+//       "isBackground": true
+//     },
+//     {
+//       "label": "delay",
+//       "type": "shell",
+//       "command": "sleep",
+//       "args": [
+//         "5"
+//       ],
+//       "presentation": {
+//         "close": true,
+//         "revealProblems": "onProblem",
+//         "reveal": "silent"
+//       },
+//       "group": {
+//         "kind": "none",
+//         "isDefault": false
+//       },
+//       "problemMatcher": []
+//     }
+//   ]
+// },
+// For WebGPU: 
+// "runtimeArgs": [
+//   "--enable-unsafe-webgpu",
+//   "--enable-features=Vulkan"
+// ],
+// {
+//   "name": "body",
+//   "type": "node-terminal",
+//   "request": "launch",
+//   "cwd": "${workspaceFolder}/src/sketches",
+//   "command": "npm run dev body",
+//   "presentation": {
+//     "hidden": true
+//   }
+// },
+// {
+//   "name": "playground",
+//   "type": "node-terminal",
+//   "request": "launch",
+//   "cwd": "${workspaceFolder}/src/sketches",
+//   "command": "npm run dev playground",
+//   "presentation": {
+//     "hidden": true
+//   }
+// },

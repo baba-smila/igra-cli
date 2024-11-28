@@ -1,0 +1,69 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "launch",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/..",
+      "sourceMaps": true,
+      "preLaunchTask": "delay",
+      "presentation": {
+        "order": 4,
+        "hidden": true,
+        "group": "Frontend"
+      }
+    },
+    {
+      "name": "sacred",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run dev sacred",
+      "presentation": {
+        "hidden": true,
+        "group": "Frontend"
+      }
+    },
+    {
+      "name": "demo",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run dev demo",
+      "presentation": {
+        "hidden": true,
+        "group": "Frontend"
+      }
+    },
+  ],
+  "compounds": [
+    {
+      "name": "Sacred",
+      "configurations": [
+        "backend",
+        "sacred",
+        "launch"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "order": 0,
+        "group": "Frontend"
+      }
+    },
+    {
+      "name": "Demo",
+      "configurations": [
+        "backend",
+        "demo",
+        "launch"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "order": 3,
+        "group": "Frontend"
+      }
+    }
+  ]
+}

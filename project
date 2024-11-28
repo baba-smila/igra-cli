@@ -1,0 +1,29 @@
+#!/bin/bash
+
+if [[ "$1" == "create" ]]
+then
+    PROJECT=$2
+
+    echo "Creating project $PROJECT..."
+
+    echo "Cleaning boilerplate..."
+    rm -rf src/boilerplate/dist
+
+    echo "Copying boilerplate..."
+    cp -r src/boilerplate projects/$PROJECT
+
+    echo "Naming project..."
+    WORKSPACE=projects/$PROJECT/$PROJECT.code-workspace
+    mv projects/$PROJECT/boilerplate.code-workspace $WORKSPACE
+    sed -i 's/boilerplate\/src/projects\/'$PROJECT'\/src/g' projects/$PROJECT/package.json
+    sed -i 's/boilerplate/'$PROJECT'/g' projects/$PROJECT/package.json
+
+    echo "Project $PROJECT created."
+
+    echo "Opening vscode..."
+    code $WORKSPACE
+else
+    cd projects/$2
+    npm run $1
+fi
+

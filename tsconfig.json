@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "module": "ES2022",
+    "esModuleInterop": true,
+    "target": "ES2022",
+    "moduleResolution": "node",
+    "sourceMap": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@sacredjs/common": [
+        "../../common/src"
+      ],
+      "@sacredjs/common/*": [
+        "../../common/src/*"
+      ],
+      "@sacredjs/body-recognition": [
+        "../../plugins/body-recognition/src"
+      ],
+      "@sacredjs/body-recognition/*": [
+        "../../plugins/body-recognition/src/*"
+      ],
+      "@sacredjs/audio-analysis": [
+        "../../plugins/audio-analysis/src"
+      ],
+      "@sacredjs/audio-analysis/*": [
+        "../../plugins/audio-analysis/src/*"
+      ],
+      "@sacredjs/frontend": [
+        "../../frontend/src"
+      ],
+      "@sacredjs/frontend/*": [
+        "../../frontend/src/*"
+      ],
+    },
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@sacredjs/common": [
+        "../../../common/src"
+      ],
+      "@sacredjs/common/*": [
+        "../../../common/src/*"
+      ],
+      "@sacredjs/frontend": [
+        "../../../frontend/src"
+      ],
+      "@sacredjs/frontend/*": [
+        "../../../frontend/src/*"
+      ],
+      "@sacredjs/body-recognition": [
+        "../../body-recognition/src"
+      ],
+      "@sacredjs/body-recognition/*": [
+        "../../body-recognition/src/*"
+      ],
+      "@sacredjs/audio-analysis": [
+        "../../audio-analysis/src"
+      ],
+      "@sacredjs/audio-analysis/*": [
+        "../../audio-analysis/src/*"
+      ],
+    },
+  }
+}

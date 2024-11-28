@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "attach",
+      "type": "chrome",
+      "request": "attach",
+      "url": "http://localhost:3001",
+      "webRoot": "${workspaceFolder}/src",
+      "sourceMaps": true
+    },
+    {
+      "name": "launch",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3001",
+      "webRoot": "${workspaceFolder}/src",
+      "sourceMaps": true,
+      "preLaunchTask": "delay",
+      // For WebGPU:
+      // "runtimeArgs": [
+      //   "--enable-unsafe-webgpu",
+      //   "--enable-features=Vulkan"
+      // ],
+      "presentation": {
+        "order": 4,
+        "hidden": true
+      }
+    },
+    {
+      "name": "rcontrol",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "presentation": {
+        "hidden": true
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Remote control",
+      "configurations": ["rcontrol", "launch"],
+      "stopAll": true,
+      "presentation": {
+        "order": 0
+      }
+    }
+  ]
+}
