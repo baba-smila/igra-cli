@@ -5,16 +5,19 @@ import {
   BodySegmenter,
 } from '@tensorflow-models/body-segmentation';
 import { Segmentation } from '@tensorflow-models/body-segmentation/dist/shared/calculators/interfaces/common_interfaces';
-import { Video } from '@sacredjs/common/video';
-import { TSRenderer } from '@sacredjs/body-recognition/TSRenderer';
-import { mergeDefaults } from '@sacredjs/common/merge';
+import { Video } from '@sacredjs/common/resources';
+import { TSRenderer } from '../TSRenderer';
+import { defaults } from '@sacredjs/common/defaults';
 import { RGBA } from '@sacredjs/frontend/color';
-import { BodySegmentationOptions } from './BodySegmentation.options';
+import { BodySegmentationOptions } from './BodySegmentation.types';
+import '@tensorflow/tfjs-core';
+import '@tensorflow/tfjs-backend-webgl';
+import '@mediapipe/selfie_segmentation';
 
-if (typeof ImageData == 'undefined') {
-  // @ts-ignore
-  global.ImageData = require('canvas').ImageData;
-}
+// if (typeof ImageData == 'undefined') {
+//   // @ts-ignore
+//   global.ImageData = require('canvas').ImageData;
+// }
 
 export type BodySegmentationData = {
   segments: Segmentation[];
@@ -25,7 +28,7 @@ export type BodySegmentationData = {
 export class BodySegmentation extends TSRenderer<BodySegmentationData> {
   //#region Constructor
   constructor(video: Video, options?: BodySegmentationOptions) {
-    super(mergeDefaults(options, BodySegmentationOptions), video);
+    super(defaults(options, BodySegmentationOptions), video);
   }
   //#endregion
 
@@ -45,15 +48,13 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
     if (!useServer) {
       const { model, runtime, modelType, modelConfig } = this.options;
 
-      await this.initVideo();
-
       this.segmenter = await createBodySegmenter(model, {
         runtime,
         modelType,
         ...modelConfig,
       });
 
-      this.video.onFrame.subscribe(() => this.update());
+      this.startInterval();
     }
 
     return this;
@@ -70,20 +71,15 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
     if (render) await this.renderSegmentation();
   }
 
-  getData(): BodySegmentationData {
+  async getData() {
     return {
       segments: this.segments,
-      image: this.context.getImageData(
-        0,
-        0,
-        this.dimensions.width,
-        this.dimensions.height,
-      ) as any,
+      image: this.context.getImageData(0, 0, this.width, this.height) as any,
       mask: this.mask,
     };
   }
 
-  setData(data: BodySegmentationData): void {
+  async setData(data: BodySegmentationData) {
     this.segments = data.segments;
     this.clear();
     this.context.putImageData(data.image, 0, 0);
@@ -118,7 +114,7 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
     this.clear();
     drawMask(
       this.canvas as any,
-      new ImageData(this.dimensions.width, this.dimensions.height),
+      new ImageData(this.width, this.height),
       this.mask,
       opacity,
       blurAmount,

@@ -1,16 +1,16 @@
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 
 export type ProjectionMappingOptions = {
-  enabled?: boolean;
+  enable?: boolean;
   multi?: boolean;
   editMode?: boolean;
   state?: any;
 };
 
 export const ProjectionMappingOptions: ProjectionMappingOptions = {
-  enabled: false,
+  enable: false,
   multi: false,
   editMode: true,
 };
 
-export type ProjectionMappingDisplay = (context: DrawingContext) => void;
+export type ProjectionMappingDisplay = (dContext: DrawingContext) => void;

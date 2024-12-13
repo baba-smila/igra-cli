@@ -1,6 +1,6 @@
 import { BindingParams } from '@tweakpane/core';
 import { SketchSettingsBase } from './SketchSettings';
-import { Path } from '../types/utils';
+import { Path, PathType } from '../types/utils';
 
 export type PaneOptionsBase = {
   expanded?: boolean;
@@ -15,8 +15,7 @@ export type SketchPaneOptions<TSettings extends SketchSettingsBase = any> =
   PaneOptionsBase & {
     hidden?: boolean;
     ignore?: Path<TSettings>[];
-    bindings?: PaneBindings<TSettings>;
-    pluginBindings?: PaneBindings<TSettings>[];
+    bindings?: PaneBindings<TSettings> | PaneBindings<TSettings>[];
     subPanes?: { [id: string]: SubPaneOptions<TSettings> };
   };
 
@@ -39,7 +38,12 @@ export type PaneButtons = PaneButtonsRow[];
 
 export type PaneBindingParams = BindingParams & { inherit?: boolean };
 export type PaneBindings<T extends object = any> = {
-  [path in Path<T>]?: PaneBindingParams;
+  [path in Path<T>]?: PathType<T, path> extends object
+    ? PaneObjectBindings<PathType<T, path>>
+    : PaneBindingParams;
 };
+export type PaneObjectBindings<T extends object = any> =
+  | PaneBindingParams
+  | (PaneBindingParams & PaneBindings<T>);
 // | PaneBindingParams
 // | ReplaceValuesWithArrays<T, PaneBindingParams>;

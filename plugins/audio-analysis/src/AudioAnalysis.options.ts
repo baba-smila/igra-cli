@@ -1,23 +1,17 @@
-import { AudioAnalyserOptions } from '@sacredjs/audio-analysis/analyser';
+import { AudioAnalyserOptions } from './analyser';
 import { PluginOptions } from '@sacredjs/frontend/sketch/plugins';
-import d from '@sacredjs/common/default';
-
-export type AudioAnalysisSource = 'microphone' | 'system' | 'file';
-export const AudioAnalysisSource: AudioAnalysisSource[] = [
-  'microphone',
-  'system',
-  'file',
-];
+import { AudioMappingOptions } from './mapping';
+import { AudioResourceOptions } from '@sacredjs/common/resources/audio';
+import d from '@sacredjs/common/defaults';
 
 export const AudioAnalysisOptions: AudioAnalysisOptions = {
-  ...d(AudioAnalyserOptions),
-  enabled: true,
-  source: 'microphone',
-  file: '',
+  ...d(AudioResourceOptions),
+  analysis: d(AudioAnalyserOptions),
+  mapping: d(AudioMappingOptions),
 };
 
 export type AudioAnalysisOptions = PluginOptions &
-  AudioAnalyserOptions & {
-    source?: AudioAnalysisSource;
-    file?: string;
+  AudioResourceOptions & {
+    analysis?: AudioAnalyserOptions;
+    mapping?: AudioMappingOptions;
   };

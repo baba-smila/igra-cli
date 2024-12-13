@@ -1,4 +1,4 @@
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 
 export function wavyCircle(
   { p }: DrawingContext,

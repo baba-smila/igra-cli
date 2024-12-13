@@ -2,10 +2,11 @@ import { PropsCtor } from '@sacredjs/common/types';
 
 const _primitiveTypes: Record<string, PropsCtor<Primitive>> = {};
 
+// TODO: Primitive should only be used for serializable data - consider creating a separate class for the inheritors
 export abstract class Primitive {
-  constructor() {
-    this.__primitive = this.constructor.name;
-  }
+  // constructor() {
+  //   this.__primitive = this.constructor.name;
+  // }
 
   __primitive: string;
 }

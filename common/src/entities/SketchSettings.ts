@@ -1,10 +1,8 @@
 import { Path } from '@sacredjs/common/types/utils';
-import { Dimensions } from '../types/Dimensions';
 
 export type SketchSettingsBase = {
   name: string; // Sketch name
   nickname?: string; // Custom nickname for specific environment
-  dimensions?: Dimensions;
 };
 
 export type SketchSettingsUpdate<
@@ -20,13 +18,15 @@ export type SketchSettingsUpdate<
 export class SketchSettingsChange<
   TSettings extends SketchSettingsBase = SketchSettingsBase,
 > {
-  constructor(path: string, value: any) {
+  constructor(path: string = '', value: any = null) {
     this.root = path.split('.')[0] as any;
     this.path = path as any;
     this.value = value;
   }
 
   affected(...paths: Path<TSettings>[]) {
+    if (!this.path) return true;
+
     return paths.some((path) => this.path.startsWith(path));
   }
 

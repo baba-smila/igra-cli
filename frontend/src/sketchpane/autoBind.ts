@@ -4,6 +4,7 @@ import { BindingApi, ContainerApi, MonitorBindingValue } from '@tweakpane/core';
 import '@sacredjs/common/extensions';
 import { SketchSettings } from '@sacredjs/frontend/sketch';
 import {
+  PaneObjectBindings,
   SketchSettingsChange,
   SketchSettingsChangeCallback,
 } from '@sacredjs/common/types';
@@ -32,14 +33,14 @@ export function autoBind<TSettings extends SketchSettings>(
   const include = options.subPanes?.[subPane]?.include;
   const ignore = [...globalIgnore, ...(options.ignore || [])];
 
-  const bindings = {
-    ...globalBindings,
-    ...options.bindings,
-  };
-
-  if (options.pluginBindings) {
-    for (const pluginBindings of options.pluginBindings) {
-      Object.assign(bindings, pluginBindings);
+  let bindingConfig: PaneBindings = globalBindings;
+  if (options.bindings) {
+    if (Array.isArray(options.bindings)) {
+      options.bindings.forEach((b) => {
+        bindingConfig = { ...bindingConfig, ...b };
+      });
+    } else {
+      bindingConfig = { ...bindingConfig, ...options.bindings };
     }
   }
 
@@ -47,17 +48,16 @@ export function autoBind<TSettings extends SketchSettings>(
     onChange(new SketchSettingsChange(path, value));
   };
 
-  let { firstObject, filtered, parentPath, inheritBindingParams } =
-    getFirstVars();
+  let { firstObject, filtered, parentPath, parentBindings } = getFirstVars();
 
   return createObjectBindings(
     firstObject,
     filtered,
     pane,
-    bindings,
+    bindingConfig,
     true,
     parentPath,
-    inheritBindingParams,
+    parentBindings,
   );
 
   function getFirstVars() {
@@ -66,7 +66,8 @@ export function autoBind<TSettings extends SketchSettings>(
     let primitives: [string, any][];
     let objects: [string, any][];
     let firstObject = settings;
-    let parentBindingParams: PaneBindingParams;
+    let currentBindings: PaneObjectBindings;
+    let parentBindings: PaneObjectBindings;
 
     do {
       const entries = Object.entries(filtered);
@@ -76,12 +77,13 @@ export function autoBind<TSettings extends SketchSettings>(
         const key = objects[0][0];
         firstObject = firstObject[key] as any;
         filtered = filtered[key] as any;
-        const bindingParams = getBindingParams(bindings, parentPath + key);
-        parentPath += key + '.';
-        parentBindingParams = getInheritBindingParams(
-          bindingParams,
-          parentBindingParams,
+        currentBindings = getBindings(
+          currentBindings ?? bindingConfig,
+          parentBindings,
+          parentPath + key,
         );
+        parentPath += key + '.';
+        parentBindings = getParentBindings(currentBindings, parentBindings);
       }
     } while (primitives.length == 0 && objects.length == 1);
 
@@ -89,7 +91,7 @@ export function autoBind<TSettings extends SketchSettings>(
       firstObject,
       filtered,
       parentPath,
-      inheritBindingParams: parentBindingParams,
+      parentBindings,
     };
   }
 
@@ -117,12 +119,12 @@ export function autoBind<TSettings extends SketchSettings>(
     obj: any,
     filter: any,
     parent: ContainerApi,
-    bindingConfig: PaneBindings,
+    bindingConfig: PaneObjectBindings,
     root = false,
     parentPath: string = '',
-    parentBindingParams?: PaneBindingParams,
+    parentBindings?: PaneObjectBindings,
   ): PaneBindingMap {
-    let bindings: { [path: string]: BindingApi } = {};
+    let bindingMap: { [path: string]: BindingApi } = {};
 
     const filtered = Object.entries(obj).filter(
       ([key]) => filter[key] !== undefined,
@@ -135,15 +137,15 @@ export function autoBind<TSettings extends SketchSettings>(
     for (const [key, value] of primitives) {
       const path = `${parentPath}${key}`;
 
-      let bindingParams = getBindingParams(bindingConfig, path);
+      let bindingParams = getBindings(bindingConfig, parentBindings, path);
 
-      if (parentBindingParams)
+      if (parentBindings)
         bindingParams = {
-          ...parentBindingParams,
-          ...(bindingParams || {}),
+          ...parentBindings,
+          ...bindingParams,
         } as PaneBindingParams;
 
-      bindings[parentPath + key] = addPrimitiveBinding(
+      bindingMap[parentPath + key] = addPrimitiveBinding(
         obj,
         key,
         value,
@@ -166,11 +168,12 @@ export function autoBind<TSettings extends SketchSettings>(
       for (const [key, obj] of objects) {
         const path = `${parentPath}${key}`;
 
-        const bindingParams = getBindingParams(bindingConfig, path);
-        const inheritBindingParams = getInheritBindingParams(
-          bindingParams,
-          parentBindingParams,
+        const currentBindings = getBindings(
+          bindingConfig,
+          parentBindings,
+          path,
         );
+        parentBindings = getParentBindings(currentBindings, parentBindings);
 
         const tab = tabs.pages.find((page) => page.title == key);
         const added = createObjectBindings(
@@ -180,13 +183,13 @@ export function autoBind<TSettings extends SketchSettings>(
           bindingConfig,
           false,
           path + '.',
-          inheritBindingParams,
+          parentBindings,
         );
 
         // Remove tab if no bindings were added
         if (!added) tabs.pages.splice(tabs.pages.indexOf(tab), 1);
         // Add bindings to the bindings object otherwise
-        else Object.assign(bindings, added);
+        else Object.assign(bindingMap, added);
       }
     }
     // Otherwise, recursively add folders
@@ -195,15 +198,12 @@ export function autoBind<TSettings extends SketchSettings>(
       for (const [key, obj] of objects) {
         const path = `${parentPath}${key}`;
 
-        const bindingParams = getBindingParams(bindingConfig, path);
-        const inheritBindingParams = getInheritBindingParams(
-          bindingParams,
-          parentBindingParams,
-        );
+        const bindingParams = getBindings(bindingConfig, parentBindings, path);
+        parentBindings = getParentBindings(bindingParams, parentBindings);
 
         let title = key;
         const numKey = parseInt(key);
-        if (!isNaN(numKey)) title = numKey.stringify();
+        if (!isNaN(numKey)) title = `[${numKey}]`;
 
         const folder = parent.addFolder({ title, expanded: false });
         const added = createObjectBindings(
@@ -213,14 +213,14 @@ export function autoBind<TSettings extends SketchSettings>(
           bindingConfig,
           false,
           path + '.',
-          inheritBindingParams,
+          parentBindings,
         );
 
         // Remove folder if no bindings were added
         if (!added) parent.remove(folder);
         // Add bindings to the bindings object otherwise
         else {
-          Object.assign(bindings, added);
+          Object.assign(bindingMap, added);
 
           parent.addBlade({
             view: 'separator',
@@ -229,46 +229,33 @@ export function autoBind<TSettings extends SketchSettings>(
       }
     }
 
-    return Object.entries(bindings).length ? bindings : null;
+    return Object.entries(bindingMap).length ? bindingMap : null;
   }
 
-  function getInheritBindingParams(
-    bindingParams: PaneBindingParams,
-    inheritBindingParams: PaneBindingParams,
-  ) {
+  function getParentBindings(
+    bindings: PaneObjectBindings,
+    parentBindings: PaneObjectBindings,
+  ): PaneObjectBindings {
     return {
-      ...(inheritBindingParams || {}),
-      ...(bindingParams?.inherit ? bindingParams : {}),
-    } as PaneBindingParams;
+      ...(parentBindings || {}),
+      ...(bindings?.inherit ? bindings : {}),
+    } as any;
   }
 
-  function getBindingParams(
-    bindingConfig: PaneBindings,
+  function getBindings(
+    bindingConfig: PaneObjectBindings,
+    parentBindings: PaneObjectBindings,
     propPath: string,
-    // parentType?: string,
-  ): PaneBindingParams {
-    const match = matchFromArray(propPath, 'end');
-    let specific = bindingConfig
-      ? Object.entries(bindingConfig).find(match)
-      : null;
+  ) {
+    const predicate = matchFromArray(propPath, 'end');
+    let match: [string, PaneObjectBindings] = Object.entries(
+      bindingConfig,
+    ).find(predicate) as any;
 
-    let global = Object.entries(globalBindings).find(match);
+    if (!match && parentBindings)
+      match = Object.entries(parentBindings).find(predicate) as any;
 
-    if (!specific && !global) {
-      // if (parentType) {
-      //   const split = propPath.split('.');
-      //   split[split.length - 2] = `<${parentType}>`;
-
-      //   return getBindingParams(bindingConfig, propPath);
-      // }
-
-      return {};
-    }
-
-    return {
-      ...(global?.[1] || {}),
-      ...(specific?.[1] || {}),
-    } as PaneBindingParams;
+    return match?.[1] ?? {};
   }
 
   function addPrimitiveBinding(
@@ -291,32 +278,30 @@ export function autoBind<TSettings extends SketchSettings>(
 
     let binding: BindingApi;
     if (value == null) obj[key] = ''; // Default to string if null
-    switch (typeof value) {
-      case 'number':
-        if (value.isFloat()) {
-          const magnitude = Math.floor(Math.log10(Math.abs(value)));
-          const step = Math.pow(10, magnitude - 2);
-          const max = Math.pow(10, magnitude + 1);
 
-          binding = parent.addBinding(obj, key, {
-            min: 0,
-            max,
-            step,
-            ...bindingParams,
-          });
-        } else {
-          binding = parent.addBinding(obj, key, {
-            min: 0,
-            max: 100,
-            step: 1,
-            ...bindingParams,
-          });
-        }
-        break;
-      default:
-        binding = parent.addBinding(obj, key, bindingParams);
-        break;
-    }
+    if (bindingParams?.options)
+      binding = parent.addBinding(obj, key, bindingParams);
+    else if (typeof value == 'number') {
+      if (value.isFloat()) {
+        const magnitude = Math.floor(Math.log10(Math.abs(value)));
+        const step = Math.pow(10, magnitude - 2);
+        const max = Math.pow(10, magnitude + 1);
+
+        binding = parent.addBinding(obj, key, {
+          min: 0,
+          max,
+          step,
+          ...bindingParams,
+        });
+      } else {
+        binding = parent.addBinding(obj, key, {
+          min: 0,
+          max: 100,
+          step: 1,
+          ...bindingParams,
+        });
+      }
+    } else binding = parent.addBinding(obj, key, bindingParams);
 
     if (textarea) initTextarea(binding, obj, key, path);
 

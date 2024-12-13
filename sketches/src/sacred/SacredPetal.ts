@@ -1,15 +1,15 @@
 import { Vector } from '@sacredjs/common/class';
 import { Angle } from '@sacredjs/common/class/Angle';
 import { applyStyle, applyTextStyle, Style } from '@sacredjs/frontend/style';
-import { SacredBase } from './SacredBase';
-import { SacredPetalOptions } from './types';
+import { Sacred } from './Sacred';
+import { SacredPetalOptions } from './Sacred.types';
 import { drawShape } from '@sacredjs/frontend/shape';
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 import { solveEquations } from '@sacredjs/frontend/equations';
 import { drawByEquations } from '@sacredjs/frontend/equations/drawEquations';
 
 export class SacredPetal<
-  TSacred extends SacredBase<TSacred, TSacredPetal> = any,
+  TSacred extends Sacred<TSacred, TSacredPetal> = any,
   TSacredPetal extends SacredPetal = any,
 > {
   constructor(
@@ -45,11 +45,11 @@ export class SacredPetal<
   neighbours: TSacredPetal[];
   style: Style;
 
-  drawChild(context: DrawingContext) {
-    const { p, d2 } = context;
+  drawChild(dContext: DrawingContext) {
+    const { d2 } = dContext;
     const { style, shape, radius } = this.options;
 
-    const styleResult = applyStyle(p, style, {
+    const styleResult = applyStyle(dContext, style, {
       groups: {
         node: [this.node, this.options.nodes],
         circle: [this.circle, this.options.circles],
@@ -64,36 +64,38 @@ export class SacredPetal<
       this.getEquationParams(styleResult.color.opacity),
     );
 
-    if (!eq.opacity?.number) return;
+    if (!eq.opacity?.first) return;
 
-    p.push();
+    d2.save();
 
     // Translation
     // Move to base position
-    p.translate(this.position.x, this.position.y);
+    d2.translate(this.position.x, this.position.y);
 
     // Rotation
     // Rotate according to base angle
-    p.rotate(this.angle.degrees);
+    d2.rotate(this.angle.radians);
 
     // Transform by draw equations
-    drawByEquations(context, eq, {
+    drawByEquations(dContext, eq, {
       color: styleResult.color,
       offsetAngle: this.angle,
     });
 
     // Draw shape
-    drawShape(context, shape, eq.radius?.number ?? radius);
+    drawShape(dContext, shape, eq.radius?.first ?? radius);
 
     // Display text label
-    if (style.text) {
-      if (applyTextStyle(p, style.text)) {
-        p.textAlign(p.CENTER, p.CENTER);
-        p.text(this.index, -25, 0, 50);
+    if (style.text?.enable) {
+      if (applyTextStyle(dContext, style.text)) {
+        d2.textAlign = 'center';
+        d2.textBaseline = 'middle';
+        const index = this.index.toString();
+        d2.fillText(index, d2.measureText(index).width / 2, 0);
       }
     }
 
-    p.pop();
+    d2.restore();
   }
 
   private getEquationParams(opacity?: number): object {
@@ -104,7 +106,9 @@ export class SacredPetal<
       radius,
       diameter: radius * 2,
       audio: this.parent.audioAnalyser.regions,
-      ...this,
+      circle: this.circle,
+      node: this.node,
+      index: this.index,
     };
   }
 
@@ -115,11 +119,11 @@ export class SacredPetal<
       this.getEquationParams(radius),
     );
 
-    return eq.base.offset.number + eq.offset.number;
+    return eq.base.offset.first + eq.offset.first;
   }
 
-  drawMother(context: DrawingContext) {
-    const { p } = context;
+  drawMother(dContext: DrawingContext) {
+    const { p } = dContext;
     const { style, radius, shape } = this.parent.options.motherPetalOptions;
     const { opacity } = style;
 
@@ -130,13 +134,13 @@ export class SacredPetal<
       ...this,
     });
 
-    const { color } = applyStyle(context.p, style, {
+    const { color } = applyStyle(dContext, style, {
       position: this.index,
       length: this.parent.motherPetals.length,
     });
 
     color.setOpacity(opacity).fill(p);
 
-    drawShape(context, shape, calculations.radius.number ?? radius);
+    drawShape(dContext, shape, calculations.radius.first ?? radius);
   }
 }

@@ -14,6 +14,7 @@ declare global {
   }
 }
 // TODO: Add possibility to use functions in equations
+// TODO: Improve performance of equations
 const _cache: { [key: string]: Equation } = {};
 String.prototype.toEquation = function (this: string) {
   if (_cache[this]) return _cache[this];

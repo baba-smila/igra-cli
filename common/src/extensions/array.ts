@@ -4,8 +4,9 @@ import _ from 'lodash';
 declare global {
   interface Array<T> {
     distinct(): T[];
-    toObject<K extends string | number | symbol = string>(
-      keySelector?: (item: T) => K,
+    toObject<K extends string | number | symbol = string, V = any>(
+      keySelector?: (item: T, index?: number) => K,
+      valueSelector?: (item: T, index?: number) => V,
     ): Record<K, T>;
   }
 }
@@ -130,8 +131,15 @@ Array.prototype.distinct = function (this: any[]) {
   return [...new Set(this)];
 };
 
-Array.prototype.toObject = function (this: any[], keySelector = null) {
+Array.prototype.toObject = function (
+  this: any[],
+  keySelector = null,
+  valueSelector = null,
+) {
   return Object.fromEntries(
-    this.map((v) => [keySelector ? keySelector(v) : v, v]),
+    this.map((v, i) => [
+      keySelector ? keySelector(v, i) : v,
+      valueSelector ? valueSelector(v, i) : v,
+    ]),
   );
 };

@@ -1,27 +1,28 @@
-import { SacredOptions } from 'sacred/types';
+import { SacredOptions } from 'sacred/Sacred.types';
 import { BodyDrawingOptions } from 'drawing/BodyDrawing';
 import { Composition } from '@sacredjs/frontend/composition';
 import { SacredTypes } from './registry';
 import { SketchSettings } from '@sacredjs/frontend/sketch';
 import { BodyRecognitionPlugin } from '@sacredjs/body-recognition';
 import { AudioAnalysisPlugin } from '@sacredjs/audio-analysis';
-import d from '@sacredjs/common/default';
-import { Ctor } from '@sacredjs/common/types';
+import d from '@sacredjs/common/defaults';
+import { PluginSettings } from '@sacredjs/frontend/sketch/plugins';
 
 export type SacredPlugins = {
-  body: Ctor<BodyRecognitionPlugin>;
-  audio: Ctor<AudioAnalysisPlugin>;
+  body: BodyRecognitionPlugin;
+  audio: AudioAnalysisPlugin;
 };
 
 export type SacredSettings<TOptions extends SacredOptions = SacredOptions> =
-  SketchSettings<SacredPlugins> & {
-    sacred: TOptions & {
-      type: SacredTypes;
-      drawBody?: BodyDrawingOptions;
-      composition?: Composition;
-      amount: number;
+  PluginSettings<SacredPlugins> &
+    SketchSettings & {
+      sacred: TOptions & {
+        type: SacredTypes;
+        drawBody?: BodyDrawingOptions;
+        composition?: Composition;
+        amount: number;
+      };
     };
-  };
 
 export const SacredSettings: SacredSettings = {
   ...d(SketchSettings),
@@ -30,7 +31,7 @@ export const SacredSettings: SacredSettings = {
     type: 'FruitOfLife',
   },
   audio: {
-    enabled: true,
-    type: 'microphone',
+    enable: true,
+    source: 'microphone',
   },
 };

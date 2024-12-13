@@ -47,7 +47,7 @@
 // };
 
 // export function drawNoisyGrid(
-//   context: DrawingContext,
+//   dContext: DrawingContext,
 //   audioAnalyser: AudioAnalyser,
 //   width: number,
 //   height: number,

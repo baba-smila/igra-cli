@@ -1,9 +1,12 @@
 import { RendererOptions, Renderer } from '@sacredjs/common/class/Renderer';
 import { isServer } from '@sacredjs/common/state';
-import { Video } from '@sacredjs/common/video';
+import { Video } from '@sacredjs/common/resources';
+
+export type TSBackend = 'webgl' | 'webgpu' | 'cpu' | 'gpu';
+export const TSBackend: TSBackend[] = ['webgl', 'webgpu', 'cpu', 'gpu'];
 
 export type TSRendererOptions = RendererOptions & {
-  backend?: 'webgl' | 'webgpu' | 'cpu' | 'gpu';
+  backend?: TSBackend;
 };
 
 export const TSRendererOptions: TSRendererOptions = {

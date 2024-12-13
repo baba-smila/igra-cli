@@ -395,7 +395,6 @@ class BezierMap extends Surface {
     // had to clear for 1.9
     pOutput.clear();
 
-    // TODO - no need to create this every time... (?)
     // for some reason didn't work in the ProjectionMapper class...
     let theShader = pOutput.createShader(vert, frag);
 

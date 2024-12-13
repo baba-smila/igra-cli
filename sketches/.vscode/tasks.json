@@ -2,22 +2,9 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Watch backend",
+      "label": "Watch Sketches",
       "type": "shell",
-      "command": "tsc -w -p ./src/backend",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "problemMatcher": [
-        "$tsc-watch"
-      ],
-      "isBackground": true
-    },
-    {
-      "label": "Watch sketches",
-      "type": "shell",
-      "command": "tsc -w -p ./src/sketches",
+      "command": "tsc -w",
       "group": {
         "kind": "build",
         "isDefault": true

@@ -1,67 +1,73 @@
-import { SacredLineOptions, SacredPetalOptions } from './types';
+import { SacredLineOptions, SacredPetalOptions } from './Sacred.types';
 import { alternateArrays, zipArrays } from '@sacredjs/common/extensions/array';
 import { applyStrokeStyle } from '@sacredjs/frontend/style';
 import '@sacredjs/common/extensions';
-import { SacredBase } from './SacredBase';
+import { Sacred } from './Sacred';
 import { SacredPetal } from './SacredPetal';
 import { Vector } from '@sacredjs/common/class';
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 
 export class SacredLines {
-  constructor(parent: SacredBase) {
+  constructor(parent: Sacred) {
     this.parent = parent;
   }
 
-  parent: SacredBase;
+  parent: Sacred;
 
   draw(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
   ) {
-    const { p } = context;
-    const { style, strategy, neighbours, externalCircles, enabled, zero } =
+    const { p } = dContext;
+    const { style, strategy, neighbours, externalCircles, enable, zero } =
       lineOptions;
 
-    if (!enabled) return;
+    if (!enable) return;
 
     p.noFill();
-    applyStrokeStyle(p, style);
+    applyStrokeStyle(dContext, style);
 
-    if (zero) this.drawZero(context, petals, lineOptions, petalOptions);
+    if (zero) this.drawZero(dContext, petals, lineOptions, petalOptions);
 
     switch (strategy) {
       case 'all':
-        if (!zero) this.drawZero(context, petals, lineOptions, petalOptions);
+        if (!zero) this.drawZero(dContext, petals, lineOptions, petalOptions);
         if (neighbours)
-          this.drawNeighbours(context, petals, lineOptions, petalOptions);
+          this.drawNeighbours(dContext, petals, lineOptions, petalOptions);
         else throw new Error('Not implemented');
         break;
       case 'node':
       case 'circle':
         if (neighbours) {
           this.drawNeighbourGroups(
-            context,
+            dContext,
             petals,
             lineOptions,
             petalOptions,
             strategy,
           );
         } else {
-          this.drawGroups(context, petals, lineOptions, petalOptions, strategy);
+          this.drawGroups(
+            dContext,
+            petals,
+            lineOptions,
+            petalOptions,
+            strategy,
+          );
         }
         break;
     }
 
     if (externalCircles) {
       for (let circle = 0; circle < externalCircles.amount; circle++) {
-        applyStrokeStyle(p, externalCircles.style, {
+        applyStrokeStyle(dContext, externalCircles.style, {
           position: circle,
           length: externalCircles.amount,
         });
         this.drawGroup(
-          context,
+          dContext,
           petals,
           lineOptions,
           petalOptions,
@@ -74,7 +80,7 @@ export class SacredLines {
   }
 
   private drawZero(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -82,7 +88,7 @@ export class SacredLines {
     const petal = petals[0];
 
     this.drawNeighbours(
-      context,
+      dContext,
       [petal],
       lineOptions,
       petalOptions,
@@ -91,20 +97,20 @@ export class SacredLines {
   }
 
   private drawNeighbours(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
     alternate: boolean | 'invert' = false,
   ) {
-    applyStrokeStyle(context.p, lineOptions.style);
+    applyStrokeStyle(dContext, lineOptions.style);
 
     petals.forEach((petal) => {
       petal.neighbours.forEach((neighbour, index) => {
         if (alternate && (index + (alternate == 'invert' ? 0 : 1)) % 2 == 0)
           return;
         this.drawLines(
-          context,
+          dContext,
           [petal, neighbour],
           lineOptions,
           petalOptions,
@@ -115,7 +121,7 @@ export class SacredLines {
   }
 
   private drawGroups(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -128,12 +134,12 @@ export class SacredLines {
       petalOptions[`${group}s`] - (group == 'circle' && !neighbours ? 1 : 0);
       index += alternate ? 2 : 1
     ) {
-      this.drawGroup(context, petals, lineOptions, petalOptions, group, index);
+      this.drawGroup(dContext, petals, lineOptions, petalOptions, group, index);
     }
   }
 
   private drawGroup(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -142,12 +148,12 @@ export class SacredLines {
     additionalOffset = 0,
   ) {
     petals = petals.filter((petal) => petal[group] === id);
-    applyStrokeStyle(context.p, lineOptions.style, {
+    applyStrokeStyle(dContext, lineOptions.style, {
       position: id - 1,
       length: petalOptions[`${group}s`] - 1,
     }); // Not zero based
     this.drawLines(
-      context,
+      dContext,
       petals,
       lineOptions,
       petalOptions,
@@ -157,7 +163,7 @@ export class SacredLines {
   }
 
   private drawNeighbourGroups(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -170,7 +176,7 @@ export class SacredLines {
       id += alternate ? 2 : 1
     ) {
       this.drawNeighbourGroup(
-        context,
+        dContext,
         petals,
         lineOptions,
         petalOptions,
@@ -180,7 +186,7 @@ export class SacredLines {
     }
   }
   private drawNeighbourGroup(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -202,7 +208,7 @@ export class SacredLines {
 
       if (neighbourPetals.length == 0) return;
 
-      applyStrokeStyle(context.p, style, {
+      applyStrokeStyle(dContext, style, {
         position: id,
         length: groups,
         zeroBased: false,
@@ -227,7 +233,7 @@ export class SacredLines {
         : neighbourPetals;
 
       this.drawLines(
-        context,
+        dContext,
         arrFunc(first, second),
         lineOptions,
         petalOptions,
@@ -235,7 +241,7 @@ export class SacredLines {
       );
       if (bothWays)
         this.drawLines(
-          context,
+          dContext,
           arrFunc(second, first),
           lineOptions,
           petalOptions,
@@ -245,21 +251,21 @@ export class SacredLines {
   }
 
   private drawLines(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
     circular: boolean,
     additionalOffset = 0,
   ) {
-    const { p } = context;
+    const { p } = dContext;
     const { radius } = petalOptions;
     const { vertex } = lineOptions;
     const vertexFunc = vertex === 'curved' ? 'curveVertex' : 'vertex';
     const baseOffset = lineOptions.baseOffset.calculate({
       radius,
       diameter: radius * 2,
-    }).number;
+    }).first;
     const drawn: { [key: number]: { [key: number]: boolean } } = {};
     let lastPetal: SacredPetal;
 
@@ -280,14 +286,14 @@ export class SacredLines {
         drawn[lastPetal.index][petal.index] = true;
       }
 
-      this.drawLine(context, petal, vertexFunc, baseOffset, additionalOffset);
+      this.drawLine(dContext, petal, vertexFunc, baseOffset, additionalOffset);
 
       lastPetal = petal;
     }
 
     if (circular) {
       this.drawLine(
-        context,
+        dContext,
         petals[0],
         vertexFunc,
         baseOffset,
@@ -296,14 +302,14 @@ export class SacredLines {
 
       if (vertex == 'curved') {
         this.drawLine(
-          context,
+          dContext,
           petals[1],
           'curveVertex',
           baseOffset,
           additionalOffset,
         );
         this.drawLine(
-          context,
+          dContext,
           petals[2],
           'curveVertex',
           baseOffset,
@@ -316,13 +322,13 @@ export class SacredLines {
   }
 
   private drawLine(
-    context: DrawingContext,
+    dContext: DrawingContext,
     petal: SacredPetal,
     vertexFunc: string,
     baseOffset: number,
     additionalOffset: number,
   ) {
-    const { p } = context;
+    const { p } = dContext;
     const petalOffset = petal.getOffset();
     baseOffset = petal.isMain ? 0 : baseOffset;
 

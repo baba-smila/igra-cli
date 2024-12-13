@@ -1,5 +1,4 @@
 import $ from 'jquery';
-import { Dimensions } from '@sacredjs/common/types';
 
 export function equationTextArea(
   input: HTMLTextAreaElement | HTMLInputElement,
@@ -62,22 +61,6 @@ export function equationTextArea(
   });
 }
 
-export async function tryThenOnBodyClick(callback: () => Promise<void>) {
-  try {
-    return await callback();
-  } catch {
-    return await onBodyClick(callback);
-  }
-}
-
-export async function onBodyClick(callback: () => void) {
-  return new Promise<void>((resolve) => {
-    $('body').one('click', () => {
-      resolve(callback());
-    });
-  });
-}
-
 export function onKeyUp(
   key: KeyboardKeys,
   callback: () => void,
@@ -92,12 +75,17 @@ export function onKeyUp(
   return handler;
 }
 
-export function createVideoElement(dimensions: Dimensions) {
+export function createVideoElement(width: number, height: number) {
   const element = document.createElement('video');
-  element.width = dimensions.width;
-  element.height = dimensions.height;
+
+  element.width = width;
+  element.height = height;
 
   return element;
+}
+
+export function documentReady() {
+  return new Promise((resolve) => $(resolve));
 }
 
 export type KeyboardKeys =

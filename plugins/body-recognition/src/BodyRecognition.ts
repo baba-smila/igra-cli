@@ -1,15 +1,17 @@
 import '@tensorflow/tfjs-core';
 // import * as tf from '@tensorflow/tfjs';
-import { BodyRecognitionData } from './types';
 import { BodySegmentation } from './bodySegmentation/BodySegmentation';
 import { PoseDetection } from './poseDetection/PoseDetection';
-import { HandDetection } from './handDetection';
-import { mergeDefaults } from '@sacredjs/common/merge';
-import { Video, Camera } from '@sacredjs/common/video';
-import { TSRenderer } from '@sacredjs/body-recognition/TSRenderer';
+import { defaults } from '@sacredjs/common/defaults';
+import { Video, Camera } from '@sacredjs/common/resources';
 import { PluginAPI } from '@sacredjs/frontend/sketch/plugins';
-import { BodyRecognitionOptions } from './BodyRecognition.options';
+import {
+  BodyRecognitionData,
+  BodyRecognitionOptions,
+} from './BodyRecognition.types';
+import { Updatable } from '@sacredjs/common/class/Updatable';
 
+// TODO: Split frontend and backend body recognition
 //#region Quick creation
 export async function createBodyRecognition(
   options?: BodyRecognitionOptions,
@@ -25,27 +27,29 @@ export async function createBodyRecognition(
 }
 //#endregion
 
+// TODO: Generify body recognition
 export class BodyRecognition
-  extends TSRenderer<BodyRecognitionData>
+  extends Updatable<BodyRecognitionData>
   implements PluginAPI
 {
   //#region Constructor
-  constructor(video: Video, options?: BodyRecognitionOptions) {
-    super(mergeDefaults(options, BodyRecognitionOptions), video, 'body');
+  constructor(
+    public video: Video,
+    options?: BodyRecognitionOptions,
+  ) {
+    super(defaults(options, BodyRecognitionOptions), 'body');
   }
   //#endregion
 
   async dispose() {
-    super.dispose();
-
-    this.video.dispose();
+    await super.dispose();
+    await this.segmentation?.dispose();
+    await this.poseDetection?.dispose();
   }
 
   //#region Fields
-
   segmentation: BodySegmentation;
   poseDetection: PoseDetection;
-  handDetection: HandDetection;
   declare options: BodyRecognitionOptions;
   //#endregion
 
@@ -55,11 +59,9 @@ export class BodyRecognition
 
     const useServer = !!this.options.useServer;
 
-    if (!useServer) await this.initVideo();
+    const { segmentation, poseDetection } = this.options;
 
-    const { segmentation, poseDetection, handDetection } = this.options;
-
-    if (segmentation.enabled) {
+    if (segmentation.enable) {
       this.segmentation = await new BodySegmentation(
         this.video,
         segmentation,
@@ -68,7 +70,7 @@ export class BodyRecognition
       this.segmentation.onDataUpdated.subscribe(() => this.updateData());
       this.segmentation.onUpdated.subscribe(() => this.onUpdated.next());
     }
-    if (poseDetection?.enabled) {
+    if (poseDetection?.enable) {
       this.poseDetection = await new PoseDetection(
         this.video,
         poseDetection,
@@ -77,43 +79,23 @@ export class BodyRecognition
       this.poseDetection.onDataUpdated.subscribe(() => this.updateData());
       this.poseDetection.onUpdated.subscribe(() => this.onUpdated.next());
     }
-    if (handDetection?.enabled) {
-      this.handDetection = await new HandDetection(
-        this.video,
-        handDetection,
-      ).init(useServer);
-
-      this.handDetection.onDataUpdated.subscribe(() => this.updateData());
-      this.handDetection.onUpdated.subscribe(() => this.onUpdated.next());
-    }
 
     return this;
   }
 
-  protected getData() {
+  async getData() {
     return {
-      segmentation: this.segmentation?.getData(),
-      poseDetection: this.poseDetection?.getData(),
-      handDetection: this.handDetection?.getData(),
-    };
+      segmentation: await this.segmentation?.getData(),
+      poseDetection: await this.poseDetection?.getData(),
+    } as BodyRecognitionData;
   }
 
   //#endregion
 
   //#region Update
-  protected setData(data: BodyRecognitionData) {
+  async setData(data: BodyRecognitionData) {
     if (this.segmentation) this.segmentation.setData(data.segmentation);
     if (this.poseDetection) this.poseDetection.setData(data.poseDetection);
-    if (this.handDetection) this.handDetection.setData(data.handDetection);
-  }
-
-  async render() {
-    // const { segmentation, poseDetection, handDetection } = this.options;
-    // tf.engine().startScope();
-    // if (segmentation?.enabled) this.segmentation.update();
-    // if (poseDetection?.enabled) this.poseDetection.update();
-    // if (handDetection?.enabled) this.handDetection.update();
-    // tf.engine().endScope();
   }
   //#endregion
 }

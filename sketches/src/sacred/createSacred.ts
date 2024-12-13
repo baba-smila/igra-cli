@@ -1,16 +1,16 @@
 import { BodyRecognition } from '@sacredjs/body-recognition';
 import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
-import { SacredBase } from './SacredBase';
+import { Sacred } from './Sacred';
 import { Vector } from '@sacredjs/common/class/Vector';
 import { random } from 'lodash';
 import { Ctor } from '@sacredjs/common/types';
 import { SacredSettings } from './SacredSettings';
 
-export function createSacred<T extends SacredBase>(
+export function createSacred<T extends Sacred>(
   type: Ctor<T>,
   width: number,
   height: number,
-  previous: SacredBase[],
+  previous: Sacred[],
   settings: SacredSettings,
   audioAnalyser: AudioAnalyser,
   bodyRecognition: BodyRecognition,
@@ -34,11 +34,11 @@ export function createSacred<T extends SacredBase>(
   return newSacreds;
 }
 
-export function intervalCreateSacred<T extends SacredBase>(
+export function intervalCreateSacred<T extends Sacred>(
   type: Ctor<T>,
   width: number,
   height: number,
-  sacreds: SacredBase[],
+  sacreds: Sacred[],
   settings: SacredSettings,
   audioAnalyser: AudioAnalyser,
   bodyRecognition: BodyRecognition,

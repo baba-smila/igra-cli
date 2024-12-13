@@ -70,11 +70,24 @@ function hue2rgb(p: number, q: number, t: number): number {
 }
 
 export function hexToRgba(hex: string) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const a = parseInt(hex.slice(7, 9) || 'ff', 16);
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})?$/i.exec(
+    hex,
+  );
+
+  if (!result) throw new Error('Invalid HEX color');
+
+  const r = parseInt(result[1], 16);
+  const g = parseInt(result[2], 16);
+  const b = parseInt(result[3], 16);
+  const a = result[4] ? parseInt(result[4], 16) : 1;
+
   return { r, g, b, a };
+
+  // const r = parseInt(hex.slice(1, 3), 16);
+  // const g = parseInt(hex.slice(3, 5), 16);
+  // const b = parseInt(hex.slice(5, 7), 16);
+  // const a = parseInt(hex.slice(7, 9) || 'ff', 16);
+  // return { r, g, b, a };
 }
 
 export function rgbaToHex(r: number, g: number, b: number, a: number) {

@@ -1,5 +1,4 @@
-export type Dimensions = {
-  width: number;
-  height: number;
-  units?: 'px' /*Default*/ | 'cm' | 'mm' | 'in' | 'm' | 'ft';
+export const DefaultDimensions = {
+  width: 1024,
+  height: 768,
 };

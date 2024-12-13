@@ -1,17 +1,17 @@
-import { Module } from '@nestjs/common';
-import { BodyRecognitionGateway } from 'gateways/BodyRecognition.gateway';
+import { Module, Provider } from '@nestjs/common';
 import { SketchSettingsGateway } from 'gateways/SketchSettings.gateway';
-import { SketchSettingsService } from 'services/Sketch.service';
-import { SketchPresetsService } from 'services/SketchPresets.service';
+import { SketchSettingsService } from './services/Sketch.service';
+import { SketchPresetsService } from './services/SketchPresets.service';
+import { pluginProviders } from './plugins';
 
 @Module({
   imports: [],
 
   providers: [
-    SketchPresetsService,
     SketchSettingsService,
-    BodyRecognitionGateway,
+    SketchPresetsService,
     SketchSettingsGateway,
+    ...pluginProviders,
   ],
 })
 export class AppModule {}

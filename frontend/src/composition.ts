@@ -1,3 +1,5 @@
+import { DrawingContext } from '@sacredjs/frontend/dContext';
+
 export type Composition = {
   timing: 'before' | 'after';
   operation?: GlobalCompositeOperation;
@@ -61,10 +63,24 @@ export const CompositeOperation: CompositeOperation[] = [
 ];
 
 export function compose(
-  context: CanvasRenderingContext2D,
+  dContext: DrawingContext,
   composition: Composition,
-  timing: 'before' | 'after',
+  drawMask: () => void,
+  draw: () => void,
 ) {
-  if (composition.timing == timing && composition.operation)
-    context.globalCompositeOperation = composition.operation;
+  const { d2 } = dContext;
+
+  if (composition.timing == 'before') {
+    drawMask();
+    if (composition.operation)
+      d2.globalCompositeOperation = composition.operation;
+  }
+
+  draw();
+
+  if (composition.timing == 'after') {
+    if (composition.operation)
+      d2.globalCompositeOperation = composition.operation;
+    drawMask();
+  }
 }

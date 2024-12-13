@@ -1,5 +1,5 @@
 import { AudioAnalyser } from '@sacredjs/audio-analysis';
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 import _ from 'lodash';
 import { applyStrokeStyle } from '@sacredjs/frontend/style';
 import { math } from 'canvas-sketch-util';
@@ -12,9 +12,9 @@ export class Mouth {
   lipCurl: number = 0; // Curvature for expressive sounds
   smoothnessFactor: number = 0.8; // Controls smooth transitions
 
-  constructor(context: DrawingContext, audioAnalyser: AudioAnalyser) {
+  constructor(dContext: DrawingContext, audioAnalyser: AudioAnalyser) {
     this.audioAnalyser = audioAnalyser;
-    this.context = context;
+    this.dContext = dContext;
 
     this.audioAnalyser?.onUpdated.subscribe(() => {
       this.updateMouth();
@@ -22,7 +22,7 @@ export class Mouth {
   }
 
   private audioAnalyser: AudioAnalyser;
-  private context: DrawingContext;
+  private dContext: DrawingContext;
 
   // Method to process frequency data into mouth movements
   public updateMouth(): void {
@@ -57,11 +57,11 @@ export class Mouth {
 
   // Draw the mouth using bezier curves for complex and smooth shapes
   public draw(x: number, y: number): void {
-    const p = this.context.p;
+    const p = this.dContext.p;
 
     p.push();
 
-    applyStrokeStyle(p, {
+    applyStrokeStyle(this.dContext, {
       color: 'black',
       weight: 10,
     });

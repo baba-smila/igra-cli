@@ -1,5 +1,6 @@
-import { applyStyle, Style } from '@sacredjs/frontend/style';
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
+
+// TODO: Add more shapes
 
 export type Shape =
   | 'circle'
@@ -25,78 +26,70 @@ export const Shapes: Shape[] = [
 ];
 
 export function drawShape(
-  context: DrawingContext,
+  dContext: DrawingContext,
   shape: Shape,
   radius: number,
-  style: Style = null,
 ) {
-  if (style) applyStyle(context.p, style);
-
   switch (shape) {
     case 'circle':
-      drawCircle(context, radius);
+      drawCircle(dContext, radius);
       break;
     case 'square':
-      drawSquare(context, radius);
+      drawSquare(dContext, radius);
       break;
     case 'triangle':
-      drawPolygon(context, 3, radius);
+      drawPolygon(dContext, 3, radius);
       break;
     case 'pentagon':
-      drawPolygon(context, 5, radius);
+      drawPolygon(dContext, 5, radius);
       break;
     case 'hexagon':
-      drawPolygon(context, 6, radius);
+      drawPolygon(dContext, 6, radius);
       break;
     case 'heptagon':
-      drawPolygon(context, 7, radius);
+      drawPolygon(dContext, 7, radius);
       break;
     case 'octagon':
-      drawPolygon(context, 8, radius);
+      drawPolygon(dContext, 8, radius);
       break;
     case 'nonagon':
-      drawPolygon(context, 9, radius);
+      drawPolygon(dContext, 9, radius);
       break;
     case 'decagon':
-      drawPolygon(context, 10, radius);
+      drawPolygon(dContext, 10, radius);
       break;
   }
 }
 
-function drawCircle(
-  { p }: DrawingContext,
-
-  radius: number,
-) {
-  p.ellipse(0, 0, radius * 2, radius * 2);
+function drawCircle({ d2 }: DrawingContext, radius: number) {
+  d2.beginPath();
+  d2.arc(0, 0, radius, 0, 2 * Math.PI);
+  d2.fill();
 }
 
 export function drawPolygon(
-  { p }: DrawingContext,
-
+  { d2 }: DrawingContext,
   sides: number,
   radius: number,
 ) {
   if (sides < 3) return; // A polygon must have at least 3 sides
 
-  const angle = (2 * Math.PI) / sides;
+  const angle = (2 * Math.PI) / sides; // The angle between each vertex
 
-  p.beginShape();
+  d2.beginPath();
   for (let i = 0; i < sides; i++) {
     const px = radius * Math.cos(i * angle);
     const py = radius * Math.sin(i * angle);
-    p.vertex(px, py);
+    d2.lineTo(px, py);
   }
-  p.endShape(p.CLOSE);
+  d2.closePath();
+  d2.fill();
 }
 
-function drawSquare(
-  { p }: DrawingContext,
-
-  radius: number,
-) {
+function drawSquare({ d2 }: DrawingContext, radius: number) {
   const sideLength = radius * Math.sqrt(2); // Calculate the side length of the square
   const halfSide = sideLength / 2;
 
-  p.rect(halfSide, halfSide, sideLength, sideLength);
+  // p.rect(halfSide, halfSide, sideLength, sideLength);
+  d2.fillRect(halfSide, halfSide, sideLength, sideLength);
 }

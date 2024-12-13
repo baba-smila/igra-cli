@@ -1,10 +1,6 @@
 import { multipleForEach } from '@sacredjs/common/extensions';
 import _ from 'lodash';
 
-export function mergeDefaults<T extends object>(origin: T, ...objects: T[]): T {
-  return mergeWithArraysToOrigin(origin, ...objects, _.cloneDeep(origin));
-}
-
 export function mergeToOrigin<T extends object>(origin: T, ...objects: T[]): T {
   return _.merge(origin, ...fillMissing<T>(objects));
 }
@@ -17,18 +13,18 @@ function fillMissing<T extends object>(objects: T[]) {
   return objects.map((obj) => obj || {});
 }
 
-export function mergeWithArraysToOrigin<T extends object>(
+export function mergeToOriginIncludingArrays<T extends object>(
   origin: T,
   ...objects: T[]
 ): T {
-  return _mergeWithArrays(true, origin, ...objects);
+  return _mergeIncludingArrays(true, origin, ...objects);
 }
 
-export function mergeWithArrays<T extends object>(...objects: T[]): T {
-  return _mergeWithArrays(false, ...objects);
+export function mergeIncludingArrays<T extends object>(...objects: T[]): T {
+  return _mergeIncludingArrays(false, ...objects);
 }
 
-export function _mergeWithArrays<T extends object>(
+export function _mergeIncludingArrays<T extends object>(
   toOrigin: boolean,
   ...objects: T[]
 ): T {
@@ -44,7 +40,7 @@ export function _mergeWithArrays<T extends object>(
         !firstVal?.__primitive &&
         !secondVal?.__primitive
       )
-        return _mergeWithArrays(toOrigin, firstVal, secondVal);
+        return _mergeIncludingArrays(toOrigin, firstVal, secondVal);
       else return secondVal;
     },
   );
@@ -62,7 +58,7 @@ function mergeArrays(toOrigin: boolean, firstArr: any[], secondArr: any[]) {
       !firstItem?.__primitive &&
       !secondItem?.__primitive
     )
-      result.push(_mergeWithArrays(toOrigin, firstItem, secondItem));
+      result.push(_mergeIncludingArrays(toOrigin, firstItem, secondItem));
     else result.push(toOrigin ? firstItem : secondItem);
   });
 

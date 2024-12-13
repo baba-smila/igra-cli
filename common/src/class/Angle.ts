@@ -13,11 +13,11 @@ export class Angle {
   private _rad: number;
   private _deg: number;
 
-  get rad() {
+  get radians() {
     return this._rad;
   }
 
-  set rad(rad: number) {
+  set radians(rad: number) {
     this._rad = rad;
     this._deg = Angle.radToDeg(rad);
   }
@@ -45,13 +45,13 @@ export class Angle {
     return new Angle(Angle.degToRad(deg));
   }
 
-  offset(amount: number, from?: Vector): Vector {
-    if (amount == 0) return new Vector(0, 0);
+  offset(distance: number, from?: Vector): Vector {
+    if (distance == 0) return new Vector(0, 0);
 
     from = from ?? new Vector();
 
-    const offsetX = amount * Math.cos(this._rad);
-    const offsetY = amount * Math.sin(this._rad);
+    const offsetX = distance * Math.cos(this._rad);
+    const offsetY = distance * Math.sin(this._rad);
 
     return new Vector(from.x + offsetX, from.y + offsetY);
   }

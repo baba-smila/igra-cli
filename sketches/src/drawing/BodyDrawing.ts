@@ -1,25 +1,25 @@
-import { DrawingContext } from '@sacredjs/frontend/context';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 import { BodyRecognition } from '@sacredjs/body-recognition';
-import { mergeDefaults } from '@sacredjs/common/merge';
+import { defaults } from '@sacredjs/common/defaults';
 
 export type BodyDrawingOptions = {
-  enabled?: boolean;
+  enable?: boolean;
   timing?: 'before' | 'after';
   style?: keyof BodyDrawing;
 };
 
 export class BodyDrawing {
   constructor(
-    context: DrawingContext,
+    dContext: DrawingContext,
     bodyRecognition: BodyRecognition,
     options: BodyDrawingOptions,
   ) {
-    this.context = context;
+    this.dContext = dContext;
     this.bodyRecognition = bodyRecognition;
-    this.options = mergeDefaults(options, { enabled: true });
+    this.options = defaults(options, { enable: true });
   }
 
-  private context: DrawingContext;
+  private dContext: DrawingContext;
   private bodyRecognition: BodyRecognition;
   private options: BodyDrawingOptions;
 
@@ -30,18 +30,18 @@ export class BodyDrawing {
     height: number,
     flip: 'h' | 'v' | 'hv' = null,
   ) {
-    const { d2: actual } = this.context;
+    const { d2 } = this.dContext;
 
     if (flip) {
-      actual.save();
-      actual.translate(
+      d2.save();
+      d2.translate(
         flip.includes('h') ? width : 0,
         flip.includes('v') ? height : 0,
       );
-      actual.scale(flip.includes('h') ? -1 : 1, flip.includes('v') ? -1 : 1);
+      d2.scale(flip.includes('h') ? -1 : 1, flip.includes('v') ? -1 : 1);
     }
     this.bodyRecognition?.segmentation?.canvas &&
-      actual.drawImage(
+      d2.drawImage(
         this.bodyRecognition.segmentation.canvas as any,
         x,
         y,
@@ -49,20 +49,20 @@ export class BodyDrawing {
         height,
       );
     if (flip) {
-      actual.restore();
+      d2.restore();
     }
   }
 
   splitOfTheSea(x: number, y: number, width: number, height: number) {
-    const { d2: context } = this.context;
+    const { d2 } = this.dContext;
 
-    context.save();
-    context.translate(x, y);
+    d2.save();
+    d2.translate(x, y);
 
     this.flip(0, height / 2, width, height);
     this.flip(0, height / 2, width, height, 'hv');
 
-    context.restore();
+    d2.restore();
   }
 
   draw(
@@ -70,10 +70,8 @@ export class BodyDrawing {
     y: number,
     width: number,
     height: number,
-    timing: 'before' | 'after',
   ) {
-    if (!this.options.enabled) return;
-    if (timing && timing !== this.options.timing) return;
+    if (!this.options.enable) return;
 
     const func = this[this.options.style] as (
       x: number,

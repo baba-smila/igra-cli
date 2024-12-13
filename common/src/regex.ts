@@ -1,3 +1,5 @@
+import '@sacredjs/common/extensions';
+
 export function matchFromArray(
   value: string,
   mode: 'start' | 'end' | 'any' | 'exact',
@@ -11,7 +13,7 @@ export function matchFromArray(
   };
 }
 
-export function match(
+export function matchInArray(
   pattern: string,
   mode: 'start' | 'end' | 'any' | 'exact',
 ) {

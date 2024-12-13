@@ -1,29 +1,30 @@
+import d from '@sacredjs/common/defaults';
 import { ColorParam } from '@sacredjs/frontend/color';
-import { STROKE_CAP, THE_STYLE, HORIZ_ALIGN, VERT_ALIGN } from 'p5';
+import { THE_STYLE, HORIZ_ALIGN, VERT_ALIGN } from 'p5';
 
-export type IndexedStyle<TGroups extends string = string> = {
-  enabled: boolean;
+export type IndexedStyle<TGroups extends string = any> = {
+  enable: boolean;
   reverse?: boolean;
   group?: TGroups;
 };
 
 export const IndexedStyle: IndexedStyle = {
-  enabled: false,
+  enable: false,
   reverse: false,
   group: '',
 };
 
-export type StyleBase<TGroups extends string = string> = {
-  enabled?: boolean; // Default: false
+export type StyleBase<TGroups extends string = any> = {
+  enable?: boolean; // Default: false
   color?: ColorParam;
-  opacity?: number;
   colors?: ColorParam[];
   indexedColor?: IndexedStyle<TGroups>;
+  opacity?: number;
   indexedOpacity?: IndexedStyle<TGroups>;
 };
 
 export const StyleBase: StyleBase = {
-  enabled: true,
+  enable: false,
   color: 'White',
   opacity: 1,
   colors: [],
@@ -36,39 +37,45 @@ export type Style<TGroups extends string = any> = StyleBase<TGroups> & {
   text?: TextStyle<TGroups>;
 };
 
-export type StrokeStyle<TGroups extends string = string> =
-  StyleBase<TGroups> & {
-    weight?: number;
-    cap?: STROKE_CAP;
-  };
-
-export const StrokeStyle: StrokeStyle = {
-  ...StyleBase,
-  enabled: false,
-  weight: 1,
-  cap: 'round',
+export type StrokeStyle<TGroups extends string = any> = StyleBase<TGroups> & {
+  weight?: number;
+  cap?: 'butt' | 'round' | 'square';
 };
 
-export type TextStyle<TGroups extends string = string> = StyleBase<TGroups> & {
+export const StrokeStyle: StrokeStyle = {
+  ...d(StyleBase),
+  weight: 1,
+  cap: 'square',
+};
+
+export type TextStyle<TGroups extends string = any> = StyleBase<TGroups> & {
   font?: string;
   size?: number;
-  weight?: THE_STYLE;
-  halign?: HORIZ_ALIGN;
-  valign?: VERT_ALIGN;
+  weight?: 'bold' | 'normal' | 'italic' | 'bolditalic';
+  halign?: 'left' | 'center' | 'right' | 'start' | 'end';
+  valign?:
+    | 'top'
+    | 'hanging'
+    | 'bottom'
+    | 'middle'
+    | 'alphabetic'
+    | 'ideographic';
+  stroke?: StrokeStyle<TGroups>;
 };
 
 export const TextStyle: TextStyle = {
-  ...StyleBase,
-  enabled: false,
+  ...d(StyleBase),
   font: 'Arial',
   size: 12,
   weight: 'normal',
   halign: 'left',
   valign: 'top',
+  stroke: d(StrokeStyle),
 };
 
 export const Style: Style = {
   ...StyleBase,
-  stroke: StrokeStyle,
-  text: TextStyle,
+  enable: true,
+  stroke: d(StrokeStyle),
+  text: d(TextStyle),
 };

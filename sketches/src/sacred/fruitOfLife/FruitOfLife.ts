@@ -1,13 +1,13 @@
-import { SacredPetalOptions } from '../types';
+import { SacredPetalOptions } from '../Sacred.types';
 import { Vector } from '@sacredjs/common/class';
 import { FruitOfLifePetal } from './FruitOfLifePetal';
 import { Angle } from '@sacredjs/common/class';
 import { FruitOfLifeOptions } from './types';
-import { SacredBase } from '../SacredBase';
+import { Sacred } from '../Sacred';
 import { BodyRecognition } from '@sacredjs/body-recognition';
 import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
 
-export class FruitOfLife extends SacredBase<FruitOfLife, FruitOfLifePetal> {
+export class FruitOfLife extends Sacred<FruitOfLife, FruitOfLifePetal> {
   declare options: FruitOfLifeOptions;
 
   override prepareOptions(): void {
@@ -40,7 +40,7 @@ export class FruitOfLife extends SacredBase<FruitOfLife, FruitOfLifePetal> {
     const baseOffset = this.equations.petal.base.offset({
       radius: options.radius,
       diameter: options.radius * 2,
-    }).number;
+    }).first;
 
     const slice = 360 / options.nodes;
     for (let node = 1; node <= options.nodes; node++) {

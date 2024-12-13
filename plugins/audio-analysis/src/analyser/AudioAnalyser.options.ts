@@ -1,27 +1,19 @@
 export type AudioAnalyserOptions = {
-  deviceIndex?: number;
   frequency?: boolean;
   waveform?: boolean;
   interval?: number;
-  fftSize?: number;
-  mediaOptions?: MediaTrackConstraints;
+  binCount?: number;
   minDecibel?: number;
   maxDecibel?: number;
-  sampleRate?: number;
   contrastIntensity?: number;
 };
 
 export const AudioAnalyserOptions: AudioAnalyserOptions = {
-  deviceIndex: 1,
   frequency: true,
   waveform: true,
-  interval: 10,
-  fftSize: 4096,
+  interval: 50,
+  binCount: 256,
   minDecibel: -100,
   maxDecibel: -30,
-  sampleRate: 8000,
-  contrastIntensity: 40,
-  mediaOptions: {
-    noiseSuppression: true,
-  },
+  // contrastIntensity: 40,
 };

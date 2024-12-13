@@ -15,20 +15,35 @@ export interface Plugin<
   TAPI extends PluginAPI = any,
   TOptions extends PluginOptions = any,
 > {
+  loadBindings?(): Promise<void>;
   createApi(options: TOptions, context?: SketchContext): Promise<TAPI>;
-  readonly bindings?: PaneBindings;
+  readonly defaults: TOptions;
+  readonly options: TOptions;
+  readonly bindings?: PaneBindings<TOptions>;
 }
 
 export type PluginOptions = {
-  enabled?: boolean;
+  enable?: boolean;
+};
+
+export const PluginOptions: PluginOptions = {
+  enable: true,
 };
 
 export type InferPluginAPI<T> =
-  T extends Ctor<Plugin<infer TAPI>> ? TAPI : never;
-export type InferPluginOptions<T> =
-  T extends Plugin<any, infer TOptions> ? TOptions : never;
+  T extends Ctor<infer TPlugin>
+    ? TPlugin extends Plugin<infer TAPI>
+      ? TAPI
+      : any
+    : any;
 export type InferPluginOptionsFromCtor<T> =
-  T extends Ctor<Plugin<any, infer TOptions>> ? TOptions : never;
+  T extends Ctor<infer TPlugin>
+    ? TPlugin extends Plugin<any, infer TOptions>
+      ? TOptions
+      : any
+    : any;
+export type InferPluginOptions<T> =
+  T extends Plugin<any, infer TOptions> ? TOptions : any;
 
 export type PluginAPI = IDisposable;
 export type PluginAPIs<T extends object> = {

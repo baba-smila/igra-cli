@@ -1,19 +1,16 @@
-import { sketch, SketchSettings } from '@sacredjs/frontend/sketch';
+import { igra, SketchSettings } from '@sacredjs/frontend/sketch';
 import { Grid, GridSettings } from '@sacredjs/frontend/helpers/Grid';
-import { AudioMap, AudioMapping } from '@sacredjs/audio-analysis/mapping';
-import { AudioAnalysisPlugin } from '@sacredjs/audio-analysis';
+import { AudioAnalysisPlugin, AudioDraw } from '@sacredjs/audio-analysis';
 import {
   equations,
   EquationString,
   solveEquations,
 } from '@sacredjs/frontend/equations';
 import '@sacredjs/frontend/equations';
-import {
-  drawByEquations,
-  DrawEquations,
-} from '@sacredjs/frontend/equations/drawEquations';
-import d from '@sacredjs/common/default';
+import { DrawEquations } from '@sacredjs/frontend/equations/drawEquations';
+import d from '@sacredjs/common/defaults';
 import { PluginSettings } from '@sacredjs/frontend/sketch/plugins';
+import { bindings } from 'config/bindings';
 
 type Equations = {
   equations: DrawEquations & { hue: EquationString };
@@ -24,71 +21,58 @@ type Settings = SketchSettings &
   Equations;
 
 const settings: Settings = {
+  // ...d(GridSettings),
   name: 'Demo',
   equations: {
     ...d(DrawEquations),
     hue: 'row*3 + (row*3*volume)',
   },
   grid: {
-    cellWidth: 10,
     cellHeight: 10,
+    cols: 1,
     translate: false,
   },
   audio: {
-    enabled: true,
+    enable: true,
     source: 'microphone',
     file: '4.flac',
   },
-  canvas: {
-    animate: true,
-    fps: 30,
-    context: '2d',
-  },
 };
 
-let grid: Grid;
-let audioMap: AudioMap;
-let eq = equations(settings.equations);
-
-sketch(
+igra(
   settings,
-  {
-    init: async ({ context, audio }) => {
-      eq = equations(settings.equations);
-      grid = new Grid(context, settings.grid);
-      audioMap = AudioMapping.map(audio, grid.props.rows, {
-        strategy: 'normal',
-        mode: 'waveform',
-      });
+  ({ dContext, audio }) => {
+    let grid = new Grid(dContext, settings.grid);
+    let audioMap = audio.map(grid.props.rows);
+    let eq = equations(settings.equations);
 
-      console.log(grid);
-    },
-    render: ({ context, audio }) => {
-      const { d2 } = context;
-
+    return ({ dContext, width, height, d2 }) => {
       grid.draw((props) => {
-        const { x, y, cell, cellWidth, cellHeight, col, row } = props;
-        const volume = audioMap.volume(audio, row);
+        const { x, y, cellWidth, cellHeight, row } = props;
+        const volume = audioMap.vol(audio, row);
         const results = solveEquations(eq, {
           ...props,
           volume,
         });
-
-        drawByEquations(context, results);
-
+        // drawByEquations(dContext, results);
         // console.log(results.hue.number);
-        d2.fillStyle = `hsl(${results.hue.number}, 100%, 50%)`;
+        d2.fillStyle = `hsl(${results.hue.first}, 100%, 50%)`;
         d2.fillRect(x, y, cellWidth, cellHeight);
       });
-    },
+
+      AudioDraw.spectrum(dContext, audio, width, height);
+    };
   },
-  { audio: AudioAnalysisPlugin },
   {
-    // expanded: true,
-    subPanes: {
-      equations: {
-        // expanded: true,
-        include: ['equations'],
+    plugins: { audio: AudioAnalysisPlugin },
+    bindings,
+    pane: {
+      // expanded: true,
+      subPanes: {
+        equations: {
+          // expanded: true,
+          include: ['equations'],
+        },
       },
     },
   },

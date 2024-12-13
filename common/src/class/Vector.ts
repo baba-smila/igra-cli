@@ -1,28 +1,33 @@
 import { Angle } from './Angle';
 import { Primitive, registerPrimitiveType } from './Primitive';
 
-export class Vector extends Primitive {
-  constructor();
-  constructor(props: Partial<Vector>);
-  constructor(x?: number, y?: number);
-  constructor(...args: any[]) {
-    super();
+export class Vector /* extends Primitive*/ {
+  // constructor();
+  // constructor(props: Partial<Vector>);
+  // constructor(x?: number, y?: number);
+  // constructor(...args: any[]) {
+  //   //super();
 
-    switch (args.length) {
-      case 0:
-        this.x = 0;
-        this.y = 0;
-        break;
-      case 1:
-        Object.assign(this, args[0]);
-        break;
-      case 2:
-        const [x = 0, y = 0] = args;
+  //   switch (args.length) {
+  //     case 0:
+  //       this.x = 0;
+  //       this.y = 0;
+  //       break;
+  //     case 1:
+  //       Object.assign(this, args[0]);
+  //       break;
+  //     case 2:
+  //       const [x = 0, y = 0] = args;
 
-        this.x = x.twoDecimals();
-        this.y = y.twoDecimals();
-        break;
-    }
+  //       this.x = x.twoDecimals();
+  //       this.y = y.twoDecimals();
+  //       break;
+  //   }
+  // }
+
+  constructor(x: number = 0, y: number = 0) {
+    this.x = x;
+    this.y = y;
   }
 
   x: number;
@@ -49,7 +54,7 @@ export class Vector extends Primitive {
     return Angle.betweenVectors(this, point);
   }
 
-  get forP5() {
+  get p5() {
     return [this.x, this.y];
   }
 
@@ -79,4 +84,4 @@ export class Vector extends Primitive {
   }
 }
 
-registerPrimitiveType(Vector);
+// registerPrimitiveType(Vector);

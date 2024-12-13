@@ -2,14 +2,14 @@ import {
   SacredAudioEffectOptions,
   SacredOptions,
   SacredPetalOptions,
-} from '../types';
-import d from '@sacredjs/common/default';
+} from '../Sacred.types';
+import d from '@sacredjs/common/defaults';
 
 export type FruitOfLifeOptions = SacredOptions<FruitOfLifePetalOptions>;
 export const FruitOfLifeOptions: FruitOfLifeOptions = d(SacredOptions, {
   petalOptions: [
     d(SacredPetalOptions, {
-      enabled: true,
+      enable: true,
       shape: 'circle',
       circles: 8,
       nodes: 6,
@@ -20,7 +20,7 @@ export const FruitOfLifeOptions: FruitOfLifeOptions = d(SacredOptions, {
       effects: {
         offset: 'Spread',
         audio: d(SacredAudioEffectOptions, {
-          enabled: true,
+          enable: true,
         }),
       },
     }),

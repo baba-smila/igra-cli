@@ -39,7 +39,7 @@ export const SkeletonDrawerOptions: SkeletonDrawerOptions = {
   },
   // scatter: {
   //   rotateOnStart: true,
-  //   selectEnabled: false,
+  //   selectenable: false,
   //   anchorPoints: [
   //     [0, 0, 0],
   //     [0, 1, 0],

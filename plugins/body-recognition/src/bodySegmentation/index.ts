@@ -1,2 +1,2 @@
 export * from './BodySegmentation';
-export * from './BodySegmentation.options';
+export * from './BodySegmentation.types';

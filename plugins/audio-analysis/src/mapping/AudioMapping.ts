@@ -3,25 +3,54 @@ import { AudioAnalyser } from '../analyser';
 import _ from 'lodash';
 import { indexArrayToArray } from '@sacredjs/common/extensions';
 import { IHasIndex } from '@sacredjs/common/interfaces';
-import { AudioMap } from './AudioMap';
-import { AudioMappingOptions } from './types';
+import { AudioMappingOptions } from './AudioMapping.options';
 
 export class AudioMapping {
+  constructor(
+    map: { [key: number]: number[] },
+    length: number,
+    options: AudioMappingOptions,
+  ) {
+    this._map = map;
+    this._length = length;
+    this._options = _.cloneDeep(options);
+  }
+
+  private _options: AudioMappingOptions;
+  private _map: { [key: number]: number[] };
+  private _length: number;
+
+  validate(array: any[], options: AudioMappingOptions) {
+    if (!_.isEqual(options, this._options)) return false;
+
+    return array.length === this._length;
+  }
+
+  vol(audio: AudioAnalyser, index: number) {
+    const toIndexes = this._map[index];
+
+    if (this._options.mode === 'waveform') {
+      return _.mean(toIndexes.map((i) => audio.waveformData[i]));
+    } else {
+      return _.mean(toIndexes.map((i) => audio.frequency.data[i]));
+    }
+  }
+
   static map(
     analyser: AudioAnalyser,
     length: number,
     options: AudioMappingOptions,
-  ): AudioMap;
+  ): AudioMapping;
   static map<T extends IHasIndex>(
     analyser: AudioAnalyser,
     array: T[],
     options: AudioMappingOptions,
-  ): AudioMap;
+  ): AudioMapping;
   static map(
     analyser: AudioAnalyser,
     array: [],
     options: AudioMappingOptions,
-  ): AudioMap;
+  ): AudioMapping;
   static map(
     analyser: AudioAnalyser,
     arrayOrLength: any[] | number,
@@ -32,6 +61,7 @@ export class AudioMapping {
       : Array.from({ length: arrayOrLength }, (_, i) => ({ index: i }));
 
     let map: Record<number, number[]>;
+
     let values = analyser.frequency.list;
 
     options = _.merge(options, AudioMappingOptions);
@@ -57,7 +87,7 @@ export class AudioMapping {
         throw new Error('Invalid mapping strategy');
     }
 
-    return new AudioMap(map, array.length, options);
+    return new AudioMapping(map, array.length, options);
   }
 
   private static mapByGroup<T extends IHasIndex>(

@@ -6,12 +6,17 @@ import {
 } from '@tensorflow-models/pose-detection';
 // import { Points, ScatterGL } from 'scatter-gl';
 import { SkeletonDrawerOptions } from './SkeletonRenderer.options';
-import { mergeDefaults } from '@sacredjs/common/merge';
+import { defaults } from '@sacredjs/common/defaults';
 import { Renderer } from '@sacredjs/common/class/Renderer';
+import { Video } from '@sacredjs/common/resources';
 
 export class SkeletonRenderer extends Renderer {
-  constructor(model: SupportedModels, options?: SkeletonDrawerOptions) {
-    super(mergeDefaults(options, SkeletonDrawerOptions));
+  constructor(
+    model: SupportedModels,
+    video: Video,
+    options?: SkeletonDrawerOptions,
+  ) {
+    super(defaults(options, SkeletonDrawerOptions), video);
 
     this.model = model;
 
@@ -54,8 +59,8 @@ export class SkeletonRenderer extends Renderer {
   // }
 
   private resizeScatter() {
-    this.scatterGLContainer.style.width = `${this.options.dimensions.width}px`;
-    this.scatterGLContainer.style.height = `${this.options.dimensions.height}px`;
+    this.scatterGLContainer.style.width = `${this.width}px`;
+    this.scatterGLContainer.style.height = `${this.height}px`;
     // this.scatterGL.resize();
 
     this.scatterGLContainer.style.display = this.options.render3D
@@ -67,11 +72,11 @@ export class SkeletonRenderer extends Renderer {
     throw new Error('Unrelated');
   }
 
-  getData() {
+  async getData() {
     throw new Error('Unrelated');
   }
 
-  setData(data: any) {
+  async setData(data: any) {
     throw new Error('Unrelated');
   }
 

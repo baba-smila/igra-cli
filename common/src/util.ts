@@ -1,7 +1,23 @@
 import _ from 'lodash';
 
-export function defaultBool(value: boolean | undefined, defaultValue: boolean) {
-  return value === undefined ? defaultValue : value;
+export async function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function arrayOrObject<T extends object>(value: T | T[]): T[] {
+  if (!value) return [];
+
+  return Array.isArray(value) ? value : [value];
+}
+
+export function objectOrArray<T extends object>(value: T | T[]): T {
+  if (!value) return;
+
+  return Array.isArray(value) ? value?.[0] : value;
+}
+
+export function defaultTrue(value: boolean | undefined) {
+  return value === undefined ? true : value;
 }
 
 export function plusMinus(value = 1): number {

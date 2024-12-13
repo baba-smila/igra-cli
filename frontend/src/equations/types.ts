@@ -10,11 +10,24 @@ export type EquationsResults<T extends object = any> = ReplaceStrings<
 >;
 export const EmptyEquation: Equation = () => null;
 
+// Add transform result
 export class EquationResult {
   constructor(public value: number | number[] = null) {}
 
-  get x() {
+  get single() {
+    return this.value as number;
+  }
+
+  get first() {
     return (this.value as number[])?.[0] ?? (this.value as number);
+  }
+
+  get array() {
+    return this.value as number[];
+  }
+
+  get x() {
+    return this.first;
   }
 
   get y() {
@@ -22,11 +35,7 @@ export class EquationResult {
   }
 
   get z() {
-    return (this.value as number[])?.[2] ?? undefined;
-  }
-
-  get number() {
-    return this.x;
+    return (this.value as number[])?.[2] ?? (this.value as number);
   }
 
   get vector() {

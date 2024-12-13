@@ -1,8 +1,9 @@
-import { setIntervalAsync } from 'set-interval-async';
 import { AudioAnalyserOptions } from './AudioAnalyser.options';
-import { mergeDefaults } from '@sacredjs/common/merge';
-import { IDisposable } from '@sacredjs/common/interfaces';
+import { defaults } from '@sacredjs/common/defaults';
+import { IDisposable, IHasIndex } from '@sacredjs/common/interfaces';
 import { Subject } from 'rxjs';
+import { AudioMapping, AudioMappingOptions } from '../mapping';
+import { AudioResource } from '@sacredjs/common/resources';
 
 type AudioRegions = {
   main?: number;
@@ -14,27 +15,36 @@ type AudioRegions = {
   veryHigh: number;
 };
 
-// TODO: Separate the waveform and frequency data into separate properties
 export class AudioAnalyser implements IDisposable {
   constructor(
-    node: AnalyserNode,
-    context: AudioContext,
-    dispose: () => void,
+    audioResource: AudioResource,
     options: AudioAnalyserOptions,
+    mappingOptions: AudioMappingOptions,
   ) {
-    this.node = node;
-    this.context = context;
-    this._dispose = dispose;
-    this.fftSize = node.fftSize;
-    this.binCount = node.frequencyBinCount;
-    this.options = mergeDefaults(options, AudioAnalyserOptions);
+    this.stream = audioResource.stream;
+    this.audioContext = audioResource.context;
+    this._dispose = audioResource.dispose;
+    this.options = defaults(options, AudioAnalyserOptions);
+    this.mappingOptions = defaults(mappingOptions, AudioMappingOptions);
     this.waveformData = new Array(this.fftSize).fill(0);
     this.frequency.data = new Array(this.binCount).fill(0);
+
+    this.init();
+  }
+
+  private _dispose: () => void;
+  private init() {
+    const analyserNode = this.createAnalyserNode();
+
+    this.analyserNode = analyserNode;
+    this.fftSize = analyserNode.fftSize;
+    this.binCount = analyserNode.frequencyBinCount;
 
     this.frequency.volume = new Array(this.binCount)
       .fill(0)
       .reduce((acc, _, i) => {
-        const frequency = (i * node.context.sampleRate) / node.fftSize;
+        const frequency =
+          (i * this.audioContext.sampleRate) / analyserNode.fftSize;
         acc[Math.floor(frequency)] = 0;
         return acc;
       }, {});
@@ -51,21 +61,42 @@ export class AudioAnalyser implements IDisposable {
       veryHigh: 0,
     };
 
-    this._interval = setIntervalAsync(async () => {
+    this._interval = setInterval(async () => {
       await this.update();
-    }, options.interval);
+    }, this.options.interval);
+  }
+
+  private createAnalyserNode() {
+    // TODO: Consider bypass filter
+    const mediaSource = this.audioContext.createMediaStreamSource(this.stream);
+    const analyserNode = this.audioContext.createAnalyser();
+
+    analyserNode.fftSize = this.options.binCount * 2;
+    analyserNode.minDecibels = this.options.minDecibel;
+    analyserNode.maxDecibels = this.options.maxDecibel;
+
+    var hiFilter = this.audioContext.createBiquadFilter();
+    hiFilter.type = 'highpass';
+    hiFilter.frequency.value = 80;
+
+    hiFilter.connect(analyserNode);
+
+    mediaSource.connect(hiFilter);
+
+    return analyserNode;
   }
 
   async dispose() {
-    this._dispose && this._dispose();
+    this._dispose?.();
     clearInterval(this._interval);
   }
 
   private _interval: any;
-  node: AnalyserNode;
-  context: AudioContext;
-  _dispose: () => void;
+  stream: MediaStream;
+  analyserNode: AnalyserNode;
+  audioContext: AudioContext;
   options: AudioAnalyserOptions;
+  mappingOptions: AudioMappingOptions;
   fftSize: number;
   binCount: number;
   waveformData: number[];
@@ -98,7 +129,7 @@ export class AudioAnalyser implements IDisposable {
       const waveform: Uint8Array = new Uint8Array(this.binCount);
 
       // Get the waveform data
-      this.node.getByteTimeDomainData(waveform);
+      this.analyserNode.getByteTimeDomainData(waveform);
 
       // convert this uint8 array to a normal array
       this.waveformData = Array.from(waveform).map((val) => val / 255);
@@ -114,7 +145,7 @@ export class AudioAnalyser implements IDisposable {
       const frequencyData: Uint8Array = new Uint8Array(this.binCount);
 
       // Get the frequency data
-      this.node.getByteFrequencyData(frequencyData);
+      this.analyserNode.getByteFrequencyData(frequencyData);
 
       // convert this uint8 array to a normal array
       this.frequency.data = Array.from(frequencyData).map((val) => val / 255);
@@ -125,6 +156,7 @@ export class AudioAnalyser implements IDisposable {
       // Calculate the general volume
       this.volume = this.regions.main = this._calculateVolume();
 
+      // TODO: Audio contrast intensity
       // Contrast the frequency data
       // const { contrastIntensity } = this.options;
       // if (contrastIntensity)
@@ -135,7 +167,8 @@ export class AudioAnalyser implements IDisposable {
 
       // Separate the frequency data into the various freqeuncies
       this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
-        const frequency = (i * this.context.sampleRate) / this.node.fftSize;
+        const frequency =
+          (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
         acc[Math.floor(frequency)] = vol;
         return acc;
       }, {});
@@ -181,12 +214,36 @@ export class AudioAnalyser implements IDisposable {
     return this.frequency.volume[closestFrequency];
   }
 
+  private _updating: boolean = false;
   async update() {
-    const { frequency, waveform } = this.options;
+    if (this._updating) return;
+    this._updating = true;
 
-    if (waveform) this.updateWaveform();
-    if (frequency) this.updateFrequency();
+    try {
+      const { frequency, waveform } = this.options;
 
-    this.onUpdated.next();
+      if (waveform) this.updateWaveform();
+      if (frequency) this.updateFrequency();
+
+      this.onUpdated.next();
+    } finally {
+      this._updating = false;
+    }
   }
+
+  //#region Mapping
+  map(length: number, options?: AudioMappingOptions): AudioMapping;
+  map<T extends IHasIndex>(
+    array: T[],
+    options?: AudioMappingOptions,
+  ): AudioMapping;
+  map(array: [], options?: AudioMappingOptions): AudioMapping;
+  map(arrayOrLength: any[] | number, options?: AudioMappingOptions) {
+    const array = Array.isArray(arrayOrLength)
+      ? arrayOrLength
+      : Array.from({ length: arrayOrLength }, (_, i) => ({ index: i }));
+
+    return AudioMapping.map(this, array, options ?? this.mappingOptions);
+  }
+  //#endregion
 }

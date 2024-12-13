@@ -1,13 +1,13 @@
-import { SacredPetalOptions } from '../types';
+import { SacredPetalOptions } from '../Sacred.types';
 import { Vector } from '@sacredjs/common/class';
 import { FlowerOfLifePetal } from './FlowerOfLifePetal';
 import { Angle } from '@sacredjs/common/class';
 import { FlowerOfLifeOptions } from './types';
-import { SacredBase } from '../SacredBase';
+import { Sacred } from '../Sacred';
 import { BodyRecognition } from '@sacredjs/body-recognition';
 import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
 
-export class FlowerOfLife extends SacredBase<FlowerOfLife, FlowerOfLifePetal> {
+export class FlowerOfLife extends Sacred<FlowerOfLife, FlowerOfLifePetal> {
   declare options: FlowerOfLifeOptions;
 
   override init(
@@ -39,7 +39,7 @@ export class FlowerOfLife extends SacredBase<FlowerOfLife, FlowerOfLifePetal> {
     const baseOffset = this.equations.petal.base.offset({
       radius: options.radius,
       diameter: options.radius * 2,
-    }).number;
+    }).first;
 
     petals.push(petal);
 

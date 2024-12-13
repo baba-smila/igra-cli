@@ -4,10 +4,10 @@ import {
   createDetector,
 } from '@tensorflow-models/pose-detection';
 import { SkeletonRenderer } from '../skeletonRenderer/SkeletonRenderer';
-import { mergeDefaults } from '@sacredjs/common/merge';
-import { Video } from '@sacredjs/common/video';
-import { TSRenderer } from '@sacredjs/body-recognition/TSRenderer';
-import { PoseDetectionOptions } from './PoseDetection.options';
+import { defaults } from '@sacredjs/common/defaults';
+import { Video } from '@sacredjs/common/resources';
+import { TSRenderer } from '../TSRenderer';
+import { PoseDetectionOptions } from './PoseDetection.types';
 
 export type PoseDetectionData = {
   poses: Pose[];
@@ -17,7 +17,7 @@ export type PoseDetectionData = {
 export class PoseDetection extends TSRenderer<PoseDetectionData> {
   //#region Constructor
   constructor(video: Video, options?: PoseDetectionOptions) {
-    super(mergeDefaults(options, PoseDetectionOptions), video);
+    super(defaults(options, PoseDetectionOptions), video);
   }
   //#endregion
 
@@ -36,13 +36,15 @@ export class PoseDetection extends TSRenderer<PoseDetectionData> {
     if (!useServer) {
       const { model, modelConfig } = this.options;
 
-      await this.initVideo();
-
       this.detector = await createDetector(model, modelConfig);
-      this.renderer = new SkeletonRenderer(model, this.options.rendererOptions);
+      this.renderer = new SkeletonRenderer(
+        model,
+        this.video,
+        this.options.rendererOptions,
+      );
       this.canvas = this.renderer.canvas;
 
-      this.video.onFrame.subscribe(() => this.update());
+      this.startInterval();
     }
 
     return this;
@@ -58,19 +60,14 @@ export class PoseDetection extends TSRenderer<PoseDetectionData> {
     if (draw) await this.renderSkeleton();
   }
 
-  getData(): PoseDetectionData {
+  async getData() {
     return {
       poses: this.poses,
-      image: this.context.getImageData(
-        0,
-        0,
-        this.dimensions.width,
-        this.dimensions.height,
-      ) as any,
+      image: this.context.getImageData(0, 0, this.width, this.height) as any,
     };
   }
 
-  setData(data: PoseDetectionData): void {
+  async setData(data: PoseDetectionData) {
     this.poses = data.poses;
     this.clear();
     this.context.putImageData(data.image, 0, 0);

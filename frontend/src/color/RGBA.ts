@@ -1,32 +1,43 @@
 import p5 from 'p5';
 import { ColorNames } from './colorNames';
 import { ColorParam } from './types';
-import { Primitive, registerPrimitiveType } from '@sacredjs/common/class/Primitive';
+import {
+  Primitive,
+  registerPrimitiveType,
+} from '@sacredjs/common/class/Primitive';
 import { hexToRgba, hslaToRgba, rgbaToHex, rgbaToHsla } from './utils';
 import '@sacredjs/common/extensions';
 
 export type Color = ColorNames | Lowercase<ColorNames> | `#${string}` | string;
 
-export class RGBA extends Primitive {
-  constructor(props: Partial<RGBA>);
-  constructor(r: number, g: number, b: number, a?: number);
-  constructor(...args: any[]) {
-    super();
+// TODO: Consider Primitive and data serialization for RGBA
+export class RGBA /*extends Primitive*/ {
+  // constructor(props: Partial<RGBA>);
+  // constructor(r: number, g: number, b: number, a?: number);
+  // constructor(...args: any[]) {
+  //   super();
 
-    switch (args.length) {
-      case 1:
-        Object.assign(this, args[0]);
-        break;
-      case 3:
-      case 4:
-        const [r, g, b, a] = args;
+  //   switch (args.length) {
+  //     case 1:
+  //       Object.assign(this, args[0]);
+  //       break;
+  //     case 3:
+  //     case 4:
+  //       const [r, g, b, a] = args;
 
-        this.r = r.twoDecimals();
-        this.g = g.twoDecimals();
-        this.b = b.twoDecimals();
-        this.a = a?.threeDecimals?.() ?? 1;
-        break;
-    }
+  //       this.r = r.twoDecimals();
+  //       this.g = g.twoDecimals();
+  //       this.b = b.twoDecimals();
+  //       this.a = a?.threeDecimals?.() ?? 1;
+  //       break;
+  //   }
+  // }
+
+  constructor(r: number, g: number, b: number, a = 1) {
+    this.r = r.twoDecimals();
+    this.g = g.twoDecimals();
+    this.b = b.twoDecimals();
+    this.a = a?.threeDecimals?.() ?? 1;
   }
 
   r: number;
@@ -93,7 +104,7 @@ export class RGBA extends Primitive {
   }
 
   get string() {
-    return `rgba(${this.r},${this.g},${this.b},${this.a})`;
+    return 'rgba(' + this.r + ',' + this.g + ',' + this.b + ',' + this.a + ')';
   }
 
   get hex() {
@@ -108,7 +119,8 @@ export class RGBA extends Primitive {
 
   get hslaString() {
     const [h, s, l, a] = this.hsla;
-    return `hsla(${h},${s}%,${l}%,${a})`;
+
+    return 'hsla(' + h + ',' + s + '%,' + l + '%,' + a + ')';
   }
   //#endregion
 
@@ -151,20 +163,23 @@ export class RGBA extends Primitive {
   //#endregion
 
   //#region Static utility methods
-  private static _cache: { [key: string]: RGBA } = {};
+  // private static _cache: { [key: string]: RGBA } = {};
   static resolve(color: ColorParam): RGBA {
     if (!color) return null;
 
     if (color instanceof RGBA) return color;
 
-    if (color.startsWith('#'))
-      return (RGBA._cache[color] = RGBA.fromHex(color));
-    else if (color.startsWith('rgba'))
-      return (RGBA._cache[color] = RGBA.fromRGBAString(color));
-    else if (color.startsWith('rgb'))
-      return (RGBA._cache[color] = RGBA.fromRGBString(color));
+    if (color.startsWith('rgba')) return RGBA.fromRGBAString(color);
+    else if (color.startsWith('rgb')) return RGBA.fromRGBString(color);
+    else if (color.startsWith('#')) return RGBA.fromHex(color);
+    else return ColorRGBAs[color.toLowerCase()];
 
-    return ColorRGBAs[color.toLowerCase()];
+    // if (color.startsWith('#'))
+    //   return (RGBA._cache[color] = RGBA.fromHex(color));
+    // else if (color.startsWith('rgba'))
+    //   return (RGBA._cache[color] = RGBA.fromRGBAString(color));
+    // else if (color.startsWith('rgb'))
+    //   return (RGBA._cache[color] = RGBA.fromRGBString(color));
   }
 
   static fromHSLA(h: number, s: number, l: number, a = 1): RGBA {
@@ -199,7 +214,7 @@ export class RGBA extends Primitive {
   //#endregion
 }
 
-registerPrimitiveType(RGBA);
+// registerPrimitiveType(RGBA);
 
 export const ColorRGBAs: { [key in Lowercase<ColorNames>]: RGBA } = {
   aliceblue: new RGBA(240, 248, 255),

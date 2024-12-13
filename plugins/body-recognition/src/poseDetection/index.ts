@@ -1,2 +1,2 @@
-export * from './PoseDetection.options';
+export * from './PoseDetection.types';
 export * from './PoseDetection';

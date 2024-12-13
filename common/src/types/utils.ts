@@ -103,22 +103,14 @@ export type Path<T, D extends number = 2> = [D] extends [never]
       }[keyof T]
     : '';
 
-export type PathKey<T, K extends keyof T = keyof T> = K extends string | number
-  ? T[K] extends infer R
-    ?
-        | `${K}`
-        | (R extends Record<string, unknown> ? `${K}.${PathKey<R>}` : never)
-    : never // impossible route
-  : never; // impossible route
-
 export type PathType<
   T,
-  P extends PathKey<T>,
+  P extends Path<T>,
 > = P extends `${infer K}.${infer Rest}`
   ? T[(K extends `${infer R extends number}` ? R : K) & keyof T] extends infer S
     ? S extends never // make S distributive to work with union object
       ? never
-      : Rest extends PathKey<S>
+      : Rest extends Path<S>
         ? PathType<S, Rest>
         : never // impossible route
     : never // impossible route

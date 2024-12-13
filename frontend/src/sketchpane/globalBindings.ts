@@ -3,19 +3,75 @@ import { CompositeOperation } from '@sacredjs/frontend/composition';
 import { PaneBindings } from '@sacredjs/common/types';
 import { keyObject } from '@sacredjs/common/object';
 import '@sacredjs/common/extensions';
-import { AudioMappingStrategy } from '@sacredjs/audio-analysis/mapping';
 
 export const globalBindings: PaneBindings = {
-  x: {
-    max: 1000,
-    min: 0,
-  },
-  y: {
-    max: 1000,
-    min: 0,
-  },
-  name: {
+  '^name': {
     disabled: true,
+  },
+  canvas: {
+    inherit: true,
+    render: {
+      inherit: true,
+      context: {
+        options: ['2d', 'webgl'].toObject(),
+      },
+    },
+    dimensions: {
+      inherit: true,
+      orientation: {
+        options: ['landscape', 'portrait'].toObject(),
+      },
+      units: {
+        options: ['px', 'in', 'cm', 'mm', 'pt', 'pc'].toObject(),
+      },
+      width: {
+        step: 1,
+        min: 0,
+        max: 2000,
+      },
+      height: {
+        step: 1,
+        min: 0,
+        max: 2000,
+      },
+      pixelsPerInch: {
+        step: 1,
+        min: 0,
+        max: 600,
+      },
+      pixelRatio: {
+        step: 0.1,
+        min: 0,
+        max: 10,
+      },
+    },
+    animation: {
+      inherit: true,
+      fps: {
+        step: 1,
+        min: 0,
+        max: 1000,
+      },
+      duration: {
+        step: 1,
+        min: 0,
+        max: 10000,
+      },
+      totalFrames: {
+        step: 1,
+        min: 0,
+        max: 100000,
+      },
+      playbackRate: {
+        options: ['throttle', 'fixed', 'synchronized'].toObject(),
+      },
+    },
+    export: {
+      inherit: true,
+      encoding: {
+        options: ['image/png', 'image/jpeg', 'image/webp'].toObject(),
+      },
+    },
   },
   shape: {
     options: Shapes.toObject(),
@@ -28,21 +84,16 @@ export const globalBindings: PaneBindings = {
   vertex: {
     options: keyObject('normal', 'curved'),
   },
-  'effects.audio.strategy': {
-    options: AudioMappingStrategy.toObject(),
+  composition: {
+    timing: {
+      options: keyObject('before', 'after'),
+    },
+    operation: {
+      options: CompositeOperation.toObject(),
+    },
   },
-  'composition.timing': {
-    options: keyObject('before', 'after'),
-  },
-  'composition.operation': {
-    options: CompositeOperation.toObject(),
-  },
-  equations: {
+  'equations*': {
     inherit: true,
     textarea: true,
-  },
-  'equations*.base': {
-    inherit: true,
-    textarea: false,
   },
 };

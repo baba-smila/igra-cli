@@ -14,7 +14,7 @@ import { autoBind } from './autoBind';
 import { IDisposable } from '@sacredjs/common/interfaces';
 import { Subject } from 'rxjs';
 import { PaneButtons, SketchPaneOptions } from '@sacredjs/common/types';
-import { mergeDefaults, mergeWithArraysToOrigin } from '@sacredjs/common/merge';
+import { mergeToOriginIncludingArrays } from '@sacredjs/common/merge';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import { FpsGraphBladeApi } from '@tweakpane/plugin-essentials';
 import { InputBindingApi, ListInputBindingApi } from '@tweakpane/core';
@@ -24,6 +24,7 @@ import { PaneBindingMap, PaneList, PaneActions } from './types';
 import { Events } from '@sacredjs/common/socket/contracts/SketchSettings.contracts';
 import { throttle } from '@martinstark/throttle-ts';
 import hotkeys from 'hotkeys-js';
+import { defaults } from '@sacredjs/common/defaults';
 
 export class SketchPane<TSettings extends SketchSettings = any>
   extends SocketClientBase<Events<TSettings>>
@@ -32,7 +33,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
   constructor(options?: SketchPaneOptions<TSettings>, settings?: TSettings) {
     super('settings');
 
-    this.options = mergeDefaults(
+    this.options = defaults(
       options,
       SketchPaneOptions,
     ) as SketchPaneOptions<TSettings>;
@@ -102,8 +103,6 @@ export class SketchPane<TSettings extends SketchSettings = any>
     if (this.isRemote) await this.initRemote();
 
     this.events();
-
-    if (!this.options.hidden) await this.showPanes();
   }
 
   events() {
@@ -134,7 +133,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
       },
     } as Sketch<TSettings>);
 
-    mergeWithArraysToOrigin(this.settings, this.sketch.current.settings);
+    mergeToOriginIncludingArrays(this.settings, this.sketch.current.settings);
   }
 
   private emptyButtonCallbacks(buttons: PaneButtons): PaneButtons {
@@ -156,7 +155,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
   }
 
   restore() {
-    mergeWithArraysToOrigin(this.settings, this.original);
+    mergeToOriginIncludingArrays(this.settings, this.original);
 
     this.refresh();
 
@@ -252,7 +251,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
   applySettingsUpdate(update: SketchSettingsUpdate<TSettings>) {
     if (update.paneId == this.id) return;
 
-    mergeWithArraysToOrigin(this.settings, update.settings);
+    mergeToOriginIncludingArrays(this.settings, update.settings);
 
     this.suspendUpdates();
 
@@ -343,7 +342,6 @@ export class SketchPane<TSettings extends SketchSettings = any>
 
   private createMainPane() {
     this.main = new Pane();
-    this.main.registerPlugin(EssentialsPlugin);
 
     this.createPane();
     this.creatFpsGraph();
@@ -521,7 +519,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
   }
 
   private applyPreset(preset: SketchPreset<TSettings>) {
-    mergeWithArraysToOrigin(this.settings, preset.settings);
+    mergeToOriginIncludingArrays(this.settings, preset.settings);
 
     this.sendUpdate();
   }

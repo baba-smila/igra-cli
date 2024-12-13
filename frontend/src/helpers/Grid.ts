@@ -1,22 +1,41 @@
-import { defaultBool } from '@sacredjs/common/util';
-import { DrawingContext } from '@sacredjs/frontend/context';
-
-export type GridOptions = Partial<GridProps> & {
-  translate?: boolean;
-};
-
-export type GridSettings = {
-  grid: GridOptions;
-};
+import d, { defaults } from '@sacredjs/common/defaults';
+import { defaultTrue } from '@sacredjs/common/util';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
 
 export type GridProps = {
   width: number;
   height: number;
   rows: number;
   cols: number;
-  cells: number;
+  cells?: number;
   cellWidth: number;
   cellHeight: number;
+};
+
+export const GridProps: GridProps = {
+  width: 0,
+  height: 0,
+  rows: 0,
+  cols: 0,
+  cellWidth: 0,
+  cellHeight: 0,
+};
+
+export type GridOptions = Partial<GridProps> & {
+  translate?: boolean;
+};
+
+export const GridOptions: GridOptions = {
+  ...d(GridProps),
+  translate: true,
+};
+
+export type GridSettings = {
+  grid: GridOptions;
+};
+
+export const GridSettings: GridSettings = {
+  grid: d(GridOptions),
 };
 
 export type GridCellProps = {
@@ -28,22 +47,22 @@ export type GridCellProps = {
 };
 
 export class Grid {
-  constructor(context: DrawingContext, options: GridOptions) {
-    this.context = context;
-    this.options = options;
-    this.translate = defaultBool(this.options.translate, true);
+  constructor(dContext: DrawingContext, options: GridOptions) {
+    this.dContext = dContext;
+    this.options = defaults(options, GridOptions);
+    this.translate = defaultTrue(this.options.translate);
 
     const props: GridProps = {} as any;
 
     // Width and height
-    props.width = options.width ?? context.p.width;
-    props.height = options.height ?? context.p.height;
+    props.width = options.width || dContext.p.width;
+    props.height = options.height || dContext.p.height;
 
     // If cellWidth is defined, calculate cols
     if (options.cellWidth)
       props.cols = Math.floor(props.width / options.cellWidth);
     // If cols is defined, use it
-    else props.cols = options.cols ?? props.width;
+    else props.cols = options.cols || props.width;
     // Finally, calculate cellWidth precisely
     props.cellWidth = props.width / props.cols;
 
@@ -51,7 +70,7 @@ export class Grid {
     if (options.cellHeight)
       props.rows = Math.floor(props.height / options.cellHeight);
     // If rows is defined, use it
-    else props.rows = options.rows ?? props.height;
+    else props.rows = options.rows || props.height;
     // Finally, calculate cellHeight precisely
     props.cellHeight = props.height / props.rows;
 
@@ -61,27 +80,32 @@ export class Grid {
     this.props = props;
   }
 
-  context: DrawingContext;
+  dContext: DrawingContext;
   options: GridOptions;
   translate: boolean;
   props: GridProps;
 
   draw(drawCell: (props: GridProps & GridCellProps) => void) {
-    const { p } = this.context;
+    const { d2 } = this.dContext;
     const { cellWidth, cellHeight, cells, cols } = this.props;
 
+    // Draw each cell
     for (let cell = 0; cell < cells; cell++) {
+      // Calculate col and row
       const col = cell % cols;
       const row = Math.floor(cell / cols);
 
+      // Calculate x and y
       const x = col * cellWidth;
       const y = row * cellHeight;
 
+      // Push and translate if wanted
       if (this.translate) {
-        p.push();
-        p.translate(x, y);
+        d2.save();
+        d2.translate(x, y);
       }
 
+      // Draw cell
       drawCell({
         cell,
         x,
@@ -91,7 +115,8 @@ export class Grid {
         ...this.props,
       });
 
-      if (this.translate) p.pop();
+      // Pop if translated
+      if (this.translate) d2.restore();
     }
   }
 }

@@ -1,11 +1,11 @@
-import d from '@sacredjs/common/default';
-import { SacredOptions, SacredPetalOptions } from '../types';
+import d from '@sacredjs/common/defaults';
+import { SacredOptions, SacredPetalOptions } from '../Sacred.types';
 
 export type FlowerOfLifeOptions = SacredOptions<FlowerOfLifePetalOptions>;
 export const FlowerOfLifeOptions: FlowerOfLifeOptions = d(SacredOptions, {
   petalOptions: [
     d(SacredPetalOptions, {
-      enabled: true,
+      enable: true,
       shape: 'circle',
       circles: 6,
       nodes: 6,

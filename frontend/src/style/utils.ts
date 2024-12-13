@@ -1,6 +1,6 @@
 import { RGBA } from '@sacredjs/frontend/color';
 import { StyleBase, IndexedStyle } from './types';
-import { defaultBool } from '@sacredjs/common/util';
+import { defaultTrue } from '@sacredjs/common/util';
 import { Index } from '@sacredjs/common/types';
 
 export function getStyleColor<TGroups extends string>(
@@ -14,7 +14,7 @@ export function getStyleColor<TGroups extends string>(
   if (
     index &&
     style.colors &&
-    defaultBool(style.indexedColor?.enabled, true)
+    defaultTrue(style.indexedColor?.enable)
   )
     color = colorByIndex(index, style) ?? RGBA.resolve(style.color);
   // From style color property
@@ -45,7 +45,7 @@ export function getStyleOpacity<TGroups extends string>(
   let opacity: number;
 
   // Opacity group index
-  if (index && style.indexedOpacity?.enabled)
+  if (index && style.indexedOpacity?.enable)
     opacity = opacityByIndex(style, index, style.opacity ?? baseOpacity);
   // Opacity from style opacity property
   if (typeof opacity != 'number' && typeof style.opacity == 'number')
@@ -63,7 +63,7 @@ export function colorByIndex(
   index: Index,
   { colors, indexedColor }: StyleBase,
 ): RGBA {
-  indexedColor = { ...(indexedColor || {}), enabled: true };
+  indexedColor = { ...(indexedColor || {}), enable: true };
   let position = getPosition(index, indexedColor);
 
   return colors?.length
@@ -84,7 +84,7 @@ export function opacityByIndex(
 
 function getPosition(index: Index, indexedStyle: IndexedStyle) {
   const { group, reverse } = indexedStyle;
-  const zeroBased = defaultBool(index.zeroBased, true); // Zero based is default
+  const zeroBased = defaultTrue(index.zeroBased); // Zero based is default
   const length = getLength(index, indexedStyle);
 
   let position: number;
@@ -98,7 +98,7 @@ function getPosition(index: Index, indexedStyle: IndexedStyle) {
 
 function getLength(index: Index, indexedStyle: IndexedStyle) {
   const { group } = indexedStyle;
-  const zeroBased = defaultBool(index.zeroBased, true); // Zero based is default
+  const zeroBased = defaultTrue(index.zeroBased); // Zero based is default
 
   let length: number;
   if (group) length = getGroup(index, group)?.[1] ?? index.length;

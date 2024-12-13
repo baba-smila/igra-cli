@@ -5,12 +5,12 @@ import { IDisposable } from '@sacredjs/common/interfaces';
 import { openSocket } from '@sacredjs/common/socket';
 
 export type UpdatableOptions = {
-  enabled?: boolean;
+  enable?: boolean;
   useServer?: boolean;
 };
 
 export const UpdatableOptions: UpdatableOptions = {
-  enabled: true,
+  enable: true,
   useServer: false,
 };
 
@@ -31,9 +31,9 @@ export abstract class Updatable<TData = any> implements IDisposable {
   namespace: string;
   socket: Socket;
 
-  protected abstract internalUpdate(): Promise<void>;
-  protected abstract getData(): TData;
-  protected abstract setData(data: TData): void;
+  protected internalUpdate?(): Promise<void>;
+  protected abstract getData(): Promise<TData>;
+  protected abstract setData(data: TData): Promise<void>;
 
   async init() {
     if (this.options.useServer && !isServer) {
@@ -67,7 +67,7 @@ export abstract class Updatable<TData = any> implements IDisposable {
 
   private _updating = false;
   async update() {
-    if (this._updating || !this.options.enabled) return;
+    if (this._updating || !this.options.enable) return;
     this._updating = true;
 
     try {
@@ -75,14 +75,14 @@ export abstract class Updatable<TData = any> implements IDisposable {
 
       this.onUpdated.next();
 
-      if (isServer) this.updateData();
+      if (isServer) await this.updateData();
     } finally {
       this._updating = false;
     }
   }
 
-  updateData(data: TData = null) {
-    this.data = data ?? this.getData();
+  async updateData(data: TData = null) {
+    this.data = data ?? await this.getData();
     this.onDataUpdated.next(this.data);
   }
 }

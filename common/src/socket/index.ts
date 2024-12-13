@@ -1,2 +1,2 @@
-export * from './client';
-export * from './SocketClientBase';
+export * from './client/client';
+export * from './client/SocketClientBase';

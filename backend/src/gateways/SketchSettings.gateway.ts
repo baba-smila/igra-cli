@@ -13,14 +13,16 @@ import {
   AllSketchPresets,
 } from '@sacredjs/common/types';
 import { SketchPresetsService } from '../services/SketchPresets.service';
-import { GatewayBase } from './GatewayBase';
+import { SocketGatewayBase } from '@sacredjs/common/socket/server';
 import { Inject } from '@nestjs/common';
-import { SocketData } from '../decorators/SocketData.decorator';
 import {
   Namespaces,
   Events,
 } from '@sacredjs/common/socket/contracts/SketchSettings.contracts';
-import { SocketSubscribe } from '../decorators/SocketSubscribe';
+import {
+  SocketSubscribe,
+  SocketData,
+} from '@sacredjs/common/socket/server/decorators';
 import { SketchSettingsService } from 'services/Sketch.service';
 
 type SettingsGatewayData = {
@@ -30,8 +32,8 @@ type SettingsGatewayData = {
   isRemote: boolean;
 };
 
-// TODO: Settings buttons/actions
-// TODO: Save settings to file system
+// TODO: Verify buttons/actions
+// TODO: Save state to file system
 @WebSocketGateway({
   path: '/settings',
   cors: {
@@ -40,7 +42,7 @@ type SettingsGatewayData = {
   },
 })
 export class SketchSettingsGateway
-  extends GatewayBase<Events, Namespaces, SettingsGatewayData>
+  extends SocketGatewayBase<Events, Namespaces, SettingsGatewayData>
   implements OnGatewayDisconnect
 {
   constructor(
@@ -118,7 +120,7 @@ export class SketchSettingsGateway
   }
 
   @SocketSubscribe<Events>('fps')
-  fpsEnd(@SocketData() data: SettingsGatewayData, @MessageBody() time: number) {
+  fps(@SocketData() data: SettingsGatewayData, @MessageBody() time: number) {
     this.sub('remote').emit('fps', time, data.id);
   }
   //#endregion

@@ -1,11 +1,13 @@
 {
   "compilerOptions": {
-    "module": "ES2022",
+    "module": "commonjs",
     "esModuleInterop": true,
     "target": "ES2022",
     "moduleResolution": "node",
     "sourceMap": true,
     "skipLibCheck": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
     "paths": {
       "@sacredjs/common": [
         "../../common/src"
@@ -36,5 +38,9 @@
       "ES2022",
       "DOM"
     ]
+  },
+  "reflection": {
+    "metadata": false,
+    "debugMode": false
   }
 }

@@ -1,8 +1,10 @@
 const path = require('path');
-const defaults = require('../../webpack.config');
+const defaults = require('../webpack.config');
 const HTMLPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const tstReflectTransform = require('tst-reflect-transformer').default;
+
+// TODO: Merge webpack.configs
 
 const defaultSketch = 'demo';
 const src = path.resolve(__dirname, 'src');
@@ -38,6 +40,11 @@ module.exports = (env) => {
       open: false,
       hot: true,
     },
+    externals: [
+      {
+        tstReflect: 'tst-reflect',
+      },
+    ],
     module: {
       rules: [
         {
@@ -47,10 +54,12 @@ module.exports = (env) => {
             {
               loader: 'ts-loader',
               options: {
+                configFile: path.join(__dirname, 'tsconfig.json'),
                 transpileOnly: true,
-                // getCustomTransformers: (program) => ({
-                //   before: [tstReflectTransform(program, {})],
-                // }),
+                // TODO: Try making this work
+                getCustomTransformers: (program) => ({
+                  before: [tstReflectTransform(program, {})],
+                }),
               },
             },
           ],

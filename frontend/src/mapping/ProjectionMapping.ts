@@ -3,15 +3,18 @@ import { IDisposable } from '@sacredjs/common/interfaces';
 import { onKeyUp } from '@sacredjs/frontend/dom';
 import { random } from 'lodash';
 import { ProjectionMappingOptions, ProjectionMappingDisplay } from './types';
-import { mergeDefaults } from '@sacredjs/common/merge';
+import { defaults } from '@sacredjs/common/defaults';
 import { multipleForEach } from '@sacredjs/common/extensions';
-import { DrawingContext } from '@sacredjs/frontend/context';
 import $ from 'jquery';
 import { Subject } from 'rxjs';
+import { DrawingContext } from '@sacredjs/frontend/dContext';
+
+// TODO: Finish implementing ProjectionMapping
+// TODO: Implement masked projection mapping
 
 export class ProjectionMapping implements IDisposable {
   constructor(options: ProjectionMappingOptions) {
-    this.options = mergeDefaults(options, ProjectionMappingOptions);
+    this.options = defaults(options, ProjectionMappingOptions);
   }
 
   async dispose() {
@@ -19,18 +22,18 @@ export class ProjectionMapping implements IDisposable {
   }
 
   id: number;
-  context: DrawingContext;
+  dContext: DrawingContext;
   options: ProjectionMappingOptions;
   mapper: ProjectionMapper;
   onChanged: Subject<void> = new Subject();
 
   private _initialized = false;
-  init(context: DrawingContext) {
+  init(dContext: DrawingContext) {
     if (this._initialized) return;
     this._initialized = true;
 
-    this.context = context;
-    this.mapper = createProjectionMapper(context.p);
+    this.dContext = dContext;
+    this.mapper = createProjectionMapper(dContext.p);
     this.mapper.calibrate = this.options.editMode;
     if (this.options.state) this.mapper.load(this.options.state);
     this.id = random(100000, 999999);
@@ -75,9 +78,9 @@ export class ProjectionMapping implements IDisposable {
     this.onChanged.next();
   }
 
-  render(...displays: ProjectionMappingDisplay[]) {
-    if (!this.options.enabled) {
-      displays.forEach((display) => display(this.context));
+  render(dContext: DrawingContext, ...displays: ProjectionMappingDisplay[]) {
+    if (!this.options.enable) {
+      displays.forEach((display) => display(dContext));
       return;
     }
 
@@ -88,9 +91,9 @@ export class ProjectionMapping implements IDisposable {
       displays,
       ([surface, display]) => {
         display &&
-          surface.displaySketch((pg) => display({ ...this.context, p: pg }));
+          surface.displaySketch((pg) => display({ ...dContext, p: pg }));
         //   surface.displaySketch(
-        //     () => display.sketch(this.context),
+        //     () => display.sketch(this.dContext),
         //     display.tX,
         //     display.tY,
         //     display.texW,
@@ -135,8 +138,8 @@ export class ProjectionMapping implements IDisposable {
   }
 
   private setSurfaceLocation(surface: any, x: number, y: number) {
-    surface.x = x ?? this.context.p.width / 2;
-    surface.y = y ?? this.context.p.height / 2;
+    surface.x = x ?? this.dContext.p.width / 2;
+    surface.y = y ?? this.dContext.p.height / 2;
     this.save();
   }
 
