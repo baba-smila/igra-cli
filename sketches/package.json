@@ -51,6 +51,7 @@
     "canvas-sketch-util": "^1.10.0",
     "circle.js": "^0.1.0",
     "colorcolor": "^3.0.1",
+    "dxf-parser": "^1.1.2",
     "hotkeys-js": "^3.13.7",
     "jquery": "^3.7.1",
     "lodash": "^4.17.21",
