@@ -38,6 +38,11 @@ export class AudioAnalysisPlugin
       binCount: {
         options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
       },
+      smoothingTimeConstant: {
+        min: 0,
+        max: 1,
+        step: 0.01,
+      },
       maxDecibel: {
         min: -100,
         max: 0,
@@ -46,11 +51,27 @@ export class AudioAnalysisPlugin
         min: -100,
         max: 0,
       },
+      minFrequency: {
+        min: 0,
+        max: 20000,
+        step: 10,
+      },
+      maxFrequency: {
+        min: 0,
+        max: 20000,
+        step: 10,
+      },
+      contrastIntensity: {
+        min: 0,
+        max: 1,
+        step: 0.01,
+      },
       interval: {
         max: 1000,
       },
     },
     mapping: {
+      inherit: true,
       mode: {
         options: AudioMappingMode.toObject(),
       },

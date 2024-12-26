@@ -7,7 +7,7 @@ import {
   SketchSettingsUpdate,
 } from '@sacredjs/common/types';
 
-export type Events<TSettings extends SketchSettingsBase = SketchSettingsBase> =
+export type SettingsEvents<TSettings extends SketchSettingsBase = SketchSettingsBase> =
   {
     sketch: Sketch<TSettings>;
     sketches: Sketches<TSettings>;
@@ -20,5 +20,5 @@ export type Events<TSettings extends SketchSettingsBase = SketchSettingsBase> =
     deletePreset: string;
   };
 
-export type Namespaces = 'sketch' | 'remote';
-export const Namespaces: Namespaces[] = ['sketch', 'remote'];
+export type SettingsNamespaces = 'sketch' | 'remote';
+export const SettingsNamespaces: SettingsNamespaces[] = ['sketch', 'remote'];

@@ -83,27 +83,21 @@ export const SacredLineOptions: SacredLineOptions = {
 //#region Sacred equations
 export interface SacredEquations {
   parent: DrawEquations;
-  motherPetal: DrawEquations;
   petal: DrawEquations;
 }
 
+// TODO: Improve sacred equations
 export const SacredEquations: SacredEquations = {
   petal: d(DrawEquations, {
     radius: 'radius + (radius * volume)',
     opacity: 'opacity + (opacity * volume) /3 ',
-    offset: 'radius * audio.lowMiddle * 10',
-    rotate: 'audio.lowMiddle * 180',
-    base: {
+    offset: 'radius * audio.mid * 10',
+    rotate: 'audio.mid * 180',
+    start: {
       offset: 'radius',
     },
   }),
-  parent: d(DrawEquations, {
-    // rotate:
-    //   'audio.lowMiddle * 45 + audio.highMiddle * -45 + audio.low * -45 + audio.high * 45',
-  }),
-  motherPetal: d(DrawEquations, {
-    opacity: 'opacity + opacity * audio.highMiddle',
-  }),
+  parent: d(DrawEquations, ['radius', 'opacity']),
 };
 //#endregion
 
@@ -145,7 +139,6 @@ export type SacredOptions<
   TPetalOptions extends SacredPetalOptions = SacredPetalOptions,
   TLineOptions extends SacredLineOptions = SacredLineOptions,
 > = {
-  motherPetalOptions?: TPetalOptions;
   petalOptions?: TPetalOptions[];
   lineOptions?: TLineOptions[];
   effects?: {
@@ -161,18 +154,6 @@ export const SacredOptions: SacredOptions = {
   equations: SacredEquations,
   petalOptions: [SacredPetalOptions],
   lineOptions: [SacredLineOptions],
-  motherPetalOptions: d(SacredPetalOptions, {
-    enable: false,
-    shape: 'circle',
-    radius: 50,
-    style: {
-      color: 'White',
-      opacity: 0.3,
-    },
-    effects: {
-      offset: 'Spread',
-    },
-  }),
   effects: {
     rotate: false,
     offset: false,

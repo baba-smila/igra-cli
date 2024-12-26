@@ -19,7 +19,7 @@ import { PaneBindingMap } from './types';
 import { filterObject } from '@sacredjs/common/object';
 import '@sacredjs/common/extensions';
 import { matchFromArray } from '@sacredjs/common/regex';
-import { equationTextArea } from '@sacredjs/frontend/dom';
+import { equationTextArea } from '@sacredjs/frontend/equations';
 // import '@sacredjs/frontend/jquery/highlight-within-textarea';
 
 export function autoBind<TSettings extends SketchSettings>(
@@ -44,7 +44,7 @@ export function autoBind<TSettings extends SketchSettings>(
     }
   }
 
-  const _onChange = (path: string, value: unknown) => {
+  const _onChange = (path: string, value: any) => {
     onChange(new SketchSettingsChange(path, value));
   };
 
@@ -330,7 +330,10 @@ export function autoBind<TSettings extends SketchSettings>(
       _onChange(path, ev.target.value);
     });
 
-    equationTextArea(textarea[0]);
+    equationTextArea(textarea[0], (value) => {
+      obj[key] = value;
+      _onChange(path, value);
+    });
   }
 }
 function isPrimitive(value: any): boolean {

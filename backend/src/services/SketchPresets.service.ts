@@ -5,35 +5,21 @@ import { readJsonFile, writeJsonFile } from '@sacredjs/common/json';
 import { Injectable } from '@nestjs/common';
 import { deleteFile, readDirs } from '@sacredjs/common/file';
 
-const PRESETS_DIR = '../../presets';
+const PRESETS_DIR = '../presets';
 
 @Injectable()
 export class SketchPresetsService {
   async save(preset: SketchPreset) {
-    this.prepare(preset);
-
     await writeJsonFile(
       preset,
       PRESETS_DIR,
       preset.sketch,
-      `${preset.id}.json`,
+      this.getFileName(preset),
     );
-  }
-
-  private prepare(preset: SketchPreset) {
-    preset.sketch = preset.settings.name;
-    preset.id = this.createId(preset);
   }
 
   async delete(preset: SketchPreset) {
-    await deleteFile(PRESETS_DIR, preset.sketch, `${preset.id}.json`);
-  }
-
-  private createId(preset: SketchPreset): string {
-    return `${preset.sketch}-${preset.title}-${Date.now()}`.replaceAll(
-      ' ',
-      '_',
-    );
+    await deleteFile(PRESETS_DIR, preset.sketch, this.getFileName(preset));
   }
 
   async entries(): Promise<AllSketchPresets> {
@@ -51,10 +37,14 @@ export class SketchPresetsService {
           presetFileName,
         );
 
-        if (preset) presets[preset.sketch][preset.title] = preset;
+        if (preset) presets[preset.sketch][preset.name] = preset;
       }
     }
 
     return presets;
+  }
+
+  private getFileName(preset: SketchPreset): string {
+    return `${preset.sketch}_${preset.name}.json`.replaceIllegalFileChars();
   }
 }

@@ -21,13 +21,14 @@ import { InputBindingApi, ListInputBindingApi } from '@tweakpane/core';
 import _ from 'lodash';
 import { emptyListState } from './const';
 import { PaneBindingMap, PaneList, PaneActions } from './types';
-import { Events } from '@sacredjs/common/socket/contracts/SketchSettings.contracts';
+import { SettingsEvents } from '@sacredjs/common/socket/contracts/SketchSettings.contracts';
 import { throttle } from '@martinstark/throttle-ts';
 import hotkeys from 'hotkeys-js';
 import { defaults } from '@sacredjs/common/defaults';
 
+// TODO: Separate Tweakpane UI logic from SketchPane logic
 export class SketchPane<TSettings extends SketchSettings = any>
-  extends SocketClientBase<Events<TSettings>>
+  extends SocketClientBase<SettingsEvents<TSettings>>
   implements IDisposable
 {
   constructor(options?: SketchPaneOptions<TSettings>, settings?: TSettings) {
@@ -93,8 +94,6 @@ export class SketchPane<TSettings extends SketchSettings = any>
 
   //#region Initialization
   async init() {
-    this.original = _.cloneDeep(this.settings);
-
     this.id = _.random(10000000, 99999999);
 
     await this.connect();
@@ -103,6 +102,10 @@ export class SketchPane<TSettings extends SketchSettings = any>
     if (this.isRemote) await this.initRemote();
 
     this.events();
+  }
+
+  keepSettings() {
+    this.original ??= _.cloneDeep(this.settings);
   }
 
   events() {
@@ -154,13 +157,25 @@ export class SketchPane<TSettings extends SketchSettings = any>
     this.panes.forEach((pane) => pane.refresh());
   }
 
-  restore() {
-    mergeToOriginIncludingArrays(this.settings, this.original);
+  reset() {
+    this.applySettings(this.original, () => {
+      this.preset.state.inputValue = '';
+      this.preset.state.currentValue = null;
+    });
+  }
+
+  private applySettings(settings: TSettings, inBetween?: () => void) {
+    this.suspendChanges();
+
+    inBetween?.();
+
+    mergeToOriginIncludingArrays(this.settings, settings);
 
     this.refresh();
 
     this.sendUpdate();
   }
+
   //#endregion
 
   //#region Remote
@@ -207,12 +222,14 @@ export class SketchPane<TSettings extends SketchSettings = any>
     this.selectSketchPane.hidden = hidden;
 
     this.sketchBindings.list = this.selectSketchPane
-      .addBinding(this.sketch.state, 'value', {
+      .addBinding(this.sketch.state, 'currentValue', {
         label: 'sketch',
         options: this.sketch.state.options,
         disabled: this.sketch.state.empty,
       })
       .on('change', (ev) => {
+        if (this._changesSuspended) return;
+
         if (ev.value) this.loadSketch(this.sketch.all[ev.value]);
       }) as ListInputBindingApi<string>;
   }
@@ -251,9 +268,9 @@ export class SketchPane<TSettings extends SketchSettings = any>
   applySettingsUpdate(update: SketchSettingsUpdate<TSettings>) {
     if (update.paneId == this.id) return;
 
-    mergeToOriginIncludingArrays(this.settings, update.settings);
+    this.suspendChanges();
 
-    this.suspendUpdates();
+    mergeToOriginIncludingArrays(this.settings, update.settings);
 
     if (update.change) this.bindingMap[update.change.path].refresh();
     else this.refresh();
@@ -285,31 +302,32 @@ export class SketchPane<TSettings extends SketchSettings = any>
   }
 
   async deletePreset() {
-    await this.emit('deletePreset', this.preset.current.id);
+    if (this.preset.current)
+      await this.emit('deletePreset', this.preset.current.name);
   }
 
-  async savePreset(title: string) {
+  async savePreset(name: string) {
     await this.emit('savePreset', {
+      name,
       sketch: this.sketch.current.name,
-      title,
       settings: this.settings,
     } as SketchPreset<TSettings>);
   }
 
-  private _updatesSuspended = false;
-  private _resumeUpdates = _.debounce(
-    () => (this._updatesSuspended = false),
+  private _changesSuspended = false;
+  private _resumeChanges = _.debounce(
+    () => (this._changesSuspended = false),
     1000,
   );
-  private suspendUpdates() {
-    this._updatesSuspended = true;
-    this._resumeUpdates();
+  private suspendChanges() {
+    this._changesSuspended = true;
+    this._resumeChanges();
   }
 
   private paneChanged(change: SketchSettingsChange<TSettings>) {
     if (this.isSketch) this.onChanged.next(change);
 
-    if (!this._updatesSuspended) this.sendUpdate(change);
+    if (!this._changesSuspended) this.sendUpdate(change);
   }
   private throttledPaneChange = throttle(
     (change) => this.paneChanged(change),
@@ -317,6 +335,8 @@ export class SketchPane<TSettings extends SketchSettings = any>
   )[0];
 
   async showPanes() {
+    this.keepSettings();
+
     if (this.panes) {
       this.panes.forEach((pane) => (pane.hidden = false));
       return;
@@ -368,6 +388,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
       this.createMainPaneButtons();
       this.createPresetControls();
 
+      // TODO: Apply name and nickname in code and rearrange top part of pane
       exclude = this.options.subPanes
         ? (Object.values(this.options.subPanes)
             .map((p) => p.include)
@@ -447,7 +468,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
         else this.emit('execute', PaneActions.restart);
         break;
       case PaneActions.reset:
-        if (this.isSketch) this.restore();
+        if (this.isSketch) this.reset();
         else this.emit('execute', PaneActions.reset);
         break;
       case PaneActions.refresh:
@@ -474,21 +495,26 @@ export class SketchPane<TSettings extends SketchSettings = any>
   private createPresetControls() {
     this.presetBindings.title = this.main.addBinding(
       this.preset.state,
-      'title',
+      'inputValue',
+      {
+        label: 'preset name',
+      },
     ) as InputBindingApi;
 
     this.presetBindings.list = this.main
-      .addBinding(this.preset.state, 'value', {
-        label: 'preset',
+      .addBinding(this.preset.state, 'currentValue', {
+        label: 'load preset',
         options: this.preset.state.options,
         disabled: this.preset.state.empty,
       })
       .on('change', (ev) => {
-        this.preset.state.title = ev.value;
-        this.preset.state.value = '';
-        this.presetBindings.title?.refresh();
-        this.presetBindings.list?.refresh();
-        this.applyPreset(this.preset.all[ev.value]);
+        if (this._changesSuspended) return;
+
+        this.preset.state.inputValue = ev.value;
+        this.preset.state.currentValue = null;
+
+        this.preset.current = this.preset.all[ev.value];
+        this.applyPreset(this.preset.current);
       }) as ListInputBindingApi<string>;
 
     const buttons = this.main.addBlade({
@@ -501,7 +527,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
     }) as EssentialsPlugin.ButtonGridApi;
 
     buttons.on('click', (ev) => {
-      if (ev.cell.title == '+') this.savePreset(this.preset.state.title);
+      if (ev.cell.title == '+') this.savePreset(this.preset.state.inputValue);
       else this.deletePreset();
     });
   }
@@ -519,9 +545,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
   }
 
   private applyPreset(preset: SketchPreset<TSettings>) {
-    mergeToOriginIncludingArrays(this.settings, preset.settings);
-
-    this.sendUpdate();
+    this.applySettings(preset.settings);
   }
 
   private setList<T extends object>(
@@ -537,7 +561,7 @@ export class SketchPane<TSettings extends SketchSettings = any>
       one: entries.length == 1 ? entries[0][1] : null,
       empty: !entries.length,
       length: entries.length,
-      value: !entries.length ? '' : list.state.value,
+      value: !entries.length ? '' : list.state.currentValue,
       options: !entries.length
         ? [{ text: list.emptyLabel, value: '' }]
         : [

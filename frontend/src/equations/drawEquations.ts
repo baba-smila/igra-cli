@@ -3,36 +3,25 @@ import { EquationsResults, EquationString } from './types';
 import { Angle } from '@sacredjs/common/class';
 import { RGBA } from '@sacredjs/frontend/color';
 
-// TODO: Solidify draw equations
-
 export type DrawEquations = {
-  radius?: EquationString;
-  opacity?: EquationString;
-  rotate?: EquationString;
-  offset?: EquationString;
   translate?: EquationString;
+  offset?: EquationString;
   scale?: EquationString;
+  radius?: EquationString;
+  rotate?: EquationString;
+  opacity?: EquationString;
   skew?: EquationString;
-  base?: Omit<DrawEquations, 'base'>;
+  start?: Omit<DrawEquations, 'start'>;
 };
 
 export const DrawEquations: DrawEquations = {
-  opacity: '',
-  radius: '',
-  offset: '',
-  rotate: '',
-  scale: '',
-  skew: '',
   translate: '',
-  base: {
-    opacity: '',
-    radius: '',
-    offset: '',
-    rotate: '',
-    scale: '',
-    skew: '',
-    translate: '',
-  },
+  offset: '',
+  scale: '',
+  radius: '',
+  rotate: '',
+  opacity: '',
+  skew: '',
 };
 
 export function drawByEquations(
@@ -53,11 +42,17 @@ export function drawByEquations(
   if (eq.skew) d2.transform(1, eq.skew.x, eq.skew.y, 1, 0, 0);
 
   // Offset
+  // TODO: Solve offset angle problem
   if (eq.offset) {
-    if (options.offsetAngle) {
-      const offset = options.offsetAngle.offset(eq.offset.single);
+    const [distance, angle] = eq.offset.array;
+    if (angle) {
+      const offset = Angle.fromDegrees(angle).offset2(distance);
       d2.translate(offset.x, offset.y);
-    } // else p.translate(eq.offset.x, eq.offset.y, eq.offset.z);
+    } else if (options.offsetAngle) {
+      const offset = options.offsetAngle.offset2(eq.offset.single);
+      d2.translate(offset.x, offset.y);
+    }
+    // else p.translate(eq.offset.x, eq.offset.y, eq.offset.z);
   }
 
   if (eq.opacity && options.color)

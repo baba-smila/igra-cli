@@ -10,6 +10,7 @@ import { defaults } from '@sacredjs/common/defaults';
 import { Renderer } from '@sacredjs/common/class/Renderer';
 import { Video } from '@sacredjs/common/resources';
 
+// TODO: Improve or replace skeleton renderer
 export class SkeletonRenderer extends Renderer {
   constructor(
     model: SupportedModels,
@@ -68,10 +69,6 @@ export class SkeletonRenderer extends Renderer {
       : 'none';
   }
 
-  async render() {
-    throw new Error('Unrelated');
-  }
-
   async getData() {
     throw new Error('Unrelated');
   }
@@ -80,7 +77,7 @@ export class SkeletonRenderer extends Renderer {
     throw new Error('Unrelated');
   }
 
-  async draw(poses?: Pose[]) {
+  async render(poses?: Pose[]) {
     this.poses = poses;
 
     this.clear();

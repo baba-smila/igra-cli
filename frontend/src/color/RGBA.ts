@@ -1,16 +1,12 @@
 import p5 from 'p5';
 import { ColorNames } from './colorNames';
 import { ColorParam } from './types';
-import {
-  Primitive,
-  registerPrimitiveType,
-} from '@sacredjs/common/class/Primitive';
 import { hexToRgba, hslaToRgba, rgbaToHex, rgbaToHsla } from './utils';
 import '@sacredjs/common/extensions';
 
 export type Color = ColorNames | Lowercase<ColorNames> | `#${string}` | string;
 
-// TODO: Consider Primitive and data serialization for RGBA
+
 export class RGBA /*extends Primitive*/ {
   // constructor(props: Partial<RGBA>);
   // constructor(r: number, g: number, b: number, a?: number);

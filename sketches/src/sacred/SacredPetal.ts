@@ -1,7 +1,7 @@
 import { Vector } from '@sacredjs/common/class';
 import { Angle } from '@sacredjs/common/class/Angle';
 import { applyStyle, applyTextStyle, Style } from '@sacredjs/frontend/style';
-import { Sacred } from './Sacred';
+import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types';
 import { drawShape } from '@sacredjs/frontend/shape';
 import { DrawingContext } from '@sacredjs/frontend/dContext';
@@ -14,7 +14,7 @@ export class SacredPetal<
 > {
   constructor(
     parent: TSacred,
-    options: SacredPetalOptions,
+    set: SacredPetalSet<TSacredPetal>,
     index: number,
     circle: number,
     node: number,
@@ -22,17 +22,19 @@ export class SacredPetal<
     isMother = false,
   ) {
     this.parent = parent;
-    this.options = options;
+    this.set = set;
+    this.options = set.options;
     this.index = index;
     this.circle = circle;
     this.node = node;
     this.isMain = index == 0;
     this.position = position;
-    this.angle = new Vector().angleWith(position);
+    this.angle = position.angleWithOrigin();
     this.isMother = isMother;
   }
 
   parent: TSacred;
+  set: SacredPetalSet<TSacredPetal>;
   options: SacredPetalOptions;
   volume: number = 0;
   index: number;
@@ -109,6 +111,8 @@ export class SacredPetal<
       circle: this.circle,
       node: this.node,
       index: this.index,
+      angle: this.angle.degrees,
+      volume: this.set.audioMap?.volume(this.index),
     };
   }
 
@@ -119,28 +123,6 @@ export class SacredPetal<
       this.getEquationParams(radius),
     );
 
-    return eq.base.offset.first + eq.offset.first;
-  }
-
-  drawMother(dContext: DrawingContext) {
-    const { p } = dContext;
-    const { style, radius, shape } = this.parent.options.motherPetalOptions;
-    const { opacity } = style;
-
-    const calculations = solveEquations(this.parent.equations.motherPetal, {
-      opacity,
-      radius,
-      audio: this.parent.audioAnalyser.regions,
-      ...this,
-    });
-
-    const { color } = applyStyle(dContext, style, {
-      position: this.index,
-      length: this.parent.motherPetals.length,
-    });
-
-    color.setOpacity(opacity).fill(p);
-
-    drawShape(dContext, shape, calculations.radius.first ?? radius);
+    return eq.start.offset.first + eq.offset.first;
   }
 }

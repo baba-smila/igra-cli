@@ -53,11 +53,11 @@ export class PoseDetection extends TSRenderer<PoseDetectionData> {
 
   //#region Update
   async render() {
-    const { render: draw } = this.options;
+    const { render } = this.options;
 
     this.poses = await this.detector.estimatePoses(this.video.imageData);
 
-    if (draw) await this.renderSkeleton();
+    if (render) await this.renderSkeleton();
   }
 
   async getData() {
@@ -76,7 +76,7 @@ export class PoseDetection extends TSRenderer<PoseDetectionData> {
 
   //#region Draw
   async renderSkeleton() {
-    this.renderer.draw(this.poses);
+    this.renderer.render(this.poses);
     this.canvas = this.renderer.canvas;
   }
   //#endregion

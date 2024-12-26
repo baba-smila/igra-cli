@@ -13,8 +13,8 @@ export type PaneListState<T extends object = any> = {
   empty: boolean;
   length: number;
   options?: ListItem<string>[];
-  value?: string;
-  title?: string;
+  currentValue?: string;
+  inputValue?: string;
 };
 
 export type PaneBindingMap = {

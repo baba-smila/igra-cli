@@ -54,6 +54,10 @@ export class Vector /* extends Primitive*/ {
     return Angle.betweenVectors(this, point);
   }
 
+  angleWithOrigin(): Angle {
+    return this.angleWith(new Vector());
+  }
+
   get p5() {
     return [this.x, this.y];
   }

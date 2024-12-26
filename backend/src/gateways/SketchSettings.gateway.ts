@@ -16,8 +16,8 @@ import { SketchPresetsService } from '../services/SketchPresets.service';
 import { SocketGatewayBase } from '@sacredjs/common/socket/server';
 import { Inject } from '@nestjs/common';
 import {
-  Namespaces,
-  Events,
+  SettingsNamespaces,
+  SettingsEvents,
 } from '@sacredjs/common/socket/contracts/SketchSettings.contracts';
 import {
   SocketSubscribe,
@@ -32,7 +32,9 @@ type SettingsGatewayData = {
   isRemote: boolean;
 };
 
-// TODO: Verify buttons/actions
+// TODO: Finish up state saving
+// TODO: Finish up actions
+// TODO: Finish up presets
 // TODO: Save state to file system
 @WebSocketGateway({
   path: '/settings',
@@ -42,7 +44,11 @@ type SettingsGatewayData = {
   },
 })
 export class SketchSettingsGateway
-  extends SocketGatewayBase<Events, Namespaces, SettingsGatewayData>
+  extends SocketGatewayBase<
+    SettingsEvents,
+    SettingsNamespaces,
+    SettingsGatewayData
+  >
   implements OnGatewayDisconnect
 {
   constructor(
@@ -51,7 +57,7 @@ export class SketchSettingsGateway
     @Inject(SketchPresetsService)
     private readonly _presetsService: SketchPresetsService,
   ) {
-    super('settings', Namespaces);
+    super('settings', SettingsNamespaces);
   }
 
   sketches: Sketches = {};
@@ -74,7 +80,7 @@ export class SketchSettingsGateway
   //#region Settings
   //#region Sketch
   // Init sketch with provided settings and return sketch
-  @SocketSubscribe<Events>('sketch')
+  @SocketSubscribe<SettingsEvents>('sketch')
   async sketch(
     @ConnectedSocket() socket: Socket,
     @SocketData() data: SettingsGatewayData,
@@ -119,7 +125,7 @@ export class SketchSettingsGateway
     return sketch;
   }
 
-  @SocketSubscribe<Events>('fps')
+  @SocketSubscribe<SettingsEvents>('fps')
   fps(@SocketData() data: SettingsGatewayData, @MessageBody() time: number) {
     this.sub('remote').emit('fps', time, data.id);
   }
@@ -127,7 +133,7 @@ export class SketchSettingsGateway
 
   //#region Remote
   // Init remote and return all entries
-  @SocketSubscribe<Events>('remote')
+  @SocketSubscribe<SettingsEvents>('remote')
   remote(
     @ConnectedSocket() socket: Socket,
     @SocketData() data: SettingsGatewayData,
@@ -152,13 +158,13 @@ export class SketchSettingsGateway
     }
   }
 
-  @SocketSubscribe<Events>('sketches')
+  @SocketSubscribe<SettingsEvents>('sketches')
   getSketches() {
     return this.sketches;
   }
 
   // Update settings for a specific sketch
-  @SocketSubscribe<Events>('update')
+  @SocketSubscribe<SettingsEvents>('update')
   async update(@MessageBody() update: SketchSettingsUpdate) {
     const sketch = this.sketches[update.id];
 
@@ -173,7 +179,7 @@ export class SketchSettingsGateway
     this.subEmitAll('update', update, update.id);
   }
 
-  @SocketSubscribe<Events>('execute')
+  @SocketSubscribe<SettingsEvents>('execute')
   execute(
     @SocketData() data: SettingsGatewayData,
     @MessageBody() action: string,
@@ -185,14 +191,14 @@ export class SketchSettingsGateway
 
   //#region Sketch/Remote
   //#region Presets
-  @SocketSubscribe<Events>('presets')
+  @SocketSubscribe<SettingsEvents>('presets')
   async presetsList(@SocketData() data: SettingsGatewayData) {
     await this.loadPresets();
 
     return this.presets[data.sketch] || {};
   }
 
-  @SocketSubscribe<Events>('savePreset')
+  @SocketSubscribe<SettingsEvents>('savePreset')
   async savePreset(
     @SocketData() data: SettingsGatewayData,
     @MessageBody() preset: SketchPreset,
@@ -206,7 +212,7 @@ export class SketchSettingsGateway
     return true;
   }
 
-  @SocketSubscribe<Events>('deletePreset')
+  @SocketSubscribe<SettingsEvents>('deletePreset')
   async deletePreset(
     @SocketData() data: SettingsGatewayData,
     @MessageBody() preset: SketchPreset,

@@ -32,7 +32,6 @@ import { createCanvas } from '@sacredjs/common/createCanvas';
 import { DrawingContext } from '@sacredjs/frontend/dContext';
 
 // TODO: Add WebGL support
-// TODO: BG Render support
 export async function igra<
   TSettings extends SketchSettings, // Settings object
 >(
@@ -53,9 +52,16 @@ export async function igra<
 >(
   settings: TSettings | (TSettings & PluginsOptions<TPlugins>), // Settings object + various plugin options (inferred from plugins)
   life: SketchLife<TSettings, TPlugins>, // Life cycle functions
-  options?: SketchOptions<TSettings, TPlugins>,
+  options: SketchOptions<TSettings, TPlugins> = {},
 ): Promise<SketchContext<TSettings, TPlugins>> {
+  defaults(options, {
+    plugins: {} as TPlugins,
+    pane: {},
+    bindings: [],
+  });
+
   const { plugins, pane, bindings } = options;
+
   let contextMenu: VanillaContextMenu;
   const context: SketchContext<TSettings, TPlugins> = {
     settings,
@@ -88,8 +94,8 @@ export async function igra<
     const pluginOptions = settings as PluginsOptions<TPlugins>;
 
     // Instantiate plugins
-    for (const key in options.plugins) {
-      const ctor = options.plugins[key] as Ctor<Plugin>;
+    for (const key in plugins) {
+      const ctor = plugins[key] as Ctor<Plugin>;
       const plugin = (context.plugin.instances[key] = new ctor());
 
       // Assign the defaults
@@ -160,7 +166,7 @@ export async function igra<
     settings,
   );
 
-  // TODO: Immediate changes as pane options
+  // TODO: Implement immediate property change
   // Subscribe to the pane changes
   context.pane.onChanged.subscribe((change) => {
     startOrStateChanged(true, change);
@@ -362,7 +368,7 @@ export async function igra<
       await init();
 
       //#region Double buffering and async support
-      // TODO: Add double buffering support for p5 with p5.Graphics
+      // CONSIDER: Add double buffering support for p5 with p5.Graphics
       let sketchRender: SketchRender<TSettings, TPlugins>;
       let dbDContext: DrawingContext;
       if (sketchLife.doubleBuffer) {

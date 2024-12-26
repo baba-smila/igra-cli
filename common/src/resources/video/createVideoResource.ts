@@ -2,7 +2,7 @@ import { tryThenOnBodyClick } from '../../dom';
 import { VideoResourceOptions } from './types';
 import { Camera } from '@sacredjs/common/resources/video';
 
-// TODO: Finish up video resource - consider frontend/backend support
+// TODO: Video resource file support
 export async function createVideoResource(options: VideoResourceOptions) {
   if (!options.enable) return null;
 

@@ -1,7 +1,7 @@
 import { UpdatableOptions, Updatable } from './Updatable';
 import { Canvas, createCanvas } from '@sacredjs/common/createCanvas';
 import { Video } from '@sacredjs/common/resources';
-import { IDisposable } from 'interfaces';
+import { IDisposable } from '@sacredjs/common/interfaces';
 
 export type RendererOptions = UpdatableOptions & {
   enable?: boolean;

@@ -7,32 +7,32 @@ import { AudioMappingOptions } from './AudioMapping.options';
 
 export class AudioMapping {
   constructor(
-    map: { [key: number]: number[] },
-    length: number,
-    options: AudioMappingOptions,
+    private analyser: AudioAnalyser,
+    private map: { [key: number]: number[] },
+    private length: number,
+    private options: AudioMappingOptions,
   ) {
-    this._map = map;
-    this._length = length;
-    this._options = _.cloneDeep(options);
+    this.options = _.cloneDeep(options);
   }
 
-  private _options: AudioMappingOptions;
-  private _map: { [key: number]: number[] };
-  private _length: number;
+  validate(audio: AudioAnalyser, array: any[], options: AudioMappingOptions) {
+    if (this.analyser != audio || !_.isEqual(options, this.options))
+      return false;
 
-  validate(array: any[], options: AudioMappingOptions) {
-    if (!_.isEqual(options, this._options)) return false;
-
-    return array.length === this._length;
+    return array.length === this.length;
   }
 
-  vol(audio: AudioAnalyser, index: number) {
-    const toIndexes = this._map[index];
+  volume(index: number) {
+    const indexes = this.map[index];
 
-    if (this._options.mode === 'waveform') {
-      return _.mean(toIndexes.map((i) => audio.waveformData[i]));
+    if (this.options.firstFrequencyOnly) {
+      if (this.options.mode === 'waveform')
+        return this.analyser.waveformData[indexes[0]];
+      else return this.analyser.frequency.data[indexes[0]];
     } else {
-      return _.mean(toIndexes.map((i) => audio.frequency.data[i]));
+      if (this.options.mode === 'waveform')
+        return _.mean(indexes.map((i) => this.analyser.waveformData[i]));
+      else return _.mean(indexes.map((i) => this.analyser.frequency.data[i]));
     }
   }
 
@@ -87,7 +87,7 @@ export class AudioMapping {
         throw new Error('Invalid mapping strategy');
     }
 
-    return new AudioMapping(map, array.length, options);
+    return new AudioMapping(analyser, map, array.length, options);
   }
 
   private static mapByGroup<T extends IHasIndex>(

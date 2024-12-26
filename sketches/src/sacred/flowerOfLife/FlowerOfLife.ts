@@ -1,13 +1,13 @@
 import { SacredPetalOptions } from '../Sacred.types';
 import { Vector } from '@sacredjs/common/class';
-import { FlowerOfLifePetal } from './FlowerOfLifePetal';
 import { Angle } from '@sacredjs/common/class';
 import { FlowerOfLifeOptions } from './types';
-import { Sacred } from '../Sacred';
+import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@sacredjs/body-recognition';
 import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
+import { SacredPetal } from '../SacredPetal';
 
-export class FlowerOfLife extends Sacred<FlowerOfLife, FlowerOfLifePetal> {
+export class FlowerOfLife extends Sacred<FlowerOfLife> {
   declare options: FlowerOfLifeOptions;
 
   override init(
@@ -23,20 +23,21 @@ export class FlowerOfLife extends Sacred<FlowerOfLife, FlowerOfLifePetal> {
     super.internalPrepareOptions(FlowerOfLifeOptions);
   }
 
-  override generatePetals(options: SacredPetalOptions): FlowerOfLifePetal[] {
-    const petals: FlowerOfLifePetal[] = [];
+  override generatePetals(set: SacredPetalSet): SacredPetal[] {
+    const options = set.options;
+    const petals: SacredPetal[] = [];
 
     let index = 0;
-    const petal = new FlowerOfLifePetal(
+    const petal = new SacredPetal(
       this,
-      options,
+      set,
       index++,
       0,
       0,
       new Vector(),
     );
 
-    const baseOffset = this.equations.petal.base.offset({
+    const baseOffset = this.equations.petal.start.offset({
       radius: options.radius,
       diameter: options.radius * 2,
     }).first;
@@ -53,9 +54,9 @@ export class FlowerOfLife extends Sacred<FlowerOfLife, FlowerOfLifePetal> {
         const node = Math.ceil((index + 1) / circle);
         const position = angle.offset(offset);
 
-        const petal = new FlowerOfLifePetal(
+        const petal = new SacredPetal(
           this,
-          options,
+          set,
           index++,
           circle,
           node,

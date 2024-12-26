@@ -13,6 +13,7 @@ export type AudioMappingOptions = {
   reverse?: boolean;
   reverseGroups?: boolean;
   groupProperty?: string;
+  firstFrequencyOnly?: boolean;
 };
 
 export const AudioMappingOptions: AudioMappingOptions = {
@@ -21,4 +22,5 @@ export const AudioMappingOptions: AudioMappingOptions = {
   reverse: false,
   reverseGroups: false,
   groupProperty: 'index',
+  firstFrequencyOnly: true,
 };

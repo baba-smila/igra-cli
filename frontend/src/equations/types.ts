@@ -19,11 +19,11 @@ export class EquationResult {
   }
 
   get first() {
-    return (this.value as number[])?.[0] ?? (this.value as number);
+    return this.array[0] ?? (this.value as number);
   }
 
   get array() {
-    return this.value as number[];
+    return typeof this.value == 'number' ? [this.value] : this.value;
   }
 
   get x() {
@@ -31,11 +31,11 @@ export class EquationResult {
   }
 
   get y() {
-    return (this.value as number[])?.[1] ?? (this.value as number);
+    return this.array[1] ?? (this.value as number);
   }
 
   get z() {
-    return (this.value as number[])?.[2] ?? (this.value as number);
+    return this.array[2] ?? (this.value as number);
   }
 
   get vector() {

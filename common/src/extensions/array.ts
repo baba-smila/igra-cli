@@ -42,11 +42,16 @@ export function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
-export function contrastArray(arr: number[], intensity = 10): number[] {
-  const max = _.max(arr);
+export function contrastArray(array: number[], intensity = 0.5): number[] {
+  const average = array.reduce((sum, val) => sum + val, 0) / array.length;
 
-  // return arr.map((v) => (v < max * threshold ? v * (1 - intensity) : v));
-  return arr.map((v) => (v / 100) * (((100 + intensity) / max) * v));
+  return array.map((val) => {
+    if (val < average) {
+      return val * intensity; // Lower the value further
+    } else {
+      return val * (1 + intensity); // Increase the value further
+    }
+  });
 }
 
 export function multipleForEach<T1, T2, T3>(

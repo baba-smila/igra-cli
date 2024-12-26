@@ -49,7 +49,7 @@ igra(
     return ({ dContext, width, height, d2 }) => {
       grid.draw((props) => {
         const { x, y, cellWidth, cellHeight, row } = props;
-        const volume = audioMap.vol(audio, row);
+        const volume = audioMap.volume(row);
         const results = solveEquations(eq, {
           ...props,
           volume,

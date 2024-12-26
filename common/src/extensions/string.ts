@@ -4,8 +4,16 @@ declare global {
     singularize(): string;
     escapeRegExp(): string;
     toWildcardRegExp(mode: 'start' | 'end' | 'any' | 'exact'): RegExp;
+    replaceIllegalFileChars(spaceChar?: string): string;
   }
 }
+
+String.prototype.replaceIllegalFileChars = function (
+  this: string,
+  spaceChar = '_',
+) {
+  return this.replaceAll(' ', spaceChar).replace(/([^a-z0-9\.\-_\s]+)/gi, '');
+};
 
 String.prototype.in = function (this: string, ...values: string[]) {
   return values.includes(this);

@@ -37,6 +37,17 @@
         "group": "Frontend"
       }
     },
+    {
+      "name": "animation",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run dev animation",
+      "presentation": {
+        "hidden": true,
+        "group": "Frontend"
+      }
+    },
   ],
   "compounds": [
     {
@@ -57,6 +68,19 @@
       "configurations": [
         "backend",
         "demo",
+        "launch"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "order": 3,
+        "group": "Frontend"
+      }
+    },
+    {
+      "name": "Animation",
+      "configurations": [
+        "backend",
+        "animation",
         "launch"
       ],
       "stopAll": true,

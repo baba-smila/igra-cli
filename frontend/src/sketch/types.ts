@@ -230,7 +230,7 @@ export type SketchOptions<
   TSettings extends SketchSettings,
   TPlugins extends object,
 > = {
-  plugins: TPlugins;
-  bindings: PaneBindings<TSettings>;
-  pane: SketchPaneOptions<TSettings>;
+  plugins?: TPlugins;
+  bindings?: PaneBindings<TSettings>;
+  pane?: SketchPaneOptions<TSettings>;
 };

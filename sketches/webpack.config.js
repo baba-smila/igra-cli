@@ -5,7 +5,7 @@ const CopyPlugin = require('copy-webpack-plugin');
 const tstReflectTransform = require('tst-reflect-transformer').default;
 
 // TODO: Merge webpack.configs
-
+// TODO: Workout asset loading and sass loading
 const defaultSketch = 'demo';
 const src = path.resolve(__dirname, 'src');
 const dist = path.resolve(__dirname, 'dist');

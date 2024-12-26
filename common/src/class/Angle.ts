@@ -31,6 +31,14 @@ export class Angle {
     this._rad = Angle.degToRad(deg);
   }
 
+  add(degrees: number): Angle {
+    return Angle.fromDegrees(this._deg + degrees);
+  }
+
+  subtract(degrees: number): Angle {
+    return Angle.fromDegrees(this._deg - degrees);
+  }
+
   static resolve(angle: number | Angle): Angle {
     if (!angle) return null;
 
@@ -54,6 +62,13 @@ export class Angle {
     const offsetY = distance * Math.sin(this._rad);
 
     return new Vector(from.x + offsetX, from.y + offsetY);
+  }
+
+  offset2(distance: number) {
+    return new Vector(
+      distance * Math.cos(this._rad),
+      distance * Math.sin(this._rad),
+    );
   }
 
   static betweenVectors(origin: Vector, point: Vector): Angle {

@@ -11,7 +11,7 @@ import {
 } from './BodyRecognition.types';
 import { Updatable } from '@sacredjs/common/class/Updatable';
 
-// TODO: Split frontend and backend body recognition
+// TODO: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation
 export async function createBodyRecognition(
   options?: BodyRecognitionOptions,
@@ -26,6 +26,16 @@ export async function createBodyRecognition(
   return instance;
 }
 //#endregion
+
+interface BRSystem {
+  new (video: Video, options: any): any;
+  init(useServer: boolean): Promise<any>;
+}
+
+// const systems: Record<string, BRSystem> = {
+//   segmentation: BodySegmentation,
+//   poseDetection: PoseDetection,
+// };
 
 // TODO: Generify body recognition
 export class BodyRecognition
@@ -48,6 +58,7 @@ export class BodyRecognition
   }
 
   //#region Fields
+  // private systems: BRSystem[] = [];
   segmentation: BodySegmentation;
   poseDetection: PoseDetection;
   declare options: BodyRecognitionOptions;

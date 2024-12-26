@@ -4,15 +4,26 @@ import { IDisposable, IHasIndex } from '@sacredjs/common/interfaces';
 import { Subject } from 'rxjs';
 import { AudioMapping, AudioMappingOptions } from '../mapping';
 import { AudioResource } from '@sacredjs/common/resources';
+import { contrastArray } from '@sacredjs/common/extensions';
+import _ from 'lodash';
 
 type AudioRegions = {
+  // Main volume
   main?: number;
-  veryLow: number;
-  low: number;
-  lowMiddle: number;
-  highMiddle: number;
-  high: number;
-  veryHigh: number;
+  // Combined
+  low?: number;
+  mid?: number;
+  high?: number;
+  // Combined combined
+  lowNmid?: number;
+  midNhi?: number;
+  // Calculated according to binCount
+  loLo: number;
+  hiLo: number;
+  loMid: number;
+  hiMid: number;
+  loHi: number;
+  hiHi: number;
 };
 
 export class AudioAnalyser implements IDisposable {
@@ -53,12 +64,12 @@ export class AudioAnalyser implements IDisposable {
     );
 
     this._binCounts = {
-      veryLow: Math.floor(this.binCount * 0.05),
-      low: Math.floor(this.binCount * 0.1),
-      lowMiddle: Math.floor(this.binCount * 0.2),
-      highMiddle: Math.floor(this.binCount * 0.4),
-      high: Math.floor(this.binCount * 0.8),
-      veryHigh: 0,
+      loLo: Math.floor(this.binCount * 0.05),
+      hiLo: Math.floor(this.binCount * 0.1),
+      loMid: Math.floor(this.binCount * 0.2),
+      hiMid: Math.floor(this.binCount * 0.4),
+      loHi: Math.floor(this.binCount * 0.8),
+      hiHi: 0,
     };
 
     this._interval = setInterval(async () => {
@@ -67,21 +78,48 @@ export class AudioAnalyser implements IDisposable {
   }
 
   private createAnalyserNode() {
-    // TODO: Consider bypass filter
+    const {
+      minFrequency,
+      maxFrequency,
+      binCount,
+      minDecibel,
+      maxDecibel,
+      smoothingTimeConstant,
+    } = this.options;
+
     const mediaSource = this.audioContext.createMediaStreamSource(this.stream);
     const analyserNode = this.audioContext.createAnalyser();
 
-    analyserNode.fftSize = this.options.binCount * 2;
-    analyserNode.minDecibels = this.options.minDecibel;
-    analyserNode.maxDecibels = this.options.maxDecibel;
+    // CONSIDER: Adding the rest of the options to the analyser
+    analyserNode.smoothingTimeConstant = smoothingTimeConstant;
+    analyserNode.fftSize = binCount * 2;
+    analyserNode.minDecibels = minDecibel;
+    analyserNode.maxDecibels = maxDecibel;
 
-    var hiFilter = this.audioContext.createBiquadFilter();
-    hiFilter.type = 'highpass';
-    hiFilter.frequency.value = 80;
+    let audioNode: AudioNode = analyserNode;
+    if (this.options.minFrequency || this.options.maxFrequency) {
+      if (minFrequency) {
+        var highpass = this.audioContext.createBiquadFilter();
 
-    hiFilter.connect(analyserNode);
+        highpass.type = 'highpass';
+        highpass.frequency.value = minFrequency;
+        highpass.connect(audioNode);
 
-    mediaSource.connect(hiFilter);
+        audioNode = highpass;
+      }
+
+      if (maxFrequency) {
+        var lowpass = this.audioContext.createBiquadFilter();
+
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = maxFrequency;
+        lowpass.connect(audioNode);
+
+        audioNode = lowpass;
+      }
+    }
+
+    mediaSource.connect(audioNode);
 
     return analyserNode;
   }
@@ -115,13 +153,16 @@ export class AudioAnalyser implements IDisposable {
   volume: number = 0;
   regions: AudioRegions = {
     main: 0,
-    veryLow: 0,
-    low: 0,
-    lowMiddle: 0,
-    highMiddle: 0,
-    high: 0,
-    veryHigh: 0,
+    loLo: 0,
+    hiLo: 0,
+    loMid: 0,
+    hiMid: 0,
+    loHi: 0,
+    hiHi: 0,
   };
+  hi: number;
+  mid: number;
+  low: number;
 
   private updateWaveform() {
     try {
@@ -156,14 +197,15 @@ export class AudioAnalyser implements IDisposable {
       // Calculate the general volume
       this.volume = this.regions.main = this._calculateVolume();
 
-      // TODO: Audio contrast intensity
-      // Contrast the frequency data
-      // const { contrastIntensity } = this.options;
-      // if (contrastIntensity)
-      //   this.frequencyData = contrastArray(
-      //     this.frequencyData,
-      //     contrastIntensity,
-      //   );
+      const { contrastIntensity } = this.options;
+      if (contrastIntensity) {
+        this.frequency.data = contrastArray(
+          this.frequency.data,
+          contrastIntensity,
+        );
+
+        this.waveformData = contrastArray(this.waveformData, contrastIntensity);
+      }
 
       // Separate the frequency data into the various freqeuncies
       this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
@@ -180,8 +222,9 @@ export class AudioAnalyser implements IDisposable {
   }
 
   private calculateRegionVolumes() {
+    // By bin count
     let last: number;
-    Object.keys(this.regions)
+    Object.keys(this._binCounts)
       .slice(0, -1)
       .forEach((key) => {
         this.regions[key] = this._calculateVolume(
@@ -191,15 +234,27 @@ export class AudioAnalyser implements IDisposable {
 
         last = this._binCounts[key];
       });
-    this.regions.veryHigh = this._calculateVolume(this._binCounts.high);
+    this.regions.hiHi = this._calculateVolume(this._binCounts.loHi);
+
+    // Combined
+    this.regions.low = this.regions.loLo * this.regions.hiLo;
+    this.regions.mid = this.regions.loMid * this.regions.hiMid;
+    this.regions.high = this.regions.hiHi * this.regions.loHi;
+
+    // Combined combined
+    this.regions.lowNmid = this.regions.low * this.regions.mid;
+    this.regions.midNhi = this.regions.mid * this.regions.high;
   }
 
   private _calculateVolume(start: number = 0, end: number = this.binCount) {
-    const bins = this.frequency.data.slice(start, end);
-    let sum = 0;
-    for (const amplitude of bins) sum += amplitude * amplitude;
+    const frequencies = this.frequency.data.slice(start, end);
 
-    return Math.sqrt(sum / bins.length);
+    if (this.options.volumeAlgorithm == 'amplitude') {
+      let sum = 0;
+      for (const amplitude of frequencies) sum += amplitude * amplitude;
+
+      return Math.sqrt(sum / frequencies.length);
+    } else return _.mean(frequencies);
   }
 
   getFrequencyVolume(frequency: number) {
