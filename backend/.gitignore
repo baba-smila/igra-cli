@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+# NPM related
+package-lock.json
+
 # Logs
 logs
 *.log
