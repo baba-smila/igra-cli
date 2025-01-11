@@ -1,8 +1,8 @@
-import { shuffleObject } from '@sacredjs/common/object';
+import { shuffleObject } from '@igrajs/common/object';
 import { AudioAnalyser } from '../analyser';
 import _ from 'lodash';
-import { indexArrayToArray } from '@sacredjs/common/extensions';
-import { IHasIndex } from '@sacredjs/common/interfaces';
+import { indexArrayToArray } from '@igrajs/common/extensions';
+import { IHasIndex } from '@igrajs/common/interfaces';
 import { AudioMappingOptions } from './AudioMapping.options';
 
 export class AudioMapping {

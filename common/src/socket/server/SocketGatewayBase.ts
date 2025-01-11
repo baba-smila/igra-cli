@@ -2,7 +2,7 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets/decorators';
-import { Path, PathType } from '@sacredjs/common/types/utils';
+import { Path, PathType } from '@igrajs/common/types/utils';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway()

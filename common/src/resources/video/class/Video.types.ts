@@ -1,4 +1,4 @@
-import { IDisposable } from '@sacredjs/common/interfaces';
+import { IDisposable } from '@igrajs/common/interfaces';
 import { VideoCapture } from 'opencv4nodejs';
 
 export type VideoInfo = {

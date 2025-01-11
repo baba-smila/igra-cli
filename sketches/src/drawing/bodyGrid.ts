@@ -1,5 +1,5 @@
-// import { Grid } from '@sacredjs/frontend/class';
-// import { BodyRecognition } from '@sacredjs/body-recognition';
+// import { Grid } from '@igrajs/core/class';
+// import { BodyRecognition } from '@igrajs/body-recognition';
 // import { BodyDrawing } from './body';
 
 // export function bodyGrid(

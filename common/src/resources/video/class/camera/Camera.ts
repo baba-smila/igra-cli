@@ -1,11 +1,11 @@
-import { defaults } from '@sacredjs/common/defaults';
+import { defaults } from '@igrajs/common/defaults';
 import { Video } from '../Video';
 import { getDevice } from '../../../../device';
 import { initVideo } from '../utils';
 import { VideoInfo, CVVideoSource, HTMLVideoSource } from '../Video.types';
-import { createCanvas } from '@sacredjs/common/createCanvas';
+import { createCanvas } from '@igrajs/common/createCanvas';
 import '@andreekeberg/imagedata';
-import { isServer } from '@sacredjs/common/state';
+import { isServer } from '@igrajs/common/state';
 import { CameraOptions } from './Camera.options';
 
 export class Camera extends Video {

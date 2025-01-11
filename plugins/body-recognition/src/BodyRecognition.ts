@@ -2,14 +2,14 @@ import '@tensorflow/tfjs-core';
 // import * as tf from '@tensorflow/tfjs';
 import { BodySegmentation } from './bodySegmentation/BodySegmentation';
 import { PoseDetection } from './poseDetection/PoseDetection';
-import { defaults } from '@sacredjs/common/defaults';
-import { Video, Camera } from '@sacredjs/common/resources';
-import { PluginAPI } from '@sacredjs/frontend/sketch/plugins';
+import { defaults } from '@igrajs/common/defaults';
+import { Video, Camera } from '@igrajs/common/resources';
+import { PluginAPI } from '@igrajs/core';
 import {
   BodyRecognitionData,
   BodyRecognitionOptions,
 } from './BodyRecognition.types';
-import { Updatable } from '@sacredjs/common/class/Updatable';
+import { Updatable } from '@igrajs/common/class/Updatable';
 
 // TODO: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation

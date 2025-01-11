@@ -1,6 +1,6 @@
-import { RendererOptions, Renderer } from '@sacredjs/common/class/Renderer';
-import { isServer } from '@sacredjs/common/state';
-import { Video } from '@sacredjs/common/resources';
+import { RendererOptions, Renderer } from '@igrajs/common/class/Renderer';
+import { isServer } from '@igrajs/common/state';
+import { Video } from '@igrajs/common/resources';
 
 export type TSBackend = 'webgl' | 'webgpu' | 'cpu' | 'gpu';
 export const TSBackend: TSBackend[] = ['webgl', 'webgpu', 'cpu', 'gpu'];

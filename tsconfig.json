@@ -1,37 +1,38 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "esModuleInterop": true,
-    "target": "ES2022",
+    "target": "ES2015",
     "moduleResolution": "node",
+    "declaration": true,
+    "declarationMap": true,
     "sourceMap": true,
+    "esModuleInterop": true,
     "skipLibCheck": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "paths": {
-      "@sacredjs/common": [
+      "@igrajs/common": [
         "../../common/src"
       ],
-      "@sacredjs/common/*": [
+      "@igrajs/common/*": [
         "../../common/src/*"
       ],
-      "@sacredjs/body-recognition": [
+      "@igrajs/body-recognition": [
         "../../plugins/body-recognition/src"
       ],
-      "@sacredjs/body-recognition/*": [
+      "@igrajs/body-recognition/*": [
         "../../plugins/body-recognition/src/*"
       ],
-      "@sacredjs/audio-analysis": [
+      "@igrajs/audio-analysis": [
         "../../plugins/audio-analysis/src"
       ],
-      "@sacredjs/audio-analysis/*": [
+      "@igrajs/audio-analysis/*": [
         "../../plugins/audio-analysis/src/*"
       ],
-      "@sacredjs/frontend": [
-        "../../frontend/src"
+      "@igrajs/core": [
+        "../../core/src"
       ],
-      "@sacredjs/frontend/*": [
-        "../../frontend/src/*"
+      "@igrajs/core/*": [
+        "../../core/src/*"
       ],
     },
     "lib": [

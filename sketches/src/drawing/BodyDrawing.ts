@@ -1,6 +1,6 @@
-import { DrawingContext } from '@sacredjs/frontend/dContext';
-import { BodyRecognition } from '@sacredjs/body-recognition';
-import { defaults } from '@sacredjs/common/defaults';
+import { DrawingContext } from '@igrajs/core/dContext';
+import { BodyRecognition } from '@igrajs/body-recognition';
+import { defaults } from '@igrajs/common/defaults';
 
 export type BodyDrawingOptions = {
   enable?: boolean;

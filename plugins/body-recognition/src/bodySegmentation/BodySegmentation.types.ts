@@ -5,7 +5,7 @@ import {
   MediaPipeSelfieSegmentationTfjsModelConfig,
 } from '@tensorflow-models/body-segmentation';
 import { TSRendererOptions } from '../TSRenderer';
-import { ColorParam } from '@sacredjs/frontend/color';
+import { ColorParam } from '@igrajs/core/color';
 
 export type BodySegmentationOptions = TSRendererOptions & {
   mask?: boolean;

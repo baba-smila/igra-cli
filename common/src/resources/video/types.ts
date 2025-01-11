@@ -1,5 +1,5 @@
-import { DefaultDimensions } from '@sacredjs/common/types';
-import d from '@sacredjs/common/defaults';
+import { DefaultDimensions } from '@igrajs/common/types';
+import { d } from'@igrajs/common/defaults';
 
 export type VideoResourceSource = 'camera' | 'file';
 export const VideoResourceSource: VideoResourceSource[] = ['camera', 'file'];

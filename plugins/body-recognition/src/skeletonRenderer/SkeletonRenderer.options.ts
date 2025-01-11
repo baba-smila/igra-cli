@@ -1,5 +1,5 @@
-import { ColorParam, randomColor, randomColors } from '@sacredjs/frontend/color';
-import { RendererOptions } from '@sacredjs/common/class/Renderer';
+import { ColorParam, randomColor, randomColors } from '@igrajs/core/color';
+import { RendererOptions } from '@igrajs/common/class/Renderer';
 
 export type SkeletonDrawerOptions = RendererOptions & {
   render3D?: boolean;

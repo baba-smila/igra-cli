@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import { existsSync, readdirSync } from 'fs';
 import path from 'path';
-import { matchInArray } from '@sacredjs/common/regex';
+import { matchInArray } from '@igrajs/common/regex';
 
 export async function deleteFile(...paths: string[]) {
   const file = path.join(...paths);
@@ -52,4 +52,56 @@ export function searchClosestFile(pattern: string, n = 1, maxDepth = 3) {
   } while (!match && (dir = path.join(dir, '..')) && --maxDepth && n-- < 1);
 
   return match;
+}
+
+export function findClosest(
+  startPath: string,
+  findWhat: string,
+): string | null {
+  let currentPath = startPath;
+
+  while (currentPath !== path.parse(currentPath).root) {
+    const nodeModulesPath = path.join(currentPath, findWhat);
+
+    if (existsSync(nodeModulesPath)) return nodeModulesPath;
+
+    currentPath = path.dirname(currentPath);
+  }
+
+  return null;
+}
+
+export function findInDir(dir: string, name: string, mode?: 'start' | 'end');
+export function findInDir(dir: string, names: string[], mode?: 'start' | 'end');
+export function findInDir(
+  dir: string,
+  names: string | string[],
+  mode?: 'start' | 'end',
+) {
+  let result: string;
+  if (typeof names == 'string') {
+    // One name
+    return readdirSync(dir).find((name) =>
+      mode // If mode provided
+        ? mode == 'start'
+          ? name.startsWith(names) // if mode is starts
+          : name.endsWith(names) // if mode is ends
+        : name,
+    );
+  } else {
+    // Multiple names
+    result = readdirSync(dir).find((name) =>
+      mode // If mode provided
+        ? mode == 'start'
+          ? names.some((n) => name.startsWith(n)) // if mode is starts
+          : names.some((n) => name.endsWith(n)) // if mode is ends
+        : names.some((n) => name == n),
+    );
+  }
+
+  return result && path.join(dir, result);
+}
+
+export function ifExists(path: string) {
+  return existsSync(path) ? path : null;
 }

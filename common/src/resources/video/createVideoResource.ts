@@ -1,6 +1,6 @@
 import { tryThenOnBodyClick } from '../../dom';
 import { VideoResourceOptions } from './types';
-import { Camera } from '@sacredjs/common/resources/video';
+import { Camera } from '@igrajs/common/resources/video';
 
 // TODO: Video resource file support
 export async function createVideoResource(options: VideoResourceOptions) {

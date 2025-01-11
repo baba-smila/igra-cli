@@ -1,4 +1,4 @@
-import { PropsCtor } from '@sacredjs/common/types';
+import { PropsCtor } from '@igrajs/common/types';
 
 const _primitiveTypes: Record<string, PropsCtor<Primitive>> = {};
 

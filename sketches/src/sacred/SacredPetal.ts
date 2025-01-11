@@ -1,12 +1,12 @@
-import { Vector } from '@sacredjs/common/class';
-import { Angle } from '@sacredjs/common/class/Angle';
-import { applyStyle, applyTextStyle, Style } from '@sacredjs/frontend/style';
+import { Vector } from '@igrajs/common/class';
+import { Angle } from '@igrajs/common/class/Angle';
+import { applyStyle, applyTextStyle, Style } from '@igrajs/core/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types';
-import { drawShape } from '@sacredjs/frontend/shape';
-import { DrawingContext } from '@sacredjs/frontend/dContext';
-import { solveEquations } from '@sacredjs/frontend/equations';
-import { drawByEquations } from '@sacredjs/frontend/equations/drawEquations';
+import { drawShape } from '@igrajs/core/shape';
+import { DrawingContext } from '@igrajs/core/dContext';
+import { solveEquations } from '@igrajs/core/equations';
+import { drawByEquations } from '@igrajs/core/equations/drawEquations';
 
 export class SacredPetal<
   TSacred extends Sacred<TSacred, TSacredPetal> = any,

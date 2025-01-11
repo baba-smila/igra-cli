@@ -1,8 +1,8 @@
 import { Subject } from 'rxjs';
 import { GenericImageData, VideoSource } from './Video.types';
 import { VideoOptions } from './Video.options';
-import { defaults } from '@sacredjs/common/defaults';
-import { IDisposable } from '@sacredjs/common/interfaces';
+import { defaults } from '@igrajs/common/defaults';
+import { IDisposable } from '@igrajs/common/interfaces';
 
 export abstract class Video implements IDisposable {
   constructor(options: VideoOptions) {

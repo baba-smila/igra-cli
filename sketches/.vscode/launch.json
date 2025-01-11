@@ -48,6 +48,17 @@
         "group": "Frontend"
       }
     },
+    {
+      "name": "svg",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run dev svg",
+      "presentation": {
+        "hidden": true,
+        "group": "Frontend"
+      }
+    },
   ],
   "compounds": [
     {
@@ -81,6 +92,19 @@
       "configurations": [
         "backend",
         "animation",
+        "launch"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "order": 3,
+        "group": "Frontend"
+      }
+    },
+    {
+      "name": "SVG",
+      "configurations": [
+        "backend",
+        "svg",
         "launch"
       ],
       "stopAll": true,

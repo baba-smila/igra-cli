@@ -5,7 +5,7 @@ import {
   SketchPresets,
   SketchSettingsBase,
   SketchSettingsUpdate,
-} from '@sacredjs/common/types';
+} from '@igrajs/common/types';
 
 export type SettingsEvents<TSettings extends SketchSettingsBase = SketchSettingsBase> =
   {

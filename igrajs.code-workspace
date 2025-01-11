@@ -13,7 +13,13 @@
       "path": "./backend",
     },
     {
-      "path": "./frontend",
+      "path": "./core",
+    },
+    {
+      "path": "./cli",
+    },
+    {
+      "path": "./vite",
     },
     {
       "path": "./sketches",

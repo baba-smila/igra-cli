@@ -1,7 +1,7 @@
-import { Vector } from '@sacredjs/common/class';
+import { Vector } from '@igrajs/common/class';
 import { SacredPetal } from './SacredPetal';
-import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
-import { BodyRecognition } from '@sacredjs/body-recognition';
+import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
+import { BodyRecognition } from '@igrajs/body-recognition';
 import { setIntervalAsync } from 'set-interval-async';
 import {
   SacredEquations,
@@ -9,18 +9,18 @@ import {
   SacredOptions,
   SacredPetalOptions,
 } from './Sacred.types';
-import { defaults } from '@sacredjs/common/defaults';
-import { Angle } from '@sacredjs/common/class';
-import { DrawingContext } from '@sacredjs/frontend/dContext';
-import { AudioMapping } from '@sacredjs/audio-analysis/mapping';
+import { defaults } from '@igrajs/common/defaults';
+import { Angle } from '@igrajs/common/class';
+import { DrawingContext } from '@igrajs/core/dContext';
+import { AudioMapping } from '@igrajs/audio-analysis/mapping';
 import {
   equations,
   Equations,
   solveEquations,
-} from '@sacredjs/frontend/equations';
+} from '@igrajs/core/equations';
 import { SacredLines } from './SacredLines';
-import { drawByEquations } from '@sacredjs/frontend/equations/drawEquations';
-import { clearStyle } from '@sacredjs/frontend/style';
+import { drawByEquations } from '@igrajs/core/equations/drawEquations';
+import { clearStyle } from '@igrajs/core/style';
 
 export class SacredPetalSet<TScaredPetal extends SacredPetal = SacredPetal> {
   constructor(public options: SacredPetalOptions) {}

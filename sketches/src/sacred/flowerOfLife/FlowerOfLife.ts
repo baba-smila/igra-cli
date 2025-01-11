@@ -1,10 +1,10 @@
 import { SacredPetalOptions } from '../Sacred.types';
-import { Vector } from '@sacredjs/common/class';
-import { Angle } from '@sacredjs/common/class';
+import { Vector } from '@igrajs/common/class';
+import { Angle } from '@igrajs/common/class';
 import { FlowerOfLifeOptions } from './types';
 import { Sacred, SacredPetalSet } from '../Sacred';
-import { BodyRecognition } from '@sacredjs/body-recognition';
-import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
+import { BodyRecognition } from '@igrajs/body-recognition';
+import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
 import { SacredPetal } from '../SacredPetal';
 
 export class FlowerOfLife extends Sacred<FlowerOfLife> {

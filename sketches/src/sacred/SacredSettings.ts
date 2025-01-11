@@ -1,12 +1,12 @@
 import { SacredOptions } from 'sacred/Sacred.types';
 import { BodyDrawingOptions } from 'drawing/BodyDrawing';
-import { Composition } from '@sacredjs/frontend/composition';
+import { Composition } from '@igrajs/core/composition';
 import { SacredTypes } from './registry';
-import { SketchSettings } from '@sacredjs/frontend/sketch';
-import { BodyRecognitionPlugin } from '@sacredjs/body-recognition';
-import { AudioAnalysisPlugin } from '@sacredjs/audio-analysis';
-import d from '@sacredjs/common/defaults';
-import { PluginSettings } from '@sacredjs/frontend/sketch/plugins';
+import { SketchSettings } from '@igrajs/core';
+import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { d } from'@igrajs/common/defaults';
+import { PluginSettings } from '@igrajs/core';
 
 export type SacredPlugins = {
   body: BodyRecognitionPlugin;

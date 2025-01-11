@@ -1,5 +1,5 @@
 import { createCanvas as createNodeCanvas } from 'canvas';
-import { isServer } from '@sacredjs/common/state';
+import { isServer } from '@igrajs/common/state';
 
 export type Canvas = HTMLCanvasElement;
 

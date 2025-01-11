@@ -1,4 +1,4 @@
-import { multipleForEach } from '@sacredjs/common/extensions';
+import { multipleForEach } from '@igrajs/common/extensions';
 import _ from 'lodash';
 
 export function mergeToOrigin<T extends object>(origin: T, ...objects: T[]): T {

@@ -1,11 +1,13 @@
 import { AudioAnalyserOptions } from './AudioAnalyser.options';
-import { defaults } from '@sacredjs/common/defaults';
-import { IDisposable, IHasIndex } from '@sacredjs/common/interfaces';
+import { defaults } from '@igrajs/common/defaults';
+import { IDisposable, IHasIndex } from '@igrajs/common/interfaces';
 import { Subject } from 'rxjs';
 import { AudioMapping, AudioMappingOptions } from '../mapping';
-import { AudioResource } from '@sacredjs/common/resources';
-import { contrastArray } from '@sacredjs/common/extensions';
+import { AudioResource } from '@igrajs/common/resources';
+import { contrastArray } from '@igrajs/common/extensions';
 import _ from 'lodash';
+
+// TODO: Custom regions
 
 type AudioRegions = {
   // Main volume
@@ -18,8 +20,8 @@ type AudioRegions = {
   lowNmid?: number;
   midNhi?: number;
   // Calculated according to binCount
-  loLo: number;
-  hiLo: number;
+  loLow: number;
+  hiLow: number;
   loMid: number;
   hiMid: number;
   loHi: number;
@@ -64,8 +66,8 @@ export class AudioAnalyser implements IDisposable {
     );
 
     this._binCounts = {
-      loLo: Math.floor(this.binCount * 0.05),
-      hiLo: Math.floor(this.binCount * 0.1),
+      loLow: Math.floor(this.binCount * 0.05),
+      hiLow: Math.floor(this.binCount * 0.1),
       loMid: Math.floor(this.binCount * 0.2),
       hiMid: Math.floor(this.binCount * 0.4),
       loHi: Math.floor(this.binCount * 0.8),
@@ -153,8 +155,8 @@ export class AudioAnalyser implements IDisposable {
   volume: number = 0;
   regions: AudioRegions = {
     main: 0,
-    loLo: 0,
-    hiLo: 0,
+    loLow: 0,
+    hiLow: 0,
     loMid: 0,
     hiMid: 0,
     loHi: 0,
@@ -237,7 +239,7 @@ export class AudioAnalyser implements IDisposable {
     this.regions.hiHi = this._calculateVolume(this._binCounts.loHi);
 
     // Combined
-    this.regions.low = this.regions.loLo * this.regions.hiLo;
+    this.regions.low = this.regions.loLow * this.regions.hiLow;
     this.regions.mid = this.regions.loMid * this.regions.hiMid;
     this.regions.high = this.regions.hiHi * this.regions.loHi;
 

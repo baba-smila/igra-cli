@@ -8,7 +8,7 @@ import {
   PosenetModelConfig,
 } from '@tensorflow-models/pose-detection';
 import { SkeletonDrawerOptions } from '../skeletonRenderer/SkeletonRenderer.options';
-import d from '@sacredjs/common/defaults';
+import { d } from'@igrajs/common/defaults';
 
 //#region Defaults
 export type PoseDetectionOptions = TSRendererOptions & {

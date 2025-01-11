@@ -1,12 +1,12 @@
 import { PoseDetectionData, PoseDetectionOptions } from './poseDetection';
 import { TSRendererOptions } from './TSRenderer';
-import { PluginOptions } from '@sacredjs/frontend/sketch/plugins';
+import { PluginOptions } from '@igrajs/core';
 import {
   BodySegmentationData,
   BodySegmentationOptions,
 } from './bodySegmentation';
-import { VideoResourceOptions } from '@sacredjs/common/resources/video';
-import d from '@sacredjs/common/defaults';
+import { VideoResourceOptions } from '@igrajs/common/resources/video';
+import { d } from'@igrajs/common/defaults';
 
 export type BodyRecognitionOptions = PluginOptions &
   VideoResourceOptions &

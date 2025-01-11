@@ -1,7 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { Provider } from '@nestjs/common';
-import { searchFilesSync } from '@sacredjs/common/file';
+import { searchFilesSync } from '@igrajs/common/file';
 
 export let pluginProviders: Provider[] = [];
 

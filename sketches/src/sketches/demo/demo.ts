@@ -1,16 +1,16 @@
-import { igra, SketchSettings } from '@sacredjs/frontend/sketch';
-import { Grid, GridSettings } from '@sacredjs/frontend/helpers/Grid';
-import { AudioAnalysisPlugin, AudioDraw } from '@sacredjs/audio-analysis';
+import { igra, SketchSettings } from '@igrajs/core';
+import { Grid, GridSettings } from '@igrajs/core/helpers/Grid';
+import { AudioAnalysisPlugin, AudioDraw } from '@igrajs/audio-analysis';
 import {
   equations,
   EquationString,
   solveEquations,
-} from '@sacredjs/frontend/equations';
-import '@sacredjs/frontend/equations';
-import { DrawEquations } from '@sacredjs/frontend/equations/drawEquations';
-import d from '@sacredjs/common/defaults';
-import { PluginSettings } from '@sacredjs/frontend/sketch/plugins';
-import { bindings } from 'config/bindings';
+} from '@igrajs/core/equations';
+import '@igrajs/core/equations';
+import { DrawEquations } from '@igrajs/core/equations/drawEquations';
+import { d } from '@igrajs/common/defaults';
+import { PluginSettings } from '@igrajs/core';
+import 'defaults';
 
 type Equations = {
   equations: DrawEquations & { hue: EquationString };
@@ -65,7 +65,6 @@ igra(
   },
   {
     plugins: { audio: AudioAnalysisPlugin },
-    bindings,
     pane: {
       // expanded: true,
       subPanes: {

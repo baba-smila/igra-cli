@@ -48,6 +48,11 @@ module.exports = {
     externals: ['opencv4nodejs'],
     resolve: {
       extensions: ['.tsx', '.ts', '.js', '.jsx'],
+      // extensionAlias: {
+      //   '.js': ['.ts'],
+      //   '.mjs': ['.mts'],
+      //   '.jsx': ['.tsx'],
+      // },
       plugins: [new TSPathsPlugin()],
       fallback: {
         stream: false,

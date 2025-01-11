@@ -1,8 +1,8 @@
 import { Subject } from 'rxjs';
 import { Socket } from 'socket.io-client';
-import { isServer } from '@sacredjs/common/state';
-import { IDisposable } from '@sacredjs/common/interfaces';
-import { openSocket } from '@sacredjs/common/socket';
+import { isServer } from '@igrajs/common/state';
+import { IDisposable } from '@igrajs/common/interfaces';
+import { openSocket } from '@igrajs/common/socket';
 
 export type UpdatableOptions = {
   enable?: boolean;

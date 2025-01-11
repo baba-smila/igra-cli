@@ -55,8 +55,7 @@ module.exports = (env) => {
               loader: 'ts-loader',
               options: {
                 configFile: path.join(__dirname, 'tsconfig.json'),
-                transpileOnly: true,
-                // TODO: Try making this work
+                // TODO: Try making tst-reflect work
                 getCustomTransformers: (program) => ({
                   before: [tstReflectTransform(program, {})],
                 }),

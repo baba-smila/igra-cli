@@ -1,7 +1,7 @@
-import { AudioAnalyser } from '@sacredjs/audio-analysis';
-import { DrawingContext } from '@sacredjs/frontend/dContext';
+import { AudioAnalyser } from '@igrajs/audio-analysis';
+import { DrawingContext } from '@igrajs/core/dContext';
 import _ from 'lodash';
-import { applyStrokeStyle } from '@sacredjs/frontend/style';
+import { applyStrokeStyle } from '@igrajs/core/style';
 import { math } from 'canvas-sketch-util';
 
 export class Mouth {

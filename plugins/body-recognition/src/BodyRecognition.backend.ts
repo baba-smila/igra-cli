@@ -9,7 +9,7 @@ import {
 import { Server, Socket } from 'socket.io';
 import { BodyRecognition, createBodyRecognition } from './BodyRecognition';
 import { BodyRecognitionOptions } from './BodyRecognition.types';
-import { merge } from '@sacredjs/common/merge';
+import { merge } from '@igrajs/common/merge';
 
 const SERVER_OPTIONS: BodyRecognitionOptions = {
   useServer: false,

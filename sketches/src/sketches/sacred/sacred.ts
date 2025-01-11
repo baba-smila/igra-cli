@@ -1,17 +1,16 @@
-import { ColorString } from '@sacredjs/frontend/color';
+import { ColorString } from '@igrajs/core/color';
 import { SacredSettings } from 'sacred/SacredSettings';
-import { SketchSettings } from '@sacredjs/frontend/sketch';
-import { PluginSettings } from '@sacredjs/frontend/sketch/plugins';
-import { AudioAnalysisPlugin } from '@sacredjs/audio-analysis';
-import { BodyRecognitionPlugin } from '@sacredjs/body-recognition';
-import { igra } from '@sacredjs/frontend/sketch';
+import { SketchSettings, PluginSettings } from '@igrajs/core';
+import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { igra } from '@igrajs/core';
 import { createSacred } from 'sacred/createSacred';
 import { BodyDrawing } from 'drawing/BodyDrawing';
-import { compose } from '@sacredjs/frontend/composition';
-import { onKeyUp } from '@sacredjs/frontend/dom';
+import { compose } from '@igrajs/core/composition';
+import { onKeyUp } from '@igrajs/core/dom';
 import { getSacredType } from 'sacred/registry';
 import { Sacred } from 'sacred/Sacred';
-import { bindings } from 'config/bindings';
+import 'defaults';
 
 export type Settings = SketchSettings &
   SacredSettings &
@@ -20,7 +19,7 @@ export type Settings = SketchSettings &
 const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
 
 export const settings: Settings = {
-  name: 'Lamp',
+  name: 'Sacred',
   sacred: {
     type: 'FruitOfLife',
     drawBody: {
@@ -116,7 +115,7 @@ export const settings: Settings = {
 
 igra(
   settings,
-  async ({ dContext, width, height, audio, body }, change) => {
+  async ({ dContext, width, height, audio, body, change }) => {
     let sacreds: Sacred[] = [];
     let bodyDrawing: BodyDrawing;
 
@@ -180,7 +179,6 @@ igra(
       audio: AudioAnalysisPlugin,
     },
     bindings: {
-      ...bindings,
       sacred: { expanded: true, inherit: true },
     },
     pane: {

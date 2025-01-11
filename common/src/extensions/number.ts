@@ -1,5 +1,6 @@
 declare global {
   interface Number {
+    in(...values: number[]): boolean;
     isFloat(): boolean;
     isRound(): boolean;
     isEven(): boolean;
@@ -13,6 +14,10 @@ declare global {
     fromPercentage(value: number): number;
   }
 }
+
+Number.prototype.in = function (this: number, ...values: number[]): boolean {
+  return values.includes(this);
+};
 
 Number.prototype.percentageOf = function (this: number, value: number): number {
   return (this / value) * 100;

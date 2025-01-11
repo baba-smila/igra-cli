@@ -1,5 +1,5 @@
-import { igra, SketchSettings } from '@sacredjs/frontend/sketch';
-import '@sacredjs/frontend/equations';
+import { igra, SketchSettings } from '@igrajs/core';
+import '@igrajs/core/equations';
 
 type Settings = SketchSettings;
 

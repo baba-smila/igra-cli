@@ -1,4 +1,4 @@
-import '@sacredjs/common/extensions';
+import '@igrajs/common/extensions';
 
 export function matchFromArray(
   value: string,

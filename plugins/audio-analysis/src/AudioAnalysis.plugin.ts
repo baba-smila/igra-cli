@@ -1,15 +1,15 @@
 import { AudioAnalyser } from './analyser';
-import { defaults } from '@sacredjs/common/defaults';
-import { Plugin } from '@sacredjs/frontend/sketch/plugins';
-import { getDevices } from '@sacredjs/common/device';
-import { PaneBindings } from '@sacredjs/common/types';
+import { defaults } from '@igrajs/common/defaults';
+import { Plugin } from '@igrajs/core';
+import { getDevices } from '@igrajs/common/device';
+import { PaneBindings } from '@igrajs/common/types';
 import { AudioMappingMode, AudioMappingStrategy } from './mapping';
 import { AudioAnalysisOptions } from './AudioAnalysis.options';
 import {
   AudioResource,
   AudioResourceSource,
   createAudioResource,
-} from '@sacredjs/common/resources/audio';
+} from '@igrajs/common/resources/audio';
 
 export class AudioAnalysisPlugin
   implements Plugin<AudioAnalyser, AudioAnalysisOptions>

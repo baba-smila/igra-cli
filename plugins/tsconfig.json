@@ -3,17 +3,17 @@
   "compilerOptions": {
     "module": "commonjs",
     "paths": {
-      "@sacredjs/common": [
+      "@igrajs/common": [
         "../../../common/src"
       ],
-      "@sacredjs/common/*": [
+      "@igrajs/common/*": [
         "../../../common/src/*"
       ],
-      "@sacredjs/frontend": [
-        "../../../frontend/src"
+      "@igrajs/core": [
+        "../../../core/src"
       ],
-      "@sacredjs/frontend/*": [
-        "../../../frontend/src/*"
+      "@igrajs/core/*": [
+        "../../../core/src/*"
       ],
     },
   }

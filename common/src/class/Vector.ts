@@ -43,6 +43,16 @@ export class Vector /* extends Primitive*/ {
     return new Vector(this.x + arg.x, this.y + arg.y);
   }
 
+  subtract(subtract: number): Vector;
+  subtract(vector: Vector): Vector;
+  subtract(arg: number | Vector) {
+    if (typeof arg === 'number') {
+      return new Vector(this.x - arg, this.y - arg);
+    }
+
+    return new Vector(this.x - arg.x, this.y - arg.y);
+  }
+
   distanceWith(point: Vector) {
     const distX = this.x - point.x;
     const distY = this.y - point.y;

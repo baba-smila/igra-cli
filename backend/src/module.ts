@@ -1,4 +1,4 @@
-import { Module, Provider } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { SketchSettingsGateway } from 'gateways/SketchSettings.gateway';
 import { SketchSettingsService } from './services/Sketch.service';
 import { SketchPresetsService } from './services/SketchPresets.service';

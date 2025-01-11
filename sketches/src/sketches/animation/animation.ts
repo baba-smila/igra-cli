@@ -1,51 +1,35 @@
-import { BodyRecognitionPlugin } from '@sacredjs/body-recognition';
-import { igra, SketchSettings } from '@sacredjs/frontend/sketch';
-import { PluginSettings } from '@sacredjs/frontend/sketch/plugins';
-
-type LayerOptions = {
-  offset?: [number, number];
-  distance?: number;
-  stick?: 'top' | 'bottom';
-};
-
-type Settings = SketchSettings &
-  PluginSettings<{ body: BodyRecognitionPlugin }> & {
-    animation: {
-      perspective?: {
-        strategy?: 'middle' | 'average'; // Default: 'middle'
-        strength?: number; // Default: 3
-      };
-      layers: {
-        distanceMultiplier?: number; // Default: 1
-        count: number;
-        path: string;
-        options?: Record<number, LayerOptions>;
-      };
-    };
-  };
+import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { defaults } from '@igrajs/common/defaults';
+import { igra } from '@igrajs/core';
+import { Settings } from './animation.types';
+import p5 from 'p5';
 
 const settings: Settings = {
   name: 'Animation',
   animation: {
     layers: {
-      //   distanceExponent: 5,
+      distanceExponent: 1,
       count: 4,
       path: 'assets/animation',
-      options: {
-        0: {
+      options: [
+        {
+          // Layer 0
           offset: [0, -320],
         },
-        1: {
+        {
+          // Layer 1
           offset: [0, 0],
         },
-        2: {
+        {
+          // Layer 2
           offset: [0, 140],
         },
-        3: {
+        {
+          // Layer 3
           stick: 'bottom',
           offset: [0, 50],
         },
-      },
+      ],
     },
   },
   body: {
@@ -55,43 +39,25 @@ const settings: Settings = {
   },
 };
 
+defaults(settings, Settings);
+
 igra(
   settings,
   ({ p, settings: { animation } }) => {
     const layers = Array.from({ length: animation.layers.count }, (_, i) =>
       p.loadImage(`${animation.layers.path}/${i}.png`),
     );
-    const { distanceMultiplier = 1 } = animation.layers;
+    const { distanceExponent: distanceMultiplier = 1 } = animation.layers;
     const { perspective: perspectiveOpts } = animation;
 
     return ({ p, width, height, body }) => {
       p.clear();
 
-      // Default perspective
-      let perspective = width / 2;
-
-      // Get the noses
-      const noses = body?.poseDetection?.poses?.map((pose) =>
-        pose.keypoints.find((keypoint) => keypoint.name === 'nose'),
-      );
-
-      // Calculate the perspective based on the noses
-      if (noses?.length) {
-        if (perspectiveOpts?.strategy === 'average') {
-          // Calculate the average of the x positions
-          perspective =
-            noses.reduce((acc, nose) => acc + nose.x, 0) / noses.length;
-        } else {
-          // Middle nose x position / or first nose
-          perspective = noses[Math.floor(noses.length / 2)].x;
-        }
-      }
-
-      // Normalize the perspective
-      perspective = (perspective / body.poseDetection.width) * width;
-
-      // Camera is facing the user - flip the perspective
-      perspective = width - perspective;
+      let perspective = body.poseDetection.perspective({
+        strategy: perspectiveOpts?.strategy,
+        invert: true,
+        width,
+      });
 
       for (let layer = 0; layer < animation.layers.count; layer++) {
         const image = layers[layer];
@@ -113,15 +79,17 @@ igra(
         let x = (width - layerWidth) / 2;
 
         // Calculate x according to the perspective
+        // Default is to invert the perspective - because the illusion is when the user faces the screen
         x +=
-          (perspective - width / 2) *
-          (distance - 1) *
-          (perspectiveOpts?.strength ?? 8);
+          (perspectiveOpts?.invert ? -1 : 1) *
+          ((perspective - width / 2) *
+            (distance - 1) *
+            (perspectiveOpts?.exponent ?? 8));
 
         // Calculate y according to the stick or just center it
         let y: number;
-        if (!stick) y = (height - layerHeight) / 2;
-        else y = stick === 'top' ? 0 : height - layerHeight;
+        if (stick == 'center') y = (height - layerHeight) / 2;
+        else y = stick == 'top' ? 0 : height - layerHeight;
 
         // Draw the image - centering it according to its width and height
         p.image(image, x + offset[0], y + offset[1], layerWidth, layerHeight);
@@ -132,6 +100,7 @@ igra(
     };
   },
   {
+    p5: p5,
     plugins: {
       body: BodyRecognitionPlugin,
     },

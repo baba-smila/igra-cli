@@ -4,10 +4,11 @@ import {
   createDetector,
 } from '@tensorflow-models/pose-detection';
 import { SkeletonRenderer } from '../skeletonRenderer/SkeletonRenderer';
-import { defaults } from '@sacredjs/common/defaults';
-import { Video } from '@sacredjs/common/resources';
+import { defaults } from '@igrajs/common/defaults';
+import { Video } from '@igrajs/common/resources';
 import { TSRenderer } from '../TSRenderer';
 import { PoseDetectionOptions } from './PoseDetection.types';
+import _ from 'lodash';
 
 export type PoseDetectionData = {
   poses: Pose[];
@@ -28,6 +29,53 @@ export class PoseDetection extends TSRenderer<PoseDetectionData> {
   renderer: SkeletonRenderer;
   declare options: PoseDetectionOptions;
   //#endregion
+
+  private _perspective: number;
+  perspective({
+    width,
+    strategy = 'center',
+    invert = true,
+  }: {
+    width: number; // Display width - used for perspective normalization
+    strategy: 'center' | 'average'; // Middle nose x position or average
+    invert: boolean; // Camera is facing the user
+  }) {
+    width = width ?? this.width;
+
+    // Default perspective
+    let perspective = width / 2;
+
+    // Get the noses
+    const noses = this.poses?.map((pose) =>
+      pose.keypoints.find((keypoint) => keypoint.name === 'nose'),
+    );
+
+    // Calculate the perspective based on the noses
+    if (noses?.length) {
+      const avgScore = _.meanBy(noses, 'score');
+
+      if (avgScore < 0.2) return this._perspective ?? perspective;
+
+      if (strategy === 'average') {
+        // Calculate the average of the x positions
+        perspective = _.meanBy(noses, 'x');
+      } else {
+        // Middle nose x position / or first nose
+        perspective = noses[Math.floor(noses.length / 2)].x;
+      }
+
+      if (perspective < 0 || perspective > this.width)
+        return this._perspective ?? perspective;
+    } else return this._perspective ?? perspective;
+
+    // Normalize the perspective
+    if (width != this.width) perspective = (perspective / this.width) * width;
+
+    // Camera is facing the user - invert the perspective
+    if (invert) perspective = width - perspective;
+
+    return (this._perspective = perspective);
+  }
 
   //#region Initialization
   async init(useServer = false) {

@@ -1,4 +1,4 @@
-import { CONFIG } from '@sacredjs/common/config';
+import { CONFIG } from '@igrajs/common/config';
 import { io, Socket } from 'socket.io-client';
 
 export function openSocket(namespace: string) {

@@ -1,4 +1,4 @@
-import d from '@sacredjs/common/defaults';
+import { d } from'@igrajs/common/defaults';
 import { SacredOptions, SacredPetalOptions } from '../Sacred.types';
 
 export type FlowerOfLifeOptions = SacredOptions<FlowerOfLifePetalOptions>;

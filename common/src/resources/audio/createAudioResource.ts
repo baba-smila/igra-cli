@@ -1,4 +1,4 @@
-import { wait } from '@sacredjs/common/util';
+import { wait } from '@igrajs/common/util';
 import { getDevice } from '../../device';
 import { AudioResource, AudioResourceOptions } from './types';
 import { tryThenOnBodyClick } from '../../dom';

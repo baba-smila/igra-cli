@@ -1,9 +1,9 @@
-import { SketchPreset, AllSketchPresets } from '@sacredjs/common/types';
+import { SketchPreset, AllSketchPresets } from '@igrajs/common/types';
 import path from 'path';
 import fs from 'fs/promises';
-import { readJsonFile, writeJsonFile } from '@sacredjs/common/json';
+import { readJsonFile, writeJsonFile } from '@igrajs/common/json';
 import { Injectable } from '@nestjs/common';
-import { deleteFile, readDirs } from '@sacredjs/common/file';
+import { deleteFile, readDirs } from '@igrajs/common/file';
 
 const PRESETS_DIR = '../presets';
 

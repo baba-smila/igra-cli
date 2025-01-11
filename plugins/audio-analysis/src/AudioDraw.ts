@@ -1,9 +1,9 @@
 import { AudioAnalyser } from './analyser';
-import { applyStyle, Style } from '@sacredjs/frontend/style';
-import { DrawingContext } from '@sacredjs/frontend/dContext';
+import { applyStyle, Style } from '@igrajs/core/style';
+import { DrawingContext } from '@igrajs/core/dContext';
 import { BEGIN_KIND } from 'p5';
-import { applyStrokeStyle } from '@sacredjs/frontend/style';
-import { StrokeStyle } from '@sacredjs/frontend/style';
+import { applyStrokeStyle } from '@igrajs/core/style';
+import { StrokeStyle } from '@igrajs/core/style';
 
 export class AudioDraw {
   waveform(

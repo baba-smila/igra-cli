@@ -5,10 +5,10 @@ import {
   BodySegmenter,
 } from '@tensorflow-models/body-segmentation';
 import { Segmentation } from '@tensorflow-models/body-segmentation/dist/shared/calculators/interfaces/common_interfaces';
-import { Video } from '@sacredjs/common/resources';
+import { Video } from '@igrajs/common/resources';
 import { TSRenderer } from '../TSRenderer';
-import { defaults } from '@sacredjs/common/defaults';
-import { RGBA } from '@sacredjs/frontend/color';
+import { defaults } from '@igrajs/common/defaults';
+import { RGBA } from '@igrajs/core/color';
 import { BodySegmentationOptions } from './BodySegmentation.types';
 import '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-webgl';

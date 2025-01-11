@@ -6,9 +6,9 @@ import {
 } from '@tensorflow-models/pose-detection';
 // import { Points, ScatterGL } from 'scatter-gl';
 import { SkeletonDrawerOptions } from './SkeletonRenderer.options';
-import { defaults } from '@sacredjs/common/defaults';
-import { Renderer } from '@sacredjs/common/class/Renderer';
-import { Video } from '@sacredjs/common/resources';
+import { defaults } from '@igrajs/common/defaults';
+import { Renderer } from '@igrajs/common/class/Renderer';
+import { Video } from '@igrajs/common/resources';
 
 // TODO: Improve or replace skeleton renderer
 export class SkeletonRenderer extends Renderer {

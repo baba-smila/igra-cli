@@ -1,8 +1,8 @@
-// import { AudioAnalyser } from '@sacredjs/audio-analysis/analyser';
-// import { Grid, Line } from '@sacredjs/frontend/class';
-// import { ColorParam, colorMapRange } from '@sacredjs/frontend/color';
+// import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
+// import { Grid, Line } from '@igrajs/core/class';
+// import { ColorParam, colorMapRange } from '@igrajs/core/color';
 // import { math, random } from 'canvas-sketch-util';
-// import { DrawingContext } from '@sacredjs/frontend/context';
+// import { DrawingContext } from '@igrajs/core/context';
 
 // export const noisyGridDefaultOptions: NoisyGridOptions = {
 //   cols: 100,

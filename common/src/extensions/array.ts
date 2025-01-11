@@ -1,4 +1,4 @@
-import { IHasIndex } from '@sacredjs/common/interfaces';
+import { IHasIndex } from '@igrajs/common/interfaces';
 import _ from 'lodash';
 
 declare global {
@@ -132,7 +132,7 @@ function mapRange(
   );
 }
 
-Array.prototype.distinct = function (this: any[]) {
+Array.prototype.distinct = function <T>(this: T[]) {
   return [...new Set(this)];
 };
 

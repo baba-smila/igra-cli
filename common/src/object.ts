@@ -1,4 +1,4 @@
-import { shuffleArray } from '@sacredjs/common/extensions';
+import { shuffleArray } from '@igrajs/common/extensions';
 
 export function mapObject<
   T extends object,
@@ -11,6 +11,24 @@ export function mapObject<
   return Object.fromEntries(
     Object.entries(obj).map(([key, value]) => fn(key, value)),
   ) as Record<TKey, TValue>;
+}
+
+export function resolveFunctionObj(obj: any) {
+  const resolved: any = {};
+
+  for (let key in obj) {
+    const val = obj[key];
+    if (typeof val == 'object') resolved[key] = resolveFunctionObj(val);
+    else if (typeof val == 'function') {
+      try {
+        resolved[key] = val();
+      } catch (e) {
+        resolved[key] = e;
+      }
+    } else resolved[key] = val;
+  }
+
+  return resolved;
 }
 
 export function filterObject<T extends object>(

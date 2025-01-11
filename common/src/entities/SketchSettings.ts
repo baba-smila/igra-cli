@@ -1,4 +1,4 @@
-import { Path } from '@sacredjs/common/types/utils';
+import { Path } from '@igrajs/common/types/utils';
 
 export type SketchSettingsBase = {
   name: string; // Sketch name

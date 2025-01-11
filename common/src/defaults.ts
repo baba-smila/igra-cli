@@ -1,17 +1,17 @@
 import _ from 'lodash';
-import { mergeToOriginIncludingArrays } from '@sacredjs/common/merge';
+import { mergeToOriginIncludingArrays } from '@igrajs/common/merge';
 
 // interface G<T extends any> {}
 
-export function defaults<T extends object>(settings: T, ...defaults: T[]): T {
+export function defaults<T extends object>(target: T, ...sources: T[]): T {
   return mergeToOriginIncludingArrays(
-    settings,
-    ...defaults,
-    _.cloneDeep(settings),
+    target,
+    ...sources,
+    _.cloneDeep(target),
   );
 }
 
-export default function d<
+export function d<
   Type extends object,
   TDefault extends object,
   TValues extends Type,
@@ -20,11 +20,11 @@ export default function d<
   values?: Partial<TValues>,
   exclude?: (keyof TDefault)[],
 ): Type;
-export default function d<Type extends object, TDefault extends object>(
+export function d<Type extends object, TDefault extends object>(
   typeDefault: TDefault,
   exclude?: (keyof TDefault)[],
 ): Type;
-export default function d(typeDefault: any, ...rest: any[]): any {
+export function d(typeDefault: any, ...rest: any[]): any {
   let values: any;
   let exclude: string[];
   if (rest.length == 1) {

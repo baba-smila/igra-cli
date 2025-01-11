@@ -1,7 +1,7 @@
-import { Path, PathType } from '@sacredjs/common/types/utils';
+import { Path, PathType } from '@igrajs/common/types/utils';
 import { Socket } from 'socket.io-client';
 import { emit, openSocket } from './client';
-import { IDisposable } from '@sacredjs/common/interfaces';
+import { IDisposable } from '@igrajs/common/interfaces';
 
 export abstract class SocketClientBase<TEvents extends object>
   implements IDisposable
