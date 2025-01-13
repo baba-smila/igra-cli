@@ -2,19 +2,20 @@
 dir=$(dirname "$BASH_SOURCE")
 cd $dir/..
 
-NF="\033[0m"
-C="\033[38;5;74m"
-CG="\033[38;5;8m"
+# Style
+source ./.sh/style.sh
 
-name=$1
-packages=../packages
-path=$packages/$name
+root=..
+if [[ $2 ]]; then root=$2; fi;
+package=$1
+packages=$root/packages
+path=$packages/$package
 
-echo -e "  ${C}Packing $name ($path)...${NF}"
+echo -e "  ${C2}Packing $package...${X}"
 
-cd $name
+cd $package
 
-echo -ne "${CG}   - Cleaning..."
+echo -ne "${C3}   - Cleaning..."
 rm -rf $path 2> /dev/null && \
 echo -e " OK"
 
@@ -23,12 +24,12 @@ npm -n run build > /dev/null 2>&1 && \
 echo -e " OK"
 
 echo -ne "   - Creating package folder..."
-mkdir $packages 2> /dev/null && \
+mkdir $packages 2> /dev/null & \
 cp -r . $path && \
 echo -e " OK"
 
 echo -ne "   - Removing unnecessary files..."
-for f in $(cat ../.unnecessary); do rm -rf "$path/$f" 2> /dev/null; done
+for f in $(cat $root/.unnecessary); do rm -rf "$path/$f" 2> /dev/null; done
 echo -e " OK"
 
-echo -e "  ${C}Done packing $name.${NF}"
+echo -e "  ${C2}Done packing $package.${X}"

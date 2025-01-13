@@ -2,22 +2,18 @@
 dir=$(dirname "$BASH_SOURCE")
 cd $dir
 
-NF="\033[0m"
-FB="\033[1m"
-CG="\033[38;5;45m"
-C="\033[38;5;74m"
+# Style
+source ../.sh/style.sh
 
-script=$(readlink -f "$0")
-here=$(dirname "$script")
-cd $here
+# Begin
+echo -e "${B}${C1}Packing IGRA plugins..."
 
-plugin=$1
+mkdir ../packages/plugins 2> /dev/null
 
-rm -rf ../packages/$1
+for dir in */; do
+    dir=${dir%*/} 
+    ../.sh/pack.sh plugins/$dir ../..
+done
 
-echo -e "${FB}${CG}Packing $1 plugin..."
-
-../.sh/pack.sh plugins/$1
-
-echo -e "${FB}${CG}Done packing $1 plugin.${FN}"
-
+# Done
+echo -e "${B}${C1}Done packing IGRA plugins.${X}"

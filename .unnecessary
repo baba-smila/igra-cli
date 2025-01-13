@@ -1,7 +1,11 @@
-package-lock.json
-tsconfig*json
-pack.sh
 .vscode
 .prettierrc
 .gitignore
+.github
+test
+package-lock.json
+tsconfig*
+pack.sh
 nest-cli.json
+nodemon.json
+.mocharc.json

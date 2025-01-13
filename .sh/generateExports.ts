@@ -2,80 +2,121 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import * as readline from 'readline';
 
-// Support for multiple patterns - eventually unnecessary, but kept it anyway
-// const keyPatterns = (path: string) => [`${path}` /*, `${path}/*`*/];
-// const valuePatterns = (path: string) => [
-//   `./${path}/index.js`,
-//   // [`./${path}/*.js`, `./${path}/*/index.js`],
-// ];
+const includeFilesInDirs = ['./', './common'];
+const noExportFlag = '@no-export';
 
-const includeFilesInDirs = ['', '/common'];
+async function hasNoExportFlag(filePath: string) {
+  const fileStream = fs.createReadStream(filePath);
+  const rl = readline.createInterface({
+    input: fileStream,
+    crlfDelay: Infinity,
+  });
+
+  let count = 0;
+  for await (const line of rl) {
+    if (line.includes(noExportFlag)) return true;
+    if (++count === 3) return false;
+  }
+
+  return false;
+}
 
 // Function to recursively scan a directory and build the JSON exports object
-function scanDirectory(
+async function addDirectory(
   dirPath: string,
   packageRoot: string,
-  pathRootToSrc: string,
-): Record<string, any> {
-  const dirName = dirPath.replace(path.join(packageRoot, pathRootToSrc), '');
+  srcRoot: string,
+  relativeSrcRoot: string,
+  root = true,
+) {
+  const dirRelativePath = `./${path.relative(srcRoot, dirPath)}`;
 
-  const result: Record<string, any> = {};
+  const result: { [key: string]: string } = {};
 
-  setDirEntries(dirPath, packageRoot, pathRootToSrc, result);
+  if (root) addEntry(dirPath, true);
 
   for (const item of fs.readdirSync(dirPath)) {
     const fullPath = path.join(dirPath, item);
-    const stat = fs.statSync(fullPath);
+    const isDir = fs.statSync(fullPath).isDirectory();
 
-    if (item == '..') continue;
+    await addEntry(fullPath, isDir);
 
-    if (stat.isDirectory()) {
-      setDirEntries(dirPath, fullPath, packageRoot, result);
-
+    if (isDir)
       Object.assign(
         result,
-        scanDirectory(fullPath, packageRoot, pathRootToSrc),
+        await addDirectory(
+          fullPath,
+          packageRoot,
+          srcRoot,
+          relativeSrcRoot,
+          false,
+        ),
       );
-    } else if (includeFilesInDirs.includes(dirName)) {
-      // TODO: Add files support
-    }
   }
 
   return result;
-}
 
-function setDirEntries(
-  fullPath: string,
-  basePath: string,
-  removePath: string,
-  result: Record<string, any>,
-) {
-  const relativePath = path.relative(basePath, fullPath);
+  async function addEntry(fullPath: string, isDir: boolean) {
+    const relativePath = path.relative(packageRoot, fullPath);
+    const packagePath = relativePath.replace(relativeSrcRoot, '').slice(1);
 
-  if (relativePath == '..') return;
+    if (isDir) {
+      const indexFile = `./${relativePath}/index.js`;
 
-  const packagePath = relativePath.replace(removePath, '');
+      if (!fs.existsSync(indexFile)) return;
+      if (await hasNoExportFlag(indexFile)) return;
 
-  if (!fs.existsSync(relativePath)) return;
+      result[packagePath ? `./${packagePath}` : '.'] = indexFile;
+    } else if (
+      includeFilesInDirs.includes(dirRelativePath) &&
+      path.extname(fullPath) == '.js' &&
+      path.basename(fullPath) != 'index.js'
+    ) {
+      if (await hasNoExportFlag(fullPath)) return;
 
-  result[!packagePath ? '.' : `.${packagePath}`] = `./${relativePath}/index.js`;
+      const extensionless = path.basename(
+        packagePath,
+        path.extname(packagePath),
+      );
+      result[`./${extensionless}`] = `./${relativePath}`;
+    } else return;
 
-  // Support for multiple patterns - eventually unnecessary, but kept it anyway
-  // const keys = keyPatterns(!packagePath ? '.' : `.${packagePath}`);
-  // const values = valuePatterns(relativePath);
-  // keys.forEach((k, i) => (result[k] = values[i]));
+    // console.dir({
+    //   fullPath,
+    //   relativePath,
+    //   packagePath,
+    // });
+  }
 }
 
 // Main function to update the package.json file
-function updatePackageExports(packageRoot: string, srcRoot: string) {
+async function updatePackageExports(packageRoot: string, srcRoot: string) {
   srcRoot = path.join(process.cwd(), srcRoot);
   packageRoot = path.join(process.cwd(), packageRoot);
 
   // Build exports object
-  const pathRootToSrc = srcRoot.replace(packageRoot, '').slice(1);
-  console.log(pathRootToSrc);
-  const exportsObject = scanDirectory(srcRoot, packageRoot, pathRootToSrc);
+  const relativeSrcRoot = srcRoot.replace(packageRoot, '').slice(1);
+  let exportsObject = await addDirectory(
+    srcRoot,
+    packageRoot,
+    srcRoot,
+    relativeSrcRoot,
+  );
+
+  // Sort items: directories first, then files
+  exportsObject = Object.fromEntries(
+    Object.entries(exportsObject).sort(([kA, vA], [kB, vB]) => {
+      if (kA == '.') return -1;
+      if (kB == '.') return 1;
+      const aIsDir = vA.endsWith('index.js');
+      const bIsDir = vB.endsWith('index.js');
+      if (aIsDir && !bIsDir) return -1;
+      if (!aIsDir && bIsDir) return 1;
+      return kA.localeCompare(kB);
+    }),
+  );
 
   // Modify package.json
   const packageJsonPath = path.join(packageRoot, 'package.json');
@@ -96,4 +137,6 @@ if (args.length !== 2) {
 
 const [packageRoot, srcRoot] = args;
 
-updatePackageExports(packageRoot, srcRoot);
+(async () => {
+  await updatePackageExports(packageRoot, srcRoot);
+})();

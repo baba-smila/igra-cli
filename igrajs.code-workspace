@@ -4,6 +4,9 @@
       "path": ".",
     },
     {
+      "path": "./packages",
+    },
+    {
       "path": "./common",
     },
     {
