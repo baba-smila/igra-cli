@@ -1,8 +1,8 @@
-import { AudioAnalyserOptions } from './analyser';
-import { PluginOptions } from '@igrajs/core';
-import { AudioMappingOptions } from './mapping';
-import { AudioResourceOptions } from '@igrajs/common/resources/audio';
-import { d } from'@igrajs/common/defaults';
+import { AudioAnalyserOptions } from './analyser/index.js';
+import { PluginOptions } from '@igrajs/core/index.js';
+import { AudioMappingOptions } from './mapping/index.js';
+import { AudioResourceOptions } from '@igrajs/base/resources/audio/index.js';
+import { d } from '@igrajs/base/defaults.js';
 
 export const AudioAnalysisOptions: AudioAnalysisOptions = {
   ...d(AudioResourceOptions),

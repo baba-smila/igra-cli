@@ -1,2 +1,2 @@
-export * from './PoseDetection.types';
-export * from './PoseDetection';
+export * from './PoseDetection.types.js';
+export * from './PoseDetection.js';

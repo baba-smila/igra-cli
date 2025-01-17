@@ -1,12 +1,15 @@
-import { PoseDetectionData, PoseDetectionOptions } from './poseDetection';
-import { TSRendererOptions } from './TSRenderer';
-import { PluginOptions } from '@igrajs/core';
+import {
+  PoseDetectionData,
+  PoseDetectionOptions,
+} from './poseDetection/index.js';
+import { TSRendererOptions } from './TSRenderer.js';
+import { PluginOptions } from '@igrajs/core/types/plugins.js';
 import {
   BodySegmentationData,
   BodySegmentationOptions,
-} from './bodySegmentation';
-import { VideoResourceOptions } from '@igrajs/common/resources/video';
-import { d } from'@igrajs/common/defaults';
+} from './bodySegmentation/index.js';
+import { VideoResourceOptions } from '@igrajs/base/resources/video/index.js';
+import { d } from '@igrajs/base/defaults.js';
 
 export type BodyRecognitionOptions = PluginOptions &
   VideoResourceOptions &
@@ -28,5 +31,5 @@ export type BodyRecognitionData = {
   poseDetection: PoseDetectionData;
 };
 
-export * from './bodySegmentation';
-export * from './poseDetection';
+export * from './bodySegmentation/index.js';
+export * from './poseDetection/index.js';

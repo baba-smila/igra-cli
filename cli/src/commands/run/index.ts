@@ -1,6 +1,6 @@
 import { Args, Command, Flags } from '@oclif/core';
 import * as vite from 'vite';
-import { context } from '../../context';
+import { context } from '../../context.js';
 
 export default class Run extends Command {
   static args = {
@@ -50,27 +50,27 @@ export default class Run extends Command {
     console.dir(context());
     return;
 
-    if (isDev) {
-      // Run Vite in development mode
-      await vite.build({
-        mode: 'development',
-        // other Vite options
-      });
-    } else if (isWatch) {
-      // Run Vite in watch mode
-      await vite.build({
-        mode: 'development',
-        build: {
-          watch: {},
-        },
-        // other Vite options
-      });
-    } else {
-      // Run Vite in production mode
-      await vite.build({
-        mode: 'production',
-        // other Vite options
-      });
-    }
+    // if (isDev) {
+    //   // Run Vite in development mode
+    //   await vite.build({
+    //     mode: 'development',
+    //     // other Vite options
+    //   });
+    // } else if (isWatch) {
+    //   // Run Vite in watch mode
+    //   await vite.build({
+    //     mode: 'development',
+    //     build: {
+    //       watch: {},
+    //     },
+    //     // other Vite options
+    //   });
+    // } else {
+    //   // Run Vite in production mode
+    //   await vite.build({
+    //     mode: 'production',
+    //     // other Vite options
+    //   });
+    // }
   }
 }

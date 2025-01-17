@@ -7,22 +7,19 @@
       "path": "./packages",
     },
     {
-      "path": "./common",
+      "path": "./cli",
     },
     {
-      "path": "./plugins",
-    },
-    {
-      "path": "./backend",
+      "path": "./base",
     },
     {
       "path": "./core",
     },
     {
-      "path": "./cli",
+      "path": "./backend",
     },
     {
-      "path": "./vite",
+      "path": "./plugins",
     },
     {
       "path": "./sketches",

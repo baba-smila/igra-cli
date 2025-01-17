@@ -2,8 +2,5 @@
 dir=$(dirname "$BASH_SOURCE")
 cd $dir/..
 
-./core/pack.sh
-echo
-./cli/pack.sh
-echo
-./plugins/pack.sh
+./.sh/pack.sh base & ./core/pack.sh & ./cli/pack.sh & ./plugins/packAll.sh
+wait

@@ -3,11 +3,11 @@ import {
   PoseDetector,
   createDetector,
 } from '@tensorflow-models/pose-detection';
-import { SkeletonRenderer } from '../skeletonRenderer/SkeletonRenderer';
-import { defaults } from '@igrajs/common/defaults';
-import { Video } from '@igrajs/common/resources';
-import { TSRenderer } from '../TSRenderer';
-import { PoseDetectionOptions } from './PoseDetection.types';
+import { SkeletonRenderer } from '../skeletonRenderer/SkeletonRenderer.js';
+import { defaults } from '@igrajs/base/defaults.js';
+import { Video } from '@igrajs/base/resources/index.js';
+import { TSRenderer } from '../TSRenderer.js';
+import { PoseDetectionOptions } from './PoseDetection.types.js';
 import _ from 'lodash';
 
 export type PoseDetectionData = {

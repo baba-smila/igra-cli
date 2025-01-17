@@ -1,5 +1,5 @@
-import { AudioMappingStrategy } from '@igrajs/audio-analysis/mapping';
-import { keyObject } from '@igrajs/common/object';
+import { AudioMappingStrategy } from '@igrajs/audio-analysis';
+import { keyObject } from '@igrajs/base/object';
 import { SacredTypes } from 'sacred/registry';
 import { IgraDefaults } from '@igrajs/core';
 import p5 from 'p5';

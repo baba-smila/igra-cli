@@ -1,21 +1,8 @@
+/* For development purposes - adds the paths configuration */
 {
+  "extends": "./tsconfig.build.json",
   "compilerOptions": {
-    "target": "ES2015",
-    "moduleResolution": "node",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
     "paths": {
-      "@igrajs/common": [
-        "../../common/src"
-      ],
-      "@igrajs/common/*": [
-        "../../common/src/*"
-      ],
       "@igrajs/body-recognition": [
         "../../plugins/body-recognition/src"
       ],
@@ -28,6 +15,12 @@
       "@igrajs/audio-analysis/*": [
         "../../plugins/audio-analysis/src/*"
       ],
+      "@igrajs/base": [
+        "../../base/src"
+      ],
+      "@igrajs/base/*": [
+        "../../base/src/*"
+      ],
       "@igrajs/core": [
         "../../core/src"
       ],
@@ -35,13 +28,5 @@
         "../../core/src/*"
       ],
     },
-    "lib": [
-      "ES2022",
-      "DOM"
-    ]
   },
-  "reflection": {
-    "metadata": false,
-    "debugMode": false
-  }
 }

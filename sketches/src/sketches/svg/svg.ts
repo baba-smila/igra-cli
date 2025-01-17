@@ -5,7 +5,7 @@ import { SVGSettings } from './svg.settings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import parseSVGPath from 'parse-svg-path';
 import serializeSVGPath from 'serialize-svg-path';
-import { Angle } from '@igrajs/common/class';
+import { Angle } from '@igrajs/base';
 import 'defaults';
 
 const settings: SVGSettings = {

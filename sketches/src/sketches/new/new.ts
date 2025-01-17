@@ -9,7 +9,5 @@ const settings: Settings = {
 };
 
 igra(settings, ({ dContext, audio }) => {
-  return ({ dContext, width, height, d2 }) => {
-
-  };
+  return ({ dContext, width, height, d2 }) => {};
 });

@@ -11,7 +11,7 @@ const src = path.resolve(__dirname, 'src');
 const dist = path.resolve(__dirname, 'dist');
 const paths = {
   ...defaults.paths,
-  assets: path.resolve(__dirname, 'assets'),
+  assets: path.resolve(__dirname, 'public'),
   sketches: `${src}/sketches`,
   rcontrol: `${src}/rcontrol`,
 };

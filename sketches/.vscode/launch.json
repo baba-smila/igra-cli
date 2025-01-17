@@ -5,7 +5,7 @@
       "name": "launch",
       "type": "chrome",
       "request": "launch",
-      "url": "http://localhost:3000",
+      "url": "http://localhost:1337",
       "webRoot": "${workspaceFolder}/..",
       "sourceMaps": true,
       "preLaunchTask": "delay",

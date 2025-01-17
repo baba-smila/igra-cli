@@ -1,15 +1,14 @@
-import { AudioAnalyser } from './analyser';
-import { defaults } from '@igrajs/common/defaults';
-import { Plugin } from '@igrajs/core';
-import { getDevices } from '@igrajs/common/device';
-import { PaneBindings } from '@igrajs/common/types';
-import { AudioMappingMode, AudioMappingStrategy } from './mapping';
-import { AudioAnalysisOptions } from './AudioAnalysis.options';
+import { AudioAnalyser } from './analyser/index.js';
+import { Plugin } from '@igrajs/core/types/plugins.js';
+import { getDevices } from '@igrajs/base/device.js';
+import { PaneBindings } from '@igrajs/base/types/index.js';
+import { AudioMappingMode, AudioMappingStrategy } from './mapping/index.js';
+import { AudioAnalysisOptions } from './AudioAnalysis.options.js';
 import {
   AudioResource,
   AudioResourceSource,
   createAudioResource,
-} from '@igrajs/common/resources/audio';
+} from '@igrajs/base/resources/audio/index.js';
 
 export class AudioAnalysisPlugin
   implements Plugin<AudioAnalyser, AudioAnalysisOptions>

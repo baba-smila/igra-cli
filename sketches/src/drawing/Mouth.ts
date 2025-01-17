@@ -1,5 +1,5 @@
 import { AudioAnalyser } from '@igrajs/audio-analysis';
-import { DrawingContext } from '@igrajs/core/dContext';
+import { DrawingContext } from '@igrajs/core';
 import _ from 'lodash';
 import { applyStrokeStyle } from '@igrajs/core/style';
 import { math } from 'canvas-sketch-util';

@@ -1,35 +1,51 @@
 #!/bin/bash
 dir=$(dirname "$BASH_SOURCE")
-cd $dir/..
+root=$(realpath $dir/..)
+sh=$root/.sh
 
 # Style
-source ./.sh/style.sh
+source $root/.sh/style.sh
 
-root=..
-if [[ $2 ]]; then root=$2; fi;
-package=$1
+name=$1
+src=$2
+path=$root/$name
 packages=$root/packages
-path=$packages/$package
+package=$packages/$name
+core=$root/core
 
-echo -e "  ${C2}Packing $package...${X}"
+echo -e "  ${C2}Packing $name...${X}"
 
-cd $package
 
 echo -ne "${C3}   - Cleaning..."
-rm -rf $path 2> /dev/null && \
+rm -rf $package 2> /dev/null && \
 echo -e " OK"
 
+cd $path
 echo -ne "   - Building..."
-npm -n run build > /dev/null 2>&1 && \
+npm -n run build > /dev/null && \
 echo -e " OK"
 
 echo -ne "   - Creating package folder..."
 mkdir $packages 2> /dev/null & \
-cp -r . $path && \
+cp -r . $package && \
 echo -e " OK"
 
+cd $package
 echo -ne "   - Removing unnecessary files..."
-for f in $(cat $root/.unnecessary); do rm -rf "$path/$f" 2> /dev/null; done
+for f in $(cat $root/.unnecessary); do rm -rf $f 2> /dev/null; done
 echo -e " OK"
 
-echo -e "  ${C2}Done packing $package.${X}"
+# Auto generate package.json exports
+echo -ne "   - Generating package.json exports..."
+$sh/generateExports.ts $package dist $src && \
+echo -e " OK"
+
+# Copy version from core
+if [ "$name" != "core" ]
+then
+    echo -ne "   - Matching package versions with core..."
+    $sh/copyVersion.ts $core/package.json $package/package.json && \
+    echo -e " OK"
+fi
+
+echo -e "  ${C2}Done packing $name.${X}"

@@ -4,10 +4,10 @@
   "sourceRoot": "./src",
   "entryFile": "./backend/src/main.js",
   "projects": {
-    "common": {
+    "base": {
       "type": "library",
-      "sourceRoot": "../common/src",
-      "root": "../common"
+      "sourceRoot": "../base/src",
+      "root": "../base"
     }
   },
   "compilerOptions": {

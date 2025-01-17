@@ -2,8 +2,8 @@ import {
   SacredAudioEffectOptions,
   SacredOptions,
   SacredPetalOptions,
-} from '../Sacred.types';
-import { d } from'@igrajs/common/defaults';
+} from '../Sacred.types.js';
+import { d } from'@igrajs/base/defaults';
 
 export type FruitOfLifeOptions = SacredOptions<FruitOfLifePetalOptions>;
 export const FruitOfLifeOptions: FruitOfLifeOptions = d(SacredOptions, {

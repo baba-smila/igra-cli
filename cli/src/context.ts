@@ -1,8 +1,10 @@
 import path from 'path';
-import { findInDir, ifExists } from '@igrajs/common/file';
-import { ParserOutput } from '@oclif/core/lib/interfaces';
-import { IgraConfig } from '@igrajs/core/config';
-import { DEFAULT } from './defaults';
+import { findInDir, ifExists } from '@igrajs/base/file.js';
+import { IgraConfig } from '@igrajs/core/config/index.js';
+import { DEFAULT } from './defaults.js';
+import { ParserOutput } from '@oclif/core/interfaces';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 type Paths = {
   cli: string;
@@ -65,7 +67,9 @@ export class Context {
   private loadPaths() {
     // CLI related
     // Main folder
-    this.paths.cli = __dirname.split(/(src\/|dist\/)/)[0];
+    const __dirname = dirname(fileURLToPath(import.meta.url));
+
+    this.paths.cli = __dirname.split(/(src|dist)/)[0];
 
     // User related
     const { user } = this.paths;

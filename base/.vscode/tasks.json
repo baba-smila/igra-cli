@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "shell",
+      "label": "Pack base",
+      "command": "../.sh/pack.sh base",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+    },
+    {
+      "type": "shell",
+      "label": "Rebuild base package dist",
+      "command": "npm run build && rm -rf ../packages/base/dist && mv ./dist ../packages/base/dist",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+    }
+  ]
+}

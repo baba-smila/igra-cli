@@ -1,13 +1,12 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "module": "commonjs",
     "paths": {
-      "@igrajs/common": [
-        "../../../common/src"
+      "@igrajs/base": [
+        "../../../base/src"
       ],
-      "@igrajs/common/*": [
-        "../../../common/src/*"
+      "@igrajs/base/*": [
+        "../../../base/src/*"
       ],
       "@igrajs/core": [
         "../../../core/src"

@@ -1,6 +1,6 @@
-import { RendererOptions, Renderer } from '@igrajs/common/class/Renderer';
-import { isServer } from '@igrajs/common/state';
-import { Video } from '@igrajs/common/resources';
+import { RendererOptions, Renderer } from '@igrajs/base/class/index.js';
+import { isServer } from '@igrajs/base/state.js';
+import { Video } from '@igrajs/base/resources/index.js';
 
 export type TSBackend = 'webgl' | 'webgpu' | 'cpu' | 'gpu';
 export const TSBackend: TSBackend[] = ['webgl', 'webgpu', 'cpu', 'gpu'];

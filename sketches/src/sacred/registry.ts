@@ -1,4 +1,4 @@
-import { Ctor } from '@igrajs/common/types';
+import { Ctor } from '@igrajs/base/types.js';
 import { Sacred } from './Sacred';
 import { FlowerOfLife } from './flowerOfLife';
 import { FruitOfLife } from './fruitOfLife';

@@ -1,9 +1,9 @@
-import { AudioAnalyser } from './analyser';
-import { applyStyle, Style } from '@igrajs/core/style';
-import { DrawingContext } from '@igrajs/core/dContext';
+import { AudioAnalyser } from './analyser/index.js';
+import { applyStyle, Style } from '@igrajs/core/style/index.js';
+import { DrawingContext } from '@igrajs/core/types/DrawingContext.js';
 import { BEGIN_KIND } from 'p5';
-import { applyStrokeStyle } from '@igrajs/core/style';
-import { StrokeStyle } from '@igrajs/core/style';
+import { applyStrokeStyle } from '@igrajs/core/style/apply.js';
+import { StrokeStyle } from '@igrajs/core/style/types.js';
 
 export class AudioDraw {
   waveform(

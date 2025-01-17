@@ -1,10 +1,9 @@
-import { SacredPetalOptions } from '../Sacred.types';
-import { Vector } from '@igrajs/common/class';
-import { Angle } from '@igrajs/common/class';
-import { FlowerOfLifeOptions } from './types';
+import { Vector } from '@igrajs/base/class';
+import { Angle } from '@igrajs/base/class';
+import { FlowerOfLifeOptions } from './types.js';
 import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@igrajs/body-recognition';
-import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
+import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { SacredPetal } from '../SacredPetal';
 
 export class FlowerOfLife extends Sacred<FlowerOfLife> {
@@ -28,14 +27,7 @@ export class FlowerOfLife extends Sacred<FlowerOfLife> {
     const petals: SacredPetal[] = [];
 
     let index = 0;
-    const petal = new SacredPetal(
-      this,
-      set,
-      index++,
-      0,
-      0,
-      new Vector(),
-    );
+    const petal = new SacredPetal(this, set, index++, 0, 0, new Vector());
 
     const baseOffset = this.equations.petal.start.offset({
       radius: options.radius,

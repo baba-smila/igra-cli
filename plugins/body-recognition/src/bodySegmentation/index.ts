@@ -1,2 +1,2 @@
-export * from './BodySegmentation';
-export * from './BodySegmentation.types';
+export * from './BodySegmentation.js';
+export * from './BodySegmentation.types.js';

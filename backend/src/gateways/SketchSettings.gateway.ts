@@ -11,19 +11,16 @@ import {
   SketchSettingsUpdate,
   SketchPreset,
   AllSketchPresets,
-} from '@igrajs/common/types';
-import { SketchPresetsService } from '../services/SketchPresets.service';
-import { SocketGatewayBase } from '@igrajs/common/socket/server';
+} from '@igrajs/base/types/index.js';
+import { SketchPresetsService } from '../services/SketchPresets.service.js';
+import { SocketGatewayBase } from './SocketGatewayBase.js';
 import { Inject } from '@nestjs/common';
 import {
   SettingsNamespaces,
   SettingsEvents,
-} from '@igrajs/common/socket/contracts/SketchSettings.contracts';
-import {
-  SocketSubscribe,
-  SocketData,
-} from '@igrajs/common/socket/server/decorators';
-import { SketchSettingsService } from 'services/Sketch.service';
+} from '@igrajs/base/socket/contracts/SketchSettings.contract.js';
+import { SocketSubscribe, SocketData } from './decorators/index.js';
+import { SketchSettingsService } from '../services/Sketch.service.js';
 
 type SettingsGatewayData = {
   id: string;

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { SketchSettingsGateway } from 'gateways/SketchSettings.gateway';
-import { SketchSettingsService } from './services/Sketch.service';
-import { SketchPresetsService } from './services/SketchPresets.service';
-import { pluginProviders } from './plugins';
+import { SketchSettingsGateway } from './gateways/SketchSettings.gateway.js';
+import { SketchSettingsService } from './services/Sketch.service.js';
+import { SketchPresetsService } from './services/SketchPresets.service.js';
+import { pluginProviders } from './plugins.js';
 
 @Module({
   imports: [],

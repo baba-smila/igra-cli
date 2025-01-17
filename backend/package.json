@@ -1,5 +1,6 @@
 {
   "name": "@igrajs/backend",
+  "type": "module",
   "version": "1.0.0",
   "description": "IGRA is a creative coding framework designed for building interactive visuals and generative art with ease.",
   "license": "MIT",
@@ -19,7 +20,7 @@
     "projection mapping"
   ],
   "scripts": {
-    "build": "npx nest build",
+    "build": "npx nest build && tsc-alias",
     "clean": "rimraf dist",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "npx nest start",
@@ -82,6 +83,7 @@
     "ts-jest": "^29.1.0",
     "ts-loader": "^9.4.3",
     "ts-node": "^10.9.1",
+    "tsc-alias": "^1.8.10",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.1.3"
   },

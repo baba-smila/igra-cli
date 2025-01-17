@@ -1,15 +1,15 @@
 import '@tensorflow/tfjs-core';
 // import * as tf from '@tensorflow/tfjs';
-import { BodySegmentation } from './bodySegmentation/BodySegmentation';
-import { PoseDetection } from './poseDetection/PoseDetection';
-import { defaults } from '@igrajs/common/defaults';
-import { Video, Camera } from '@igrajs/common/resources';
-import { PluginAPI } from '@igrajs/core';
+import { BodySegmentation } from './bodySegmentation/BodySegmentation.js';
+import { PoseDetection } from './poseDetection/PoseDetection.js';
+import { defaults } from '@igrajs/base/defaults.js';
+import { Video, Camera } from '@igrajs/base/resources/index.js';
+import { PluginAPI } from '@igrajs/core/types/plugins.js';
 import {
   BodyRecognitionData,
   BodyRecognitionOptions,
-} from './BodyRecognition.types';
-import { Updatable } from '@igrajs/common/class/Updatable';
+} from './BodyRecognition.types.js';
+import { Updatable } from '@igrajs/base/class/Updatable.js';
 
 // TODO: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation
@@ -27,17 +27,7 @@ export async function createBodyRecognition(
 }
 //#endregion
 
-interface BRSystem {
-  new (video: Video, options: any): any;
-  init(useServer: boolean): Promise<any>;
-}
-
-// const systems: Record<string, BRSystem> = {
-//   segmentation: BodySegmentation,
-//   poseDetection: PoseDetection,
-// };
-
-// TODO: Generify body recognition
+// CONSIDER: UpdatableContainer
 export class BodyRecognition
   extends Updatable<BodyRecognitionData>
   implements PluginAPI

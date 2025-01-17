@@ -1,9 +1,9 @@
 import { BodyRecognition } from '@igrajs/body-recognition';
-import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
+import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { Sacred } from './Sacred';
-import { Vector } from '@igrajs/common/class/Vector';
+import { Vector } from '@igrajs/base/class';
 import { random } from 'lodash';
-import { Ctor } from '@igrajs/common/types';
+import { Ctor } from '@igrajs/base/types.js';
 import { SacredSettings } from './SacredSettings';
 
 export function createSacred<T extends Sacred>(

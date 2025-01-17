@@ -1,4 +1,4 @@
-import { DrawingContext } from '@igrajs/core/dContext';
+import { DrawingContext } from '@igrajs/core';
 
 export function wavyCircle(
   { p }: DrawingContext,

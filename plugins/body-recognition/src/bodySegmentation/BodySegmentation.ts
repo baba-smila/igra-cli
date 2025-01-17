@@ -4,12 +4,12 @@ import {
   drawMask,
   BodySegmenter,
 } from '@tensorflow-models/body-segmentation';
-import { Segmentation } from '@tensorflow-models/body-segmentation/dist/shared/calculators/interfaces/common_interfaces';
-import { Video } from '@igrajs/common/resources';
-import { TSRenderer } from '../TSRenderer';
-import { defaults } from '@igrajs/common/defaults';
-import { RGBA } from '@igrajs/core/color';
-import { BodySegmentationOptions } from './BodySegmentation.types';
+import { Segmentation } from '@tensorflow-models/body-segmentation/dist/shared/calculators/interfaces/common_interfaces.js';
+import { Video } from '@igrajs/base/resources/index.js';
+import { TSRenderer } from '../TSRenderer.js';
+import { defaults } from '@igrajs/base/defaults.js';
+import { RGBA } from '@igrajs/core/color/index.js';
+import { BodySegmentationOptions } from './BodySegmentation.types.js';
 import '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-webgl';
 import '@mediapipe/selfie_segmentation';

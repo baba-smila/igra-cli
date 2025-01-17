@@ -1,6 +1,6 @@
-import { ColorString } from '@igrajs/core/.color';
+import { ColorString } from '@igrajs/core/color';
 import { SacredSettings } from 'sacred/SacredSettings';
-import { SketchSettings, PluginSettings } from '@igrajs/core';
+import { SketchSettings, PluginSettings } from '@igrajs/core/types';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { igra } from '@igrajs/core';

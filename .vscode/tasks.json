@@ -3,12 +3,21 @@
   "tasks": [
     {
       "type": "shell",
+      "label": "Build all",
+      "command": "npm run build:all",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+    },
+    {
+      "type": "shell",
       "label": "Pack all",
       "command": "./.sh/packAll.sh",
       "group": {
         "kind": "build",
         "isDefault": true
       },
-    }
+    },
   ]
 }

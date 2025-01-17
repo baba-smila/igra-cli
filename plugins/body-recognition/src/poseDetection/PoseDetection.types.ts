@@ -1,14 +1,14 @@
-import { SupportedModels as PoseDetectSupportedModels } from '@tensorflow-models/pose-detection';
-import { TSRendererOptions } from '../TSRenderer';
+import { TSRendererOptions } from '../TSRenderer.js';
 import {
+  SupportedModels as PoseDetectSupportedModels,
   BlazePoseMediaPipeModelConfig,
   BlazePoseTfjsModelConfig,
   MoveNetModelConfig,
   SupportedModels as PoseDetectModels,
   PosenetModelConfig,
 } from '@tensorflow-models/pose-detection';
-import { SkeletonDrawerOptions } from '../skeletonRenderer/SkeletonRenderer.options';
-import { d } from'@igrajs/common/defaults';
+import { SkeletonDrawerOptions } from '../skeletonRenderer/SkeletonRenderer.options.js';
+import { d } from '@igrajs/base/defaults.js';
 
 //#region Defaults
 export type PoseDetectionOptions = TSRendererOptions & {

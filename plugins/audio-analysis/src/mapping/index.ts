@@ -1,2 +1,2 @@
-export * from './AudioMapping.options';
-export * from './AudioMapping';
+export * from './AudioMapping.options.js';
+export * from './AudioMapping.js';

@@ -1,16 +1,17 @@
 import { igra, SketchSettings } from '@igrajs/core';
-import { Grid, GridSettings } from '@igrajs/core/helpers/Grid';
-import { AudioAnalysisPlugin, AudioDraw } from '@igrajs/audio-analysis';
+import { Grid, GridSettings } from '@igrajs/core/helpers';
+import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import {
   equations,
   EquationString,
   solveEquations,
 } from '@igrajs/core/equations';
 import '@igrajs/core/equations';
-import { DrawEquations } from '@igrajs/core/equations/drawEquations';
-import { d } from '@igrajs/common/defaults';
+import { DrawEquations } from '@igrajs/core/equations';
+import { d } from '@igrajs/base/defaults';
 import { PluginSettings } from '@igrajs/core';
 import 'defaults';
+import { AudioDraw } from 'drawing/AudioDraw';
 
 type Equations = {
   equations: DrawEquations & { hue: EquationString };

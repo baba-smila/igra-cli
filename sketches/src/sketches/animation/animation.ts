@@ -1,7 +1,7 @@
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { defaults } from '@igrajs/common/defaults';
+import { defaults } from '@igrajs/base/defaults';
 import { igra } from '@igrajs/core';
-import { Settings } from './animation.types';
+import { Settings } from './animation.types.js';
 import p5 from 'p5';
 
 const settings: Settings = {

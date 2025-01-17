@@ -1,6 +1,6 @@
-import { DrawingContext } from '@igrajs/core/dContext';
+import { DrawingContext } from '@igrajs/core';
 import { BodyRecognition } from '@igrajs/body-recognition';
-import { defaults } from '@igrajs/common/defaults';
+import { defaults } from '@igrajs/base/defaults';
 
 export type BodyDrawingOptions = {
   enable?: boolean;
@@ -65,12 +65,7 @@ export class BodyDrawing {
     d2.restore();
   }
 
-  draw(
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ) {
+  draw(x: number, y: number, width: number, height: number) {
     if (!this.options.enable) return;
 
     const func = this[this.options.style] as (

@@ -4,11 +4,11 @@ import {
   SupportedModels,
   util,
 } from '@tensorflow-models/pose-detection';
-// import { Points, ScatterGL } from 'scatter-gl';
-import { SkeletonDrawerOptions } from './SkeletonRenderer.options';
-import { defaults } from '@igrajs/common/defaults';
-import { Renderer } from '@igrajs/common/class/Renderer';
-import { Video } from '@igrajs/common/resources';
+// import { Points, ScatterGL } from 'scatter-gl.js';
+import { SkeletonDrawerOptions } from './SkeletonRenderer.options.js';
+import { defaults } from '@igrajs/base/defaults.js';
+import { Renderer } from '@igrajs/base/class/Renderer.js';
+import { Video } from '@igrajs/base/resources/index.js';
 
 // TODO: Improve or replace skeleton renderer
 export class SkeletonRenderer extends Renderer {
@@ -44,7 +44,7 @@ export class SkeletonRenderer extends Renderer {
   // initScatter() {
   //   if (this.options.render3D) {
   //     this.scatterGLContainer = document.createElement('div');
-  //     this.scatterGLContainer.style.visibility = 'hidden';
+  //     this.scatterGLContainer.style.visibility = 'hidden.js';
   //     this.scatterGLContainer.style.width = `${this.options.dimensions.width}px`;
   //     this.scatterGLContainer.style.height = `${this.options.dimensions.height}px`;
 
@@ -66,7 +66,7 @@ export class SkeletonRenderer extends Renderer {
 
     this.scatterGLContainer.style.display = this.options.render3D
       ? 'inline-block'
-      : 'none';
+      : 'none.js';
   }
 
   async getData() {
@@ -119,7 +119,7 @@ export class SkeletonRenderer extends Renderer {
    */
   private drawKeypoints(keypoints: Keypoint[]): void {
     const keypointInd = util.getKeypointIndexBySide(this.model);
-    this.context.strokeStyle = 'White';
+    this.context.strokeStyle = 'White.js';
     this.context.lineWidth = this.options.style.lineWidth;
 
     this.context.fillStyle = this.options.style.middleFill.toString();
@@ -168,7 +168,7 @@ export class SkeletonRenderer extends Renderer {
         ? this.options.style.strokeArray[
             poseId % (this.options.style.strokeArray.length - 1)
           ]
-        : 'Gray';
+        : 'Gray.js';
     this.context.fillStyle = color.toString();
     this.context.strokeStyle = color.toString();
     this.context.lineWidth = this.options.style.lineWidth;
@@ -210,7 +210,7 @@ export class SkeletonRenderer extends Renderer {
   //   this.scatterGL.setPointColorer((i) => {
   //     if (keypoints[i] == null || keypoints[i].score < scoreThreshold) {
   //       // hide anchor points and low-confident points.
-  //       return '#ffffff';
+  //       return '#ffffff.js';
   //     }
   //     if (i === 0) {
   //       return '#ff0000' /* Red */;

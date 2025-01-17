@@ -1,2 +1,2 @@
-export * from './AudioAnalyser.options';
-export * from './AudioAnalyser';
+export * from './AudioAnalyser.options.js';
+export * from './AudioAnalyser.js';

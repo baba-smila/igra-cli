@@ -1,10 +1,10 @@
-import { AudioAnalyserOptions } from './AudioAnalyser.options';
-import { defaults } from '@igrajs/common/defaults';
-import { IDisposable, IHasIndex } from '@igrajs/common/interfaces';
+import { AudioAnalyserOptions } from './AudioAnalyser.options.js';
+import { defaults } from '@igrajs/base/defaults.js';
+import { IDisposable, IHasIndex } from '@igrajs/base/interfaces/index.js';
 import { Subject } from 'rxjs';
-import { AudioMapping, AudioMappingOptions } from '../mapping';
-import { AudioResource } from '@igrajs/common/resources';
-import { contrastArray } from '@igrajs/common/extensions';
+import { AudioMapping, AudioMappingOptions } from '../mapping/index.js';
+import { AudioResource } from '@igrajs/base/resources/index.js';
+import { contrastArray } from '@igrajs/base/extensions/index.js';
 import _ from 'lodash';
 
 // TODO: Custom regions
