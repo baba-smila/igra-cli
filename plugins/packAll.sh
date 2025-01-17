@@ -12,7 +12,7 @@ mkdir ../packages/plugins 2> /dev/null
 
 for dir in */; do
     dir=${dir%*/} 
-    ./pack.sh plugins/$dir
+    ./pack.sh $dir true
 done
 
 # Done

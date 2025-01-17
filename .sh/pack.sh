@@ -1,20 +1,21 @@
 #!/bin/bash
 dir=$(dirname "$BASH_SOURCE")
+
 root=$(realpath $dir/..)
 sh=$root/.sh
-
-# Style
-source $root/.sh/style.sh
-
 name=$1
-src=$2
+usesPaths=$2
 path=$root/$name
 packages=$root/packages
 package=$packages/$name
 core=$root/core
 
-echo -e "  ${C2}Packing $name...${X}"
+if [ "$usesPaths" == "true" ]; then src=$name; fi;
 
+# Style
+source $root/.sh/style.sh
+
+echo -e "  ${C2}Packing $name...${X}"
 
 echo -ne "${C3}   - Cleaning..."
 rm -rf $package 2> /dev/null && \
