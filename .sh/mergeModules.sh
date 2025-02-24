@@ -3,10 +3,10 @@ dir=$(dirname "$BASH_SOURCE")
 
 source=$1
 target=$2
+name=${target##*/}
 
 # Style
 source $dir/style.sh
 
-echo -ne "  ${C2}Merging node modules (${source##*/} to ${target##*/})...${X}"
-rsync -au $source/node_modules/ $target/node_modules/ && \
-echo -e "  ${C2}OK${X}"
+echo -e "[$name] ${C3}Merging node modules from ${source##*/}...${X}"
+rsync -au $source/node_modules/ $target/node_modules/

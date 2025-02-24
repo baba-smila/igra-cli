@@ -2,6 +2,7 @@ export type AudioAnalyserOptions = {
   frequency?: boolean;
   waveform?: boolean;
   interval?: number;
+  bpmSamplingInterval?: number;
   binCount?: number;
   smoothingTimeConstant?: number;
   minDecibel?: number;
@@ -16,6 +17,7 @@ export const AudioAnalyserOptions: AudioAnalyserOptions = {
   frequency: true,
   waveform: true,
   interval: 50,
+  bpmSamplingInterval: 5000,
   binCount: 256,
   smoothingTimeConstant: 0.8,
   minDecibel: -100,

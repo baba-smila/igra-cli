@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { readJsonFile, writeJsonFile } from '@igrajs/base/json.js';
-import { SketchSettingsBase } from '@igrajs/base/types/index.js';
+import { readJsonFile, writeJsonFile } from '@core/json.js';
+import { SketchSettings } from '@core/types/entities/index.js';
 
 const STATE_DIR = '../../settings';
 
 @Injectable()
 export class SketchSettingsService {
-  async save(settings: SketchSettingsBase, original = false) {
+  async save(settings: SketchSettings, original = false) {
     await writeJsonFile(
       settings,
       STATE_DIR,
@@ -14,7 +14,7 @@ export class SketchSettingsService {
     );
   }
 
-  load(name: string, original = false): Promise<SketchSettingsBase> {
+  load(name: string, original = false): Promise<SketchSettings> {
     return readJsonFile(
       STATE_DIR,
       `${name + (original ? '.original' : '')}.json`,

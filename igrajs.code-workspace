@@ -1,29 +1,33 @@
 {
   "folders": [
     {
-      "path": ".",
+      "path": "./cli"
     },
     {
-      "path": "./packages",
+      "path": "./core"
     },
     {
-      "path": "./cli",
+      "path": "./plugins"
     },
     {
-      "path": "./base",
+      "path": "./backend"
     },
     {
-      "path": "./core",
+      "path": "./sketches"
     },
     {
-      "path": "./backend",
+      "path": "./boilerplate"
     },
     {
-      "path": "./plugins",
+      "path": "./packages"
     },
     {
-      "path": "./sketches",
+      "name": "_root",
+      "path": "."
     },
+    {
+      "path": "../particular-drift"
+    }
   ],
   "settings": {
     "git.ignoreLimitWarning": true,

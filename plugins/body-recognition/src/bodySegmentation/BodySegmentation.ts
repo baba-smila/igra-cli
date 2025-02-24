@@ -4,15 +4,15 @@ import {
   drawMask,
   BodySegmenter,
 } from '@tensorflow-models/body-segmentation';
-import { Segmentation } from '@tensorflow-models/body-segmentation/dist/shared/calculators/interfaces/common_interfaces.js';
-import { Video } from '@igrajs/base/resources/index.js';
+import { Video } from '@core/resources/index.js';
 import { TSRenderer } from '../TSRenderer.js';
-import { defaults } from '@igrajs/base/defaults.js';
-import { RGBA } from '@igrajs/core/color/index.js';
+import { defaults } from '@core/defaults.js';
+import { RGBA } from '@core/art/style/color/index.js';
 import { BodySegmentationOptions } from './BodySegmentation.types.js';
 import '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-webgl';
 import '@mediapipe/selfie_segmentation';
+import { Segmentation } from '@tensorflow-models/pose-detection/dist/shared/calculators/interfaces/common_interfaces.js';
 
 // if (typeof ImageData == 'undefined') {
 //   // @ts-ignore

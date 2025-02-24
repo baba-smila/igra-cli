@@ -2,12 +2,26 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Watch all",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "dependsOn": [
+        "Watch cli",
+        "Watch core",
+        "Watch backend",
+        "Watch body-recognition",
+        "Watch audio-analysis",
+        "Watch sketches"
+      ]
+    },
+    {
       "type": "shell",
       "label": "Build all",
       "command": "npm run build:all",
       "group": {
         "kind": "build",
-        "isDefault": true
       },
     },
     {
@@ -16,8 +30,85 @@
       "command": "./.sh/packAll.sh",
       "group": {
         "kind": "build",
+      },
+    },
+    {
+      "label": "Watch cli",
+      "type": "shell",
+      "command": "tsc -w -p ./cli",
+      "group": {
+        "kind": "build",
         "isDefault": true
       },
+      "problemMatcher": [
+        "$tsc-watch"
+      ],
+      "isBackground": true,
+    },
+    {
+      "label": "Watch core",
+      "type": "shell",
+      "command": "tsc -w -p ./core",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$tsc-watch"
+      ],
+      "isBackground": true
+    },
+    {
+      "label": "Watch backend",
+      "type": "shell",
+      "command": "tsc -w -p ./backend",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$tsc-watch"
+      ],
+      "isBackground": true
+    },
+    {
+      "label": "Watch body-recognition",
+      "type": "shell",
+      "command": "tsc -w -p ./plugins/body-recognition",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$tsc-watch"
+      ],
+      "isBackground": true
+    },
+    {
+      "label": "Watch audio-analysis",
+      "type": "shell",
+      "command": "tsc -w -p ./plugins/audio-analysis",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$tsc-watch"
+      ],
+      "isBackground": true
+    },
+    {
+      "label": "Watch sketches",
+      "type": "shell",
+      "command": "tsc -w -p ./sketches",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$tsc-watch"
+      ],
+      "isBackground": true
     },
   ]
 }

@@ -1,8 +1,7 @@
 {
   "name": "@igrajs/audio-analysis",
   "type": "module",
-  "version": "1.0.0",
-  "description": "IGRA is a creative coding framework designed for building interactive visuals and generative art with ease.",
+  "description": "Igra is a creative coding framework designed for building interactive visuals and generative art with ease.",
   "license": "MIT",
   "author": {
     "name": "Baba Smila",
@@ -42,6 +41,7 @@
     "jquery": "^3.7.1",
     "lodash": "^4.17.21",
     "p5": "^1.10.0",
+    "realtime-bpm-analyzer": "^4.0.2",
     "rxjs": "^7.8.1",
     "scatter-gl": "^0.0.13",
     "set-interval-async": "^3.0.3",
@@ -50,7 +50,8 @@
     "stream-browserify": "^3.0.0",
     "tweakpane": "^4.0.4",
     "uniqolor": "^1.1.1",
-    "vanilla-context-menu": "^1.6.0"
+    "vanilla-context-menu": "^1.6.0",
+    "web-audio-beat-detector": "^8.2.21"
   },
   "devDependencies": {
     "@types/jquery": "^3.5.32",

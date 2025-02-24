@@ -1,13 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "./src",
+  "monorepo": true,
+  "root": "..",
   "entryFile": "./backend/src/main.js",
   "projects": {
-    "base": {
+    "core": {
       "type": "library",
-      "sourceRoot": "../base/src",
-      "root": "../base"
+      "sourceRoot": "./core/src",
+      "root": "./core"
     }
   },
   "compilerOptions": {

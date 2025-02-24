@@ -1,35 +1,30 @@
-import { ColorString } from '@igrajs/core/color';
+import { ColorString } from '@core/art/style/color';
 import { SacredSettings } from 'sacred/SacredSettings';
-import { SketchSettings, PluginSettings } from '@igrajs/core/types';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { igra } from '@igrajs/core';
-import { createSacred } from 'sacred/createSacred';
-import { BodyDrawing } from 'drawing/BodyDrawing';
-import { compose } from '@igrajs/core/composition';
-import { onKeyUp } from '@igrajs/core/dom';
-import { getSacredType } from 'sacred/registry';
-import { Sacred } from 'sacred/Sacred';
-import 'defaults';
-
-export type Settings = SketchSettings &
-  SacredSettings &
-  PluginSettings<{ audio: AudioAnalysisPlugin; body: BodyRecognitionPlugin }>;
+import { igra } from '@core';
+import { createSacred } from '../../sacred/createSacred';
+import { BodyDrawing } from '../../drawing/BodyDrawing';
+import { compose } from '@core/art/composition';
+import { onKeyUp } from '@core/dom';
+import { getSacredType } from '../../sacred/registry';
+import { Sacred } from '../../sacred/Sacred';
+import '@/config';
 
 const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
 
-export const settings: Settings = {
+export const settings: SacredSettings = {
   name: 'Sacred',
+  drawBody: {
+    enable: false,
+    style: 'splitOfTheSea',
+  },
+  composition: {
+    timing: 'before',
+    operation: 'overlay',
+  },
   sacred: {
     type: 'FruitOfLife',
-    drawBody: {
-      timing: 'before',
-      style: 'splitOfTheSea',
-    },
-    composition: {
-      timing: 'before',
-      operation: 'overlay',
-    },
     amount: 1,
     effects: {
       offset: true,
@@ -97,7 +92,11 @@ export const settings: Settings = {
     file: 'time.mp3',
   },
   body: {
-    enable: false,
+    enable: true,
+    sourceOptions: {
+      width: 320,
+      height: 240,
+    },
     // useServer: true,
     backend: 'webgl',
     segmentation: {
@@ -115,26 +114,16 @@ export const settings: Settings = {
 
 igra(
   settings,
-  async ({ dContext, width, height, audio, body, change }) => {
-    let sacreds: Sacred[] = [];
-    let bodyDrawing: BodyDrawing;
-
-    if (settings.sacred.drawBody) {
-      if (change.affected('body'))
-        bodyDrawing = new BodyDrawing(dContext, body, settings.sacred.drawBody);
-    }
-
-    if (change.affected('sacred', 'audio', 'body')) {
-      sacreds = createSacred(
-        getSacredType(settings.sacred.type),
-        width,
-        height,
-        sacreds,
-        settings,
-        audio,
-        body,
-      );
-    }
+  async ({ context, width, height, audio, body }) => {
+    let bodyDrawing = new BodyDrawing(context, body, settings?.drawBody);
+    let sacreds: Sacred[] = createSacred(
+      getSacredType(settings.sacred.type),
+      width,
+      height,
+      settings,
+      audio,
+      body,
+    );
 
     return {
       events: ({ width, height, audio, body }) => {
@@ -143,27 +132,26 @@ igra(
             getSacredType(settings.sacred.type),
             width,
             height,
-            sacreds,
             settings,
             audio,
             body,
           );
         });
       },
-      render: async ({ width, height, dContext }) => {
-        const { d2 } = dContext;
+      render: async ({ width, height, context }) => {
+        const { d2 } = context;
         d2.clearRect(0, 0, width, height);
 
         d2.save();
 
         compose(
-          dContext,
-          settings.sacred.composition,
+          context,
+          settings.composition,
           () => bodyDrawing?.draw(0, 0, width, height),
           () =>
             sacreds.forEach((flower) => {
               d2.translate(width / 2, height / 2);
-              flower.draw(dContext);
+              flower.draw(context);
             }),
         );
 
@@ -178,9 +166,19 @@ igra(
       body: BodyRecognitionPlugin,
       audio: AudioAnalysisPlugin,
     },
+    resources: {
+      yogi: AudioResource,
+      blat: VideoResource,
+    },
     bindings: {
       sacred: { expanded: true, inherit: true },
     },
+    breaking: [
+      'sacred.type',
+      'sacred.petalOptions*.circles',
+      'sacred.petalOptions*.nodes',
+      'sacred.petalOptions*.radius',
+    ],
     pane: {
       subPanes: {
         sacred: {

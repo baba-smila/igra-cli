@@ -1,5 +1,5 @@
-import { Vector } from '@igrajs/base/class';
-import { Angle } from '@igrajs/base/class';
+import { Vector } from '@core/types/classes';
+import { Angle } from '@core/types/classes';
 import { FlowerOfLifeOptions } from './types.js';
 import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@igrajs/body-recognition';
@@ -15,7 +15,7 @@ export class FlowerOfLife extends Sacred<FlowerOfLife> {
     bodyRecognition?: BodyRecognition,
     copy?: FlowerOfLife,
   ) {
-    super.internalInit(options, audioAnalyser, bodyRecognition, copy);
+    super.internalInit(options, audioAnalyser, bodyRecognition);
   }
 
   override prepareOptions(): void {

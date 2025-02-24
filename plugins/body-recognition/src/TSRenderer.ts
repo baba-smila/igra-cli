@@ -1,6 +1,6 @@
-import { RendererOptions, Renderer } from '@igrajs/base/class/index.js';
-import { isServer } from '@igrajs/base/state.js';
-import { Video } from '@igrajs/base/resources/index.js';
+import { RendererOptions, Renderer } from '@core/types/classes/index.js';
+import { _global, isServer } from '@core/internal/state.js';
+import { Video } from '@core/resources/index.js';
 
 export type TSBackend = 'webgl' | 'webgpu' | 'cpu' | 'gpu';
 export const TSBackend: TSBackend[] = ['webgl', 'webgpu', 'cpu', 'gpu'];
@@ -28,8 +28,8 @@ export abstract class TSRenderer<TData = any> extends Renderer<TData> {
   async init() {
     super.init();
 
-    if (global.tfInitialized) return this;
-    global.tfInitialized = true;
+    if (_global.tfInitialized) return this;
+    _global.tfInitialized = true;
 
     const { useServer, backend } = this.options;
 
@@ -38,13 +38,13 @@ export abstract class TSRenderer<TData = any> extends Renderer<TData> {
       if (isServer) {
         switch (backend) {
           case 'gpu':
-            tf = require('@tensorflow/tfjs-node-gpu');
+            tf = await import('@tensorflow/tfjs-node-gpu');
             break;
           case 'cpu':
-            tf = require('@tensorflow/tfjs-node');
+            tf = await import('@tensorflow/tfjs-node');
             break;
         }
-      } else tf = require('@tensorflow/tfjs');
+      } else tf = await import('@tensorflow/tfjs');
 
       await tf.setBackend(isServer ? 'tensorflow' : backend);
       await tf.ready();

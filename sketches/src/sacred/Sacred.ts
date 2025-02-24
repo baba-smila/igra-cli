@@ -8,14 +8,18 @@ import {
   SacredOptions,
   SacredPetalOptions,
 } from './Sacred.types.js';
-import { defaults } from '@igrajs/base/defaults';
-import { Angle } from '@igrajs/base/class';
-import { DrawingContext } from '@igrajs/core';
+import { defaults } from '@core/defaults';
+import { Angle } from '@core/types/classes';
+import { DrawingContext } from '@core';
 import { AudioMapping } from '@igrajs/audio-analysis';
-import { equations, Equations, solveEquations } from '@igrajs/core/equations';
+import {
+  equations,
+  Equations,
+  solveEquations,
+} from '@core/art/equations';
 import { SacredLines } from './SacredLines';
-import { drawByEquations } from '@igrajs/core/equations';
-import { clearStyle } from '@igrajs/core/style';
+import { drawByEquations } from '@core/art/equations';
+import { clearStyle } from '@core/art/style';
 
 export class SacredPetalSet<TScaredPetal extends SacredPetal = SacredPetal> {
   constructor(public options: SacredPetalOptions) {}
@@ -43,14 +47,12 @@ export abstract class Sacred<
     options: SacredOptions,
     audioAnalyser?: AudioAnalyser,
     bodyRecognition?: BodyRecognition,
-    copy?: T,
   ): void;
 
   protected internalInit(
     options: SacredOptions,
     audioAnalyser?: AudioAnalyser,
     bodyRecognition?: BodyRecognition,
-    copy?: T,
   ) {
     this.options = options;
     this.prepareOptions();
@@ -61,7 +63,7 @@ export abstract class Sacred<
 
     this.petalSets = [];
     this.options.petalOptions.forEach((options, index) => {
-      this.petalSets.push(this.internalGeneratePetals(options, index, copy));
+      this.petalSets.push(this.internalGeneratePetals(options, index));
     });
 
     if (this.audioAnalyser && this.options.updateAudioMapInterval)
@@ -75,11 +77,11 @@ export abstract class Sacred<
     defaults(this.options, SacredOptions, defaultDerivedOptions);
   }
 
-  internalGeneratePetals(options: SacredPetalOptions, index: number, copy?: T) {
+  internalGeneratePetals(options: SacredPetalOptions, index: number) {
     const set = new SacredPetalSet<TPetal>(options);
 
     set.items = this.generatePetals(set);
-    set.audioMap = this.generateAudioMap(set, copy?.petalSets[index]?.audioMap);
+    set.audioMap = this.generateAudioMap(set);
 
     this.determinePetalNeighbours(set);
 
@@ -96,17 +98,17 @@ export abstract class Sacred<
     });
   }
 
-  draw(dContext: DrawingContext) {
-    const { d2 } = dContext;
+  draw(context: DrawingContext) {
+    const { d2 } = context;
 
     const equationResults = solveEquations(this.equations.parent, {
-      audio: this.audioAnalyser.regions,
+      audio: this.audioAnalyser.metrics,
     });
 
     d2.save();
-    drawByEquations(dContext, equationResults);
+    drawByEquations(context, equationResults);
 
-    clearStyle(dContext);
+    clearStyle(context);
     this.petalSets.forEach((petals, index) => {
       const petalOptions = this.options.petalOptions[index];
       const { angle } = petalOptions;
@@ -114,16 +116,16 @@ export abstract class Sacred<
         d2.save();
         d2.rotate(Angle.resolve(angle).radians);
       }
-      this.drawPetals(dContext, petals.items, petalOptions);
+      this.drawPetals(context, petals.items, petalOptions);
 
       if (this.petalSets.length == 1 && this.options.lineOptions.length > 1) {
         this.options.lineOptions.forEach((lineOptions) => {
-          this.drawLines(dContext, petals.items, lineOptions, petalOptions);
+          this.drawLines(context, petals.items, lineOptions, petalOptions);
         });
       } else {
         const lineOptions = this.options.lineOptions[index];
         if (lineOptions)
-          this.drawLines(dContext, petals.items, lineOptions, petalOptions);
+          this.drawLines(context, petals.items, lineOptions, petalOptions);
       }
 
       if (angle) d2.restore();
@@ -133,37 +135,32 @@ export abstract class Sacred<
   }
 
   private drawLines(
-    dContext: DrawingContext,
+    context: DrawingContext,
     petals: TPetal[],
     options: SacredLineOptions,
     petalOptions: SacredPetalOptions,
   ) {
     if (!options || !options.enable) return;
 
-    this.lines.draw(dContext, petals, options, petalOptions);
+    this.lines.draw(context, petals, options, petalOptions);
   }
 
   private drawPetals(
-    dContext: DrawingContext,
+    context: DrawingContext,
     petals: TPetal[],
     options: SacredPetalOptions,
   ) {
     if (!options || !options.enable) return;
 
-    petals.forEach((petal) => petal.drawChild(dContext));
+    petals.forEach((petal) => petal.drawChild(context));
   }
 
-  protected generateAudioMap(
-    set: SacredPetalSet<TPetal>,
-    copy?: AudioMapping,
-  ): AudioMapping {
+  protected generateAudioMap(set: SacredPetalSet<TPetal>): AudioMapping {
     if (!this.audioAnalyser) return;
     if (!set.options.effects.audio.enable) return;
 
     const analyser = this.audioAnalyser;
     const options = set.options.effects.audio;
-
-    if (copy && copy.validate(analyser, set.items, options)) return copy;
 
     return AudioMapping.map(analyser, set.items, options);
   }

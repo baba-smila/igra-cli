@@ -1,8 +1,8 @@
-import { igra } from '@igrajs/core';
-import '@igrajs/core/equations';
+import { igra } from '@core';
+import '@core/art/equations';
 import { ThreeSettings } from './three.settings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import 'defaults';
+import '@/config';
 import * as THREE from 'three';
 import { WebGLRenderer } from 'three';
 
@@ -23,7 +23,6 @@ const settings: ThreeSettings = {
 };
 igra(
   settings,
-  ThreeSettings,
   async ({ audio, width, height, three }) => {
     const { three: svg } = settings;
 

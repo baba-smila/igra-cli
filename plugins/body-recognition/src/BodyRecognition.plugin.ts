@@ -1,18 +1,18 @@
 import { BodyRecognition } from './BodyRecognition.js';
-import { Plugin } from '@igrajs/core/types/plugins.js';
-import { IgraContext } from '@igrajs/core/types/IgraContext.js';
+import { IgraContext, IgraPlugin } from '@core/main/index.js';
 import { BodyRecognitionOptions } from './BodyRecognition.types.js';
-import { PaneBindings } from '@igrajs/base/types/index.js';
+import { PaneBindings } from '@core/types/index.js';
 import {
   createVideoResource,
   VideoResourceSource,
-} from '@igrajs/base/resources/video/index.js';
-import { getDevices } from '@igrajs/base/device.js';
+} from '@core/resources/video/index.js';
+import { getDevices } from '@core/device.js';
 import { TSBackend } from './TSRenderer.js';
 
 export class BodyRecognitionPlugin
-  implements Plugin<BodyRecognition, BodyRecognitionOptions>
+  implements IgraPlugin<BodyRecognition, BodyRecognitionOptions>
 {
+
   defaults: BodyRecognitionOptions = BodyRecognitionOptions;
   options: BodyRecognitionOptions;
   bindings: PaneBindings<BodyRecognitionOptions> = {

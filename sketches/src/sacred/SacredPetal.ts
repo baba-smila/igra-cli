@@ -1,11 +1,11 @@
-import { Angle, Vector } from '@igrajs/base/class';
-import { applyStyle, applyTextStyle, Style } from '@igrajs/core/style';
+import { Angle, Vector } from '@core/types/classes';
+import { applyStyle, applyTextStyle, Style } from '@core/art/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types.js';
-import { drawShape } from '@igrajs/core/shape';
-import { DrawingContext } from '@igrajs/core';
-import { solveEquations } from '@igrajs/core/equations';
-import { drawByEquations } from '@igrajs/core/equations';
+import { drawShape } from '@core/art/shape';
+import { DrawingContext } from '@core';
+import { solveEquations } from '@core/art/equations';
+import { drawByEquations } from '@core/art/equations';
 
 export class SacredPetal<
   TSacred extends Sacred<TSacred, TSacredPetal> = any,
@@ -46,11 +46,11 @@ export class SacredPetal<
   neighbours: TSacredPetal[];
   style: Style;
 
-  drawChild(dContext: DrawingContext) {
-    const { d2 } = dContext;
+  drawChild(context: DrawingContext) {
+    const { d2 } = context;
     const { style, shape, radius } = this.options;
 
-    const styleResult = applyStyle(dContext, style, {
+    const styleResult = applyStyle(context, style, {
       groups: {
         node: [this.node, this.options.nodes],
         circle: [this.circle, this.options.circles],
@@ -78,17 +78,17 @@ export class SacredPetal<
     d2.rotate(this.angle.radians);
 
     // Transform by draw equations
-    drawByEquations(dContext, eq, {
+    drawByEquations(context, eq, {
       color: styleResult.color,
       offsetAngle: this.angle,
     });
 
     // Draw shape
-    drawShape(dContext, shape, eq.radius?.first ?? radius);
+    drawShape(context, shape, eq.radius?.first ?? radius);
 
     // Display text label
     if (style.text?.enable) {
-      if (applyTextStyle(dContext, style.text)) {
+      if (applyTextStyle(context, style.text)) {
         d2.textAlign = 'center';
         d2.textBaseline = 'middle';
         const index = this.index.toString();
@@ -106,7 +106,7 @@ export class SacredPetal<
       opacity,
       radius,
       diameter: radius * 2,
-      audio: this.parent.audioAnalyser.regions,
+      audio: this.parent.audioAnalyser.metrics,
       circle: this.circle,
       node: this.node,
       index: this.index,

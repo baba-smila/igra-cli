@@ -1,36 +1,40 @@
-import { DrawingContext } from '@igrajs/core';
+import { DrawingContext } from '@core';
 import { BodyRecognition } from '@igrajs/body-recognition';
-import { defaults } from '@igrajs/base/defaults';
+import { defaults } from '@core/defaults';
 
 export type BodyDrawingOptions = {
   enable?: boolean;
-  timing?: 'before' | 'after';
   style?: keyof BodyDrawing;
+};
+
+export const BodyDrawingOptions: BodyDrawingOptions = {
+  enable: true,
+  style: 'simple',
 };
 
 export class BodyDrawing {
   constructor(
-    dContext: DrawingContext,
+    context: DrawingContext,
     bodyRecognition: BodyRecognition,
     options: BodyDrawingOptions,
   ) {
-    this.dContext = dContext;
+    this.context = context;
     this.bodyRecognition = bodyRecognition;
-    this.options = defaults(options, { enable: true });
+    this.options = defaults(options, BodyDrawingOptions);
   }
 
-  private dContext: DrawingContext;
+  private context: DrawingContext;
   private bodyRecognition: BodyRecognition;
   private options: BodyDrawingOptions;
 
-  private flip(
+  private internalDraw(
     x: number,
     y: number,
     width: number,
     height: number,
     flip: 'h' | 'v' | 'hv' = null,
   ) {
-    const { d2 } = this.dContext;
+    const { d2 } = this.context;
 
     if (flip) {
       d2.save();
@@ -40,6 +44,7 @@ export class BodyDrawing {
       );
       d2.scale(flip.includes('h') ? -1 : 1, flip.includes('v') ? -1 : 1);
     }
+
     this.bodyRecognition?.segmentation?.canvas &&
       d2.drawImage(
         this.bodyRecognition.segmentation.canvas as any,
@@ -48,19 +53,29 @@ export class BodyDrawing {
         width,
         height,
       );
-    if (flip) {
-      d2.restore();
-    }
+
+    if (flip) d2.restore();
   }
 
-  splitOfTheSea(x: number, y: number, width: number, height: number) {
-    const { d2 } = this.dContext;
+  simple(x: number, y: number, width: number, height: number) {
+    const { d2 } = this.context;
 
     d2.save();
     d2.translate(x, y);
 
-    this.flip(0, height / 2, width, height);
-    this.flip(0, height / 2, width, height, 'hv');
+    this.internalDraw(0, 0, width, height);
+
+    d2.restore();
+  }
+
+  splitOfTheSea(x: number, y: number, width: number, height: number) {
+    const { d2 } = this.context;
+
+    d2.save();
+    d2.translate(x, y);
+
+    this.internalDraw(0, height / 2, width, height);
+    this.internalDraw(0, height / 2, width, height, 'hv');
 
     d2.restore();
   }

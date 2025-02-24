@@ -5,15 +5,11 @@ cd $dir
 # Style
 source ../.sh/style.sh
 
-# Begin
-echo -e "${B}${C1}Packing IGRA plugins..."
-
 mkdir ../packages/plugins 2> /dev/null
 
 for dir in */; do
     dir=${dir%*/} 
-    ./pack.sh $dir true
+    ./pack.sh $dir true &
 done
 
-# Done
-echo -e "${B}${C1}Done packing IGRA plugins.${X}"
+wait

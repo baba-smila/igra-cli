@@ -1,12 +1,11 @@
 import { SacredOptions } from 'sacred/Sacred.types.js';
 import { BodyDrawingOptions } from 'drawing/BodyDrawing';
-import { Composition } from '@igrajs/core/composition';
+import { Composition } from '@core/art/composition';
 import { SacredTypes } from './registry';
-import { SketchSettings } from '@igrajs/core';
+import { SketchSettings } from '@core';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { d } from'@igrajs/base/defaults';
-import { PluginSettings } from '@igrajs/core';
+import { d } from '@core/defaults';
 
 export type SacredPlugins = {
   body: BodyRecognitionPlugin;
@@ -14,15 +13,14 @@ export type SacredPlugins = {
 };
 
 export type SacredSettings<TOptions extends SacredOptions = SacredOptions> =
-  PluginSettings<SacredPlugins> &
-    SketchSettings & {
-      sacred: TOptions & {
-        type: SacredTypes;
-        drawBody?: BodyDrawingOptions;
-        composition?: Composition;
-        amount: number;
-      };
+  SketchSettings<SacredPlugins> & {
+    drawBody: BodyDrawingOptions;
+    composition: Composition;
+    sacred: TOptions & {
+      type: SacredTypes;
+      amount: number;
     };
+  };
 
 export const SacredSettings: SacredSettings = {
   ...d(SketchSettings),

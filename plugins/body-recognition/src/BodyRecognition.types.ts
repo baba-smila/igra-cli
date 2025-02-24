@@ -3,15 +3,16 @@ import {
   PoseDetectionOptions,
 } from './poseDetection/index.js';
 import { TSRendererOptions } from './TSRenderer.js';
-import { PluginOptions } from '@igrajs/core/types/plugins.js';
 import {
   BodySegmentationData,
   BodySegmentationOptions,
 } from './bodySegmentation/index.js';
-import { VideoResourceOptions } from '@igrajs/base/resources/video/index.js';
-import { d } from '@igrajs/base/defaults.js';
+import { VideoResourceOptions } from '@core/resources/video/index.js';
+import { d } from '@core/defaults.js';
+import { IgraPluginOptions } from '@core/index.js';
+import { Keypoint } from '@tensorflow-models/pose-detection';
 
-export type BodyRecognitionOptions = PluginOptions &
+export type BodyRecognitionOptions = IgraPluginOptions &
   VideoResourceOptions &
   TSRendererOptions & {
     segmentation?: BodySegmentationOptions;
@@ -19,7 +20,7 @@ export type BodyRecognitionOptions = PluginOptions &
   };
 
 export const BodyRecognitionOptions: BodyRecognitionOptions = {
-  ...d(PluginOptions),
+  ...d(IgraPluginOptions),
   ...d(VideoResourceOptions),
   backend: 'webgl',
   segmentation: d(BodySegmentationOptions),
@@ -29,6 +30,17 @@ export const BodyRecognitionOptions: BodyRecognitionOptions = {
 export type BodyRecognitionData = {
   segmentation: BodySegmentationData;
   poseDetection: PoseDetectionData;
+};
+
+export type Observer = {
+  nose: Keypoint;
+  eyes: Keypoint[];
+  leftEye: Keypoint;
+  rightEye: Keypoint;
+  score: number;
+  distance: number;
+  ltrPosition: number;
+  middle: boolean;
 };
 
 export * from './bodySegmentation/index.js';

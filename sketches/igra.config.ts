@@ -1,5 +1,5 @@
-import { defineConfig } from '@igrajs/core/config';
+import { defineConfig } from '@core/config';
 
-const config = defineConfig({});
-
-export default config;
+export default defineConfig({
+  main: 'fading',
+});

@@ -1,7 +1,6 @@
 {
   "name": "sketches",
   "type": "module",
-  "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -9,9 +8,9 @@
     "start": "npm run clean && node -e \"require('child_process').execSync('npm run build ' + process.argv[1] + ' && http-server ./dist -- --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
     "watch": "npm run clean && node -e \"require('child_process').execSync('npm run clean && webpack --watch --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
     "buildz": "npm run clean && node -e \"require('child_process').execSync('npm run clean && webpack --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
-    "build": "tsc -b && vite build -c igra.config.ts",
     "devz": "npm run clean && node -e \"require('child_process').execSync('webpack-dev-server --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
-    "dev": "tsx ./run.ts"
+    "build": "tsc -b && vite build -c igra.config.ts",
+    "dev": "../cli/bin/dev.js dev"
   },
   "keywords": [],
   "author": "",
@@ -56,7 +55,6 @@
     "@igrajs/audio-analysis": "../packages/plugins/audio-analysis",
     "@igrajs/body-recognition": "../packages/plugins/body-recognition",
     "@igrajs/core": "../packages/core",
-    "@igrajs/base": "../packages/base",
     "@martinstark/throttle-ts": "^1.3.0",
     "@mediapipe/pose": "^0.5.1675469404",
     "@mediapipe/selfie_segmentation": "^0.1.1675465747",

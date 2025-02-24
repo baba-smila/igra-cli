@@ -12,11 +12,17 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "strictNullChecks": false,
+    "resolveJsonModule": true,
     "allowJs": true,
     "lib": [
       "ESNext",
       "DOM",
       "DOM.Iterable"
     ],
-  }
+    "outDir": "dist",
+    "baseUrl": "src",
+  },
+  "exclude": [
+    "dist"
+  ]
 }

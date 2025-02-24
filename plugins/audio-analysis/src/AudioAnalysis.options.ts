@@ -1,17 +1,17 @@
 import { AudioAnalyserOptions } from './analyser/index.js';
-import { PluginOptions } from '@igrajs/core/index.js';
+import { IgraPluginOptions } from '@core/index.js';
 import { AudioMappingOptions } from './mapping/index.js';
-import { AudioResourceOptions } from '@igrajs/base/resources/audio/index.js';
-import { d } from '@igrajs/base/defaults.js';
+import { AudioResourceOptions } from '@core/resources/audio/index.js';
+import { d } from '@core/defaults.js';
+
+export type AudioAnalysisOptions = IgraPluginOptions &
+  AudioResourceOptions & {
+    analysis?: AudioAnalyserOptions;
+    mapping?: AudioMappingOptions;
+  };
 
 export const AudioAnalysisOptions: AudioAnalysisOptions = {
   ...d(AudioResourceOptions),
   analysis: d(AudioAnalyserOptions),
   mapping: d(AudioMappingOptions),
 };
-
-export type AudioAnalysisOptions = PluginOptions &
-  AudioResourceOptions & {
-    analysis?: AudioAnalyserOptions;
-    mapping?: AudioMappingOptions;
-  };

@@ -1,14 +1,13 @@
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { PluginSettings, SketchSettings } from '@igrajs/core/types';
+import { SketchSettings } from '@core';
 
-export type ThreeSettings = SketchSettings &
-  PluginSettings<{ audio: AudioAnalysisPlugin }> & {
-    three: {
-      scale?: number;
-      x?: number;
-      y?: number;
-    };
+export type ThreeSettings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
+  three: {
+    scale?: number;
+    x?: number;
+    y?: number;
   };
+};
 
 export const ThreeSettings: ThreeSettings = {
   name: 'Vector',

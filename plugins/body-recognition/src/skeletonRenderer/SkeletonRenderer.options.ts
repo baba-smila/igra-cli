@@ -2,8 +2,8 @@ import {
   ColorParam,
   randomColor,
   randomColors,
-} from '@igrajs/core/color/index.js';
-import { RendererOptions } from '@igrajs/base/class/Renderer.js';
+} from '@core/art/style/color/index.js';
+import { RendererOptions } from '@core/types/classes/Renderer.js';
 
 export type SkeletonDrawerOptions = RendererOptions & {
   render3D?: boolean;
@@ -36,10 +36,14 @@ export const SkeletonDrawerOptions: SkeletonDrawerOptions = {
     //     deselectedOpacity: 1,
     //   },
     // },
-    leftFill: randomColor(),
-    rightFill: randomColor(),
-    middleFill: randomColor(),
-    strokeArray: randomColors(3),
+    leftFill: 'rgba(255, 0, 0, 0.5)',
+    rightFill: 'rgba(0, 255, 0, 0.5)',
+    middleFill: 'rgba(0, 0, 255, 0.5)',
+    strokeArray: [
+      'rgba(255, 0, 0, 0.5)',
+      'rgba(0, 255, 0, 0.5)',
+      'rgba(0, 0, 255, 0.5)',
+    ],
   },
   // scatter: {
   //   rotateOnStart: true,

@@ -1,7 +1,7 @@
 import { AudioAnalyser } from '@igrajs/audio-analysis';
-import { DrawingContext } from '@igrajs/core';
+import { DrawingContext } from '@core';
 import _ from 'lodash';
-import { applyStrokeStyle } from '@igrajs/core/style';
+import { applyStrokeStyle } from '@core/art/style';
 import { math } from 'canvas-sketch-util';
 
 export class Mouth {
@@ -12,9 +12,9 @@ export class Mouth {
   lipCurl: number = 0; // Curvature for expressive sounds
   smoothnessFactor: number = 0.8; // Controls smooth transitions
 
-  constructor(dContext: DrawingContext, audioAnalyser: AudioAnalyser) {
+  constructor(context: DrawingContext, audioAnalyser: AudioAnalyser) {
     this.audioAnalyser = audioAnalyser;
-    this.dContext = dContext;
+    this.context = context;
 
     this.audioAnalyser?.onUpdated.subscribe(() => {
       this.updateMouth();
@@ -22,7 +22,7 @@ export class Mouth {
   }
 
   private audioAnalyser: AudioAnalyser;
-  private dContext: DrawingContext;
+  private context: DrawingContext;
 
   // Method to process frequency data into mouth movements
   public updateMouth(): void {
@@ -57,11 +57,11 @@ export class Mouth {
 
   // Draw the mouth using bezier curves for complex and smooth shapes
   public draw(x: number, y: number): void {
-    const p = this.dContext.p;
+    const p = this.context.p;
 
     p.push();
 
-    applyStrokeStyle(this.dContext, {
+    applyStrokeStyle(this.context, {
       color: 'black',
       weight: 10,
     });

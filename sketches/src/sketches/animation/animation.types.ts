@@ -1,23 +1,26 @@
+import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { SketchSettings } from '@igrajs/core';
-import { PluginSettings } from '@igrajs/core';
+import { SketchSettings } from '@core';
 
-export type Settings = SketchSettings &
-  PluginSettings<{ body: BodyRecognitionPlugin }> & {
-    animation: {
-      perspective?: {
-        strategy?: 'center' | 'average';
-        exponent?: number;
-        invert?: boolean;
-      };
-      layers: {
-        distanceExponent?: number;
-        count?: number;
-        path?: string;
-        options?: LayerOptions[];
-      };
+export type Settings = SketchSettings<{
+  body: BodyRecognitionPlugin;
+  audio: AudioAnalysisPlugin;
+}> & {
+  animation: {
+    rythmScale?: number;
+    perspective?: {
+      strategy?: 'center' | 'average';
+      exponent?: number;
+      invert?: boolean;
+    };
+    layers: {
+      distanceExponent?: number;
+      count?: number;
+      path?: string;
+      options?: LayerOptions[];
     };
   };
+};
 
 export type LayerOptions = {
   offset?: [number, number];

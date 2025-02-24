@@ -1,8 +1,8 @@
 // import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
-// import { Grid, Line } from '@igrajs/core/class';
-// import { ColorParam, colorMapRange } from '@igrajs/core/color';
+// import { Grid, Line } from '@core/types/classes';
+// import { ColorParam, colorMapRange } from '@core/color';
 // import { math, random } from 'canvas-sketch-util';
-// import { DrawingContext } from '@igrajs/core/context';
+// import { DrawingContext } from '@core/context';
 
 // export const noisyGridDefaultOptions: NoisyGridOptions = {
 //   cols: 100,
@@ -47,7 +47,7 @@
 // };
 
 // export function drawNoisyGrid(
-//   dContext: DrawingContext,
+//   context: DrawingContext,
 //   audioAnalyser: AudioAnalyser,
 //   width: number,
 //   height: number,

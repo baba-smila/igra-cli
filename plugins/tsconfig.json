@@ -2,16 +2,16 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@igrajs/base": [
-        "../../../base/src"
-      ],
-      "@igrajs/base/*": [
-        "../../../base/src/*"
-      ],
       "@igrajs/core": [
         "../../../core/src"
       ],
       "@igrajs/core/*": [
+        "../../../core/src/*"
+      ],
+      "@core": [
+        "../../../core/src"
+      ],
+      "@core/*": [
         "../../../core/src/*"
       ],
     },

@@ -1,13 +1,16 @@
 import { AudioAnalyser } from './analyser/index.js';
-import { applyStyle, Style } from '@igrajs/core/style/index.js';
-import { DrawingContext } from '@igrajs/core/types/DrawingContext.js';
+import {
+  applyStyle,
+  applyStrokeStyle,
+  Style,
+  StrokeStyle,
+} from '@core/art/style/index.js';
+import { DrawingContext } from '@core/types/DrawingContext.js';
 import { BEGIN_KIND } from 'p5';
-import { applyStrokeStyle } from '@igrajs/core/style/apply.js';
-import { StrokeStyle } from '@igrajs/core/style/types.js';
 
 export class AudioDraw {
   waveform(
-    dContext: DrawingContext,
+    context: DrawingContext,
     audio: AudioAnalyser,
     x: number,
     y: number,
@@ -19,10 +22,10 @@ export class AudioDraw {
       weight: 2,
     },
   ) {
-    const { p } = dContext;
+    const { p } = context;
     const sliceWidth = width / audio.waveformData.length;
 
-    applyStrokeStyle(dContext, style);
+    applyStrokeStyle(context, style);
 
     p.beginShape(kind ?? undefined);
     for (let i = 0; i < audio.waveformData.length; i++) {
@@ -34,7 +37,7 @@ export class AudioDraw {
   }
 
   static spectrum(
-    dContext: DrawingContext,
+    context: DrawingContext,
     audio: AudioAnalyser,
     width: number,
     height: number,
@@ -54,12 +57,12 @@ export class AudioDraw {
     maxHeight = null,
   ) {
     maxHeight = maxHeight || height;
-    const { p } = dContext;
+    const { p } = context;
     const sliceWidth = width / audio.frequency.list.length;
 
     let spacing: number = 1;
     if (typeof style == 'object') {
-      applyStyle(dContext, style);
+      applyStyle(context, style);
       spacing = style.spacing;
     }
 
@@ -73,7 +76,7 @@ export class AudioDraw {
       if (styleFn) {
         const style = styleFn(freq, volume);
         spacing = style.spacing ?? spacing;
-        applyStyle(dContext, style);
+        applyStyle(context, style);
       }
 
       p.rect(x, height - barHeight, sliceWidth - spacing, barHeight);

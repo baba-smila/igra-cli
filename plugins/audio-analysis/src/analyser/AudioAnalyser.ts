@@ -1,25 +1,21 @@
 import { AudioAnalyserOptions } from './AudioAnalyser.options.js';
-import { defaults } from '@igrajs/base/defaults.js';
-import { IDisposable, IHasIndex } from '@igrajs/base/interfaces/index.js';
+import { defaults } from '@core/defaults.js';
+import { IDisposable, IHasIndex } from '@core/types/interfaces/index.js';
 import { Subject } from 'rxjs';
 import { AudioMapping, AudioMappingOptions } from '../mapping/index.js';
-import { AudioResource } from '@igrajs/base/resources/index.js';
-import { contrastArray } from '@igrajs/base/extensions/index.js';
-import _ from 'lodash';
+import { AudioResource } from '@core/resources/index.js';
+import { contrastArray } from '@core/extensions/index.js';
+import { IGRA_ASSETS, IGRA_WORKLETS } from '@core/const.js';
+import _, { set } from 'lodash';
+import { ReplaceValues } from '@core/types/utils.js';
+import { analyze } from 'web-audio-beat-detector';
 
-// TODO: Custom regions
-
-type AudioRegions = {
-  // Main volume
-  main?: number;
-  // Combined
+type AudioAnalyserRegions = {
   low?: number;
   mid?: number;
   high?: number;
-  // Combined combined
   lowNmid?: number;
   midNhi?: number;
-  // Calculated according to binCount
   loLow: number;
   hiLow: number;
   loMid: number;
@@ -28,55 +24,188 @@ type AudioRegions = {
   hiHi: number;
 };
 
+type AudioAnalyserMetrics = AudioAnalyserRegions & {
+  // Main volume
+  volume?: number;
+  beating?: boolean;
+  quarter?: boolean;
+  half?: boolean;
+  eighth?: boolean;
+  sixteenth?: boolean;
+  bpm?: number;
+};
+
+// Percentage ranges for the various regions of frequencies
+const regionRanges: ReplaceValues<AudioAnalyserRegions, [number, number]> = {
+  low: [0, 30],
+  loLow: [0, 15],
+  hiLow: [15, 30],
+  lowNmid: [0, 60],
+  mid: [30, 60],
+  loMid: [30, 45],
+  hiMid: [45, 60],
+  midNhi: [30, 100],
+  high: [60, 100],
+  loHi: [60, 75],
+  hiHi: [75, 100],
+};
+
 export class AudioAnalyser implements IDisposable {
   constructor(
-    audioResource: AudioResource,
+    public audioResource: AudioResource,
     options: AudioAnalyserOptions,
     mappingOptions: AudioMappingOptions,
   ) {
     this.stream = audioResource.stream;
     this.audioContext = audioResource.context;
-    this._dispose = audioResource.dispose;
+    this._disposeResource = audioResource.dispose;
     this.options = defaults(options, AudioAnalyserOptions);
     this.mappingOptions = defaults(mappingOptions, AudioMappingOptions);
     this.waveformData = new Array(this.fftSize).fill(0);
     this.frequency.data = new Array(this.binCount).fill(0);
-
-    this.init();
   }
 
-  private _dispose: () => void;
-  private init() {
-    const analyserNode = this.createAnalyserNode();
+  private _interval: any;
+  private _bufferResetInterval: any;
+  private _bpmInterval: any;
+  private _bpmCount: number = 0;
+  private _disposeResource: () => void;
+  buffer: AudioBuffer;
+  stream: MediaStream;
+  recorder: MediaRecorder;
+  analyserNode: AnalyserNode;
+  bpmAnalyser: any;
+  audioContext: AudioContext;
+  options: AudioAnalyserOptions;
+  mappingOptions: AudioMappingOptions;
+  fftSize: number;
+  binCount: number;
+  waveformData: number[];
 
-    this.analyserNode = analyserNode;
-    this.fftSize = analyserNode.fftSize;
-    this.binCount = analyserNode.frequencyBinCount;
+  frequency: {
+    list: number[];
+    data: number[];
+    volume: { [frequency: number]: number };
+  } = {
+    list: [],
+    data: [],
+    volume: {},
+  };
+  onUpdated: Subject<void> = new Subject();
 
-    this.frequency.volume = new Array(this.binCount)
-      .fill(0)
-      .reduce((acc, _, i) => {
-        const frequency =
-          (i * this.audioContext.sampleRate) / analyserNode.fftSize;
-        acc[Math.floor(frequency)] = 0;
-        return acc;
-      }, {});
-    this.frequency.list = Object.keys(this.frequency.volume).map((f) =>
-      parseInt(f),
-    );
+  volume: number = 0;
+  metrics: AudioAnalyserMetrics = {
+    volume: 0,
+    bpm: null,
+    low: 0,
+    mid: 0,
+    high: 0,
+    lowNmid: 0,
+    midNhi: 0,
+    loLow: 0,
+    hiLow: 0,
+    loMid: 0,
+    hiMid: 0,
+    loHi: 0,
+    hiHi: 0,
+  };
 
-    this._binCounts = {
-      loLow: Math.floor(this.binCount * 0.05),
-      hiLow: Math.floor(this.binCount * 0.1),
-      loMid: Math.floor(this.binCount * 0.2),
-      hiMid: Math.floor(this.binCount * 0.4),
-      loHi: Math.floor(this.binCount * 0.8),
-      hiHi: 0,
-    };
+  async dispose() {
+    this.recorder.stop();
+    this._disposeResource?.();
+    clearInterval(this._interval);
+    clearInterval(this._bufferResetInterval);
+    clearInterval(this._bpmInterval);
+  }
 
+  async init() {
+    this.analyserNode = this.createAnalyserNode();
+    this.fftSize = this.analyserNode.fftSize;
+    this.binCount = this.analyserNode.frequencyBinCount;
+
+    this.initializeFrequencies(); // Determine the frequencies in HZ
+    this.initBufferAnalysis(); // Initialize the buffer for the BPM analysis, etc
+
+    // Start the interval to update the analyser
     this._interval = setInterval(async () => {
       await this.update();
     }, this.options.interval);
+  }
+
+  private initBufferAnalysis() {
+    this.recorder = new MediaRecorder(this.stream);
+    this.recorder.ondataavailable = async (e) => {
+      if (!e?.data?.size) return;
+
+      this.buffer = await this.convertBlobToAudioBuffer(e.data);
+      await this.analyseBuffer();
+    };
+
+    this._bufferResetInterval = setInterval(() => {
+      this.recorder.stop();
+      this.recorder.start();
+    }, this.options.bpmSamplingInterval);
+
+    this.recorder.start();
+  }
+
+  private async convertBlobToAudioBuffer(blob) {
+    return new Promise<AudioBuffer>((resolve) => {
+      let fileReader = new FileReader();
+
+      fileReader.onloadend = () => {
+        const arrayBuffer = fileReader.result;
+        const audioBuffer = this.audioContext.decodeAudioData(
+          arrayBuffer as ArrayBuffer,
+        );
+
+        resolve(audioBuffer);
+      };
+
+      fileReader.readAsArrayBuffer(blob);
+    });
+  }
+
+  async analyseBuffer() {
+    try {
+      this.metrics.bpm = Math.round(await analyze(this.buffer));
+      clearInterval(this._bpmInterval);
+      this._bpmInterval = setInterval(async () => {
+        this.metrics.beating = true;
+        setTimeout(
+          () => (this.metrics.beating = false),
+          1000 / this.metrics.bpm,
+        );
+
+        this._bpmCount++;
+        if (this._bpmCount % 2 == 0) this.metrics.half = true;
+        else this.metrics.half = false;
+
+        if (this._bpmCount % 4 == 0) this.metrics.quarter = true;
+        else this.metrics.quarter = false;
+
+        if (this._bpmCount % 8 == 0) this.metrics.eighth = true;
+        else this.metrics.eighth = false;
+
+        if (this._bpmCount % 16 == 0) this.metrics.sixteenth = true;
+        else this.metrics.sixteenth = false;
+      }, this.metrics.bpm);
+    } catch {}
+  }
+
+  private initializeFrequencies() {
+    this.frequency.list = new Array(this.binCount)
+      .fill(0)
+      .map(
+        (_, i) =>
+          (i * this.audioContext.sampleRate) / this.analyserNode.fftSize,
+      );
+    // Initialize the frequency data with zeros
+    this.frequency.data = new Array(this.binCount).fill(0);
+    // Initialize the volume for each frequency
+    this.frequency.volume = Object.fromEntries(
+      this.frequency.list.map((frequency) => [frequency, 0]),
+    );
   }
 
   private createAnalyserNode() {
@@ -114,7 +243,10 @@ export class AudioAnalyser implements IDisposable {
         var lowpass = this.audioContext.createBiquadFilter();
 
         lowpass.type = 'lowpass';
-        lowpass.frequency.value = maxFrequency;
+        lowpass.frequency.value = Math.min(
+          maxFrequency,
+          this.audioContext.sampleRate / 2,
+        );
         lowpass.connect(audioNode);
 
         audioNode = lowpass;
@@ -125,46 +257,6 @@ export class AudioAnalyser implements IDisposable {
 
     return analyserNode;
   }
-
-  async dispose() {
-    this._dispose?.();
-    clearInterval(this._interval);
-  }
-
-  private _interval: any;
-  stream: MediaStream;
-  analyserNode: AnalyserNode;
-  audioContext: AudioContext;
-  options: AudioAnalyserOptions;
-  mappingOptions: AudioMappingOptions;
-  fftSize: number;
-  binCount: number;
-  waveformData: number[];
-
-  frequency: {
-    list: number[];
-    data: number[];
-    volume: { [frequency: number]: number };
-  } = {
-    list: [],
-    data: [],
-    volume: {},
-  };
-  onUpdated: Subject<void> = new Subject();
-
-  volume: number = 0;
-  regions: AudioRegions = {
-    main: 0,
-    loLow: 0,
-    hiLow: 0,
-    loMid: 0,
-    hiMid: 0,
-    loHi: 0,
-    hiHi: 0,
-  };
-  hi: number;
-  mid: number;
-  low: number;
 
   private updateWaveform() {
     try {
@@ -181,7 +273,6 @@ export class AudioAnalyser implements IDisposable {
     } catch {}
   }
 
-  private _binCounts: AudioRegions;
   private updateFrequency() {
     try {
       // Create a new Uint8Array to store the frequency data
@@ -197,7 +288,7 @@ export class AudioAnalyser implements IDisposable {
       this.calculateRegionVolumes();
 
       // Calculate the general volume
-      this.volume = this.regions.main = this._calculateVolume();
+      this.volume = this.metrics.volume = this._calculateVolume();
 
       const { contrastIntensity } = this.options;
       if (contrastIntensity) {
@@ -224,28 +315,12 @@ export class AudioAnalyser implements IDisposable {
   }
 
   private calculateRegionVolumes() {
-    // By bin count
-    let last: number;
-    Object.keys(this._binCounts)
-      .slice(0, -1)
-      .forEach((key) => {
-        this.regions[key] = this._calculateVolume(
-          last > 0 ? last : 0,
-          this._binCounts[key],
-        );
+    for (let [region, [start, end]] of Object.entries(regionRanges)) {
+      start = Math.floor((start / 100) * this.binCount);
+      end = Math.floor((end / 100) * this.binCount);
 
-        last = this._binCounts[key];
-      });
-    this.regions.hiHi = this._calculateVolume(this._binCounts.loHi);
-
-    // Combined
-    this.regions.low = this.regions.loLow * this.regions.hiLow;
-    this.regions.mid = this.regions.loMid * this.regions.hiMid;
-    this.regions.high = this.regions.hiHi * this.regions.loHi;
-
-    // Combined combined
-    this.regions.lowNmid = this.regions.low * this.regions.mid;
-    this.regions.midNhi = this.regions.mid * this.regions.high;
+      this.metrics[region] = this._calculateVolume(start, end);
+    }
   }
 
   private _calculateVolume(start: number = 0, end: number = this.binCount) {

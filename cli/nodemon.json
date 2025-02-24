@@ -1,5 +1,0 @@
-{
-  "ext": "ts,json",
-  "watch": ["../**"],
-  "exec": "ts-node"
-}

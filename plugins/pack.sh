@@ -7,5 +7,5 @@ packages=../packages
 package=$packages/plugins/$dir
 
 ../.sh/pack.sh plugins/$dir true
-../.sh/mergeModules.sh ../core $package
 ../.sh/mergeModules.sh ../base $package
+../.sh/mergeModules.sh ../core $package

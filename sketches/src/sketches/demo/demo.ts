@@ -1,38 +1,28 @@
-import { igra, SketchSettings } from '@igrajs/core';
-import { Grid, GridSettings } from '@igrajs/core/helpers';
+import { igra, SketchSettings } from '@core';
+import { Grid, GridOptions } from '@core/art/grid';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import {
-  equations,
-  EquationString,
-  solveEquations,
-} from '@igrajs/core/equations';
-import '@igrajs/core/equations';
-import { DrawEquations } from '@igrajs/core/equations';
-import { d } from '@igrajs/base/defaults';
-import { PluginSettings } from '@igrajs/core';
-import 'defaults';
-import { AudioDraw } from 'drawing/AudioDraw';
+import { equations, EquationString, solveEquations } from '@core/art/equations';
+import '@core/art/equations';
+import { DrawEquations } from '@core/art/equations';
+import { d } from '@core/defaults';
+import '@/config';
+import { AudioDraw } from '../../drawing/AudioDraw';
 
-type Equations = {
+type Settings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
+  grid: GridOptions;
   equations: DrawEquations & { hue: EquationString };
 };
-type Settings = SketchSettings &
-  GridSettings &
-  PluginSettings<{ audio: AudioAnalysisPlugin }> &
-  Equations;
 
 const settings: Settings = {
-  // ...d(GridSettings),
   name: 'Demo',
-  equations: {
-    ...d(DrawEquations),
-    hue: 'row*3 + (row*3*volume)',
-  },
-  grid: {
+  grid: d(GridOptions, {
     cellHeight: 10,
     cols: 1,
     translate: false,
-  },
+  }),
+  equations: d(DrawEquations, {
+    hue: 'row*3 + (row*3*volume)',
+  }),
   audio: {
     enable: true,
     source: 'microphone',
@@ -42,12 +32,12 @@ const settings: Settings = {
 
 igra(
   settings,
-  ({ dContext, audio }) => {
-    let grid = new Grid(dContext, settings.grid);
+  ({ context, audio }) => {
+    let grid = new Grid(context, settings.grid);
     let audioMap = audio.map(grid.props.rows);
     let eq = equations(settings.equations);
 
-    return ({ dContext, width, height, d2 }) => {
+    return ({ context, width, height, d2 }) => {
       grid.draw((props) => {
         const { x, y, cellWidth, cellHeight, row } = props;
         const volume = audioMap.volume(row);
@@ -55,13 +45,13 @@ igra(
           ...props,
           volume,
         });
-        // drawByEquations(dContext, results);
+        // drawByEquations(context, results);
         // console.log(results.hue.number);
         d2.fillStyle = `hsl(${results.hue.first}, 100%, 50%)`;
         d2.fillRect(x, y, cellWidth, cellHeight);
       });
 
-      AudioDraw.spectrum(dContext, audio, width, height);
+      AudioDraw.spectrum(context, audio, width, height);
     };
   },
   {

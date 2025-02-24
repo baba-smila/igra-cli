@@ -1,16 +1,18 @@
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { defaults } from '@igrajs/base/defaults';
-import { igra } from '@igrajs/core';
+import { defaults } from '@core/defaults';
+import { igra } from '@core';
 import { Settings } from './animation.types.js';
 import p5 from 'p5';
+import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 
 const settings: Settings = {
   name: 'Animation',
   animation: {
+    rythmScale: 1.001,
     layers: {
-      distanceExponent: 1,
+      distanceExponent: 1.2,
       count: 4,
-      path: 'assets/animation',
+      path: '/assets/layers',
       options: [
         {
           // Layer 0
@@ -32,6 +34,10 @@ const settings: Settings = {
       ],
     },
   },
+  audio: {
+    source: 'file',
+    file: '/assets/audio/time.mp3',
+  },
   body: {
     poseDetection: {
       enable: true,
@@ -47,16 +53,23 @@ igra(
     const layers = Array.from({ length: animation.layers.count }, (_, i) =>
       p.loadImage(`${animation.layers.path}/${i}.png`),
     );
-    const { distanceExponent: distanceMultiplier = 1 } = animation.layers;
+    const { distanceExponent = 1 } = animation.layers;
     const { perspective: perspectiveOpts } = animation;
 
-    return ({ p, width, height, body }) => {
+    return ({ p, width, height, body, audio }) => {
       p.clear();
 
-      let perspective = body.poseDetection.perspective({
+      const observerDistance = body.distance({
+        strategy: 'center',
+      });
+
+      console.log(observerDistance / 100);
+
+      let perspective = body.perspective({
         strategy: perspectiveOpts?.strategy,
         invert: true,
         width,
+        height,
       });
 
       for (let layer = 0; layer < animation.layers.count; layer++) {
@@ -68,7 +81,9 @@ igra(
         offset = offset ?? [0, 0];
 
         // Distance
-        distance = 1 + (layer * distanceMultiplier + (distance ?? 0)) / 100;
+        const amp = distanceExponent; // + (audio.metrics.quarter ? 0.1 : 0);
+        // (1 - observerDistance) / 10;
+        distance = 1 + (layer * amp + (distance ?? 0)) / 100;
 
         let layerWidth = distance ? image.width * distance : image.width;
 
@@ -82,7 +97,7 @@ igra(
         // Default is to invert the perspective - because the illusion is when the user faces the screen
         x +=
           (perspectiveOpts?.invert ? -1 : 1) *
-          ((perspective - width / 2) *
+          ((perspective.x - width / 2) *
             (distance - 1) *
             (perspectiveOpts?.exponent ?? 8));
 
@@ -90,6 +105,16 @@ igra(
         let y: number;
         if (stick == 'center') y = (height - layerHeight) / 2;
         else y = stick == 'top' ? 0 : height - layerHeight;
+
+        // Calculate y according to the perspective
+        // Default is to invert the perspective - because the illusion is when the user faces the screen
+        y +=
+          (perspective.y - height / 2) *
+          (distance - 1) *
+          (perspectiveOpts?.exponent ?? 8);
+
+        // p.translate(width / 2, height / 2);
+        // p.scale(audio.metrics.quarter ? settings.animation.rythmScale : 1);
 
         // Draw the image - centering it according to its width and height
         p.image(image, x + offset[0], y + offset[1], layerWidth, layerHeight);
@@ -103,6 +128,7 @@ igra(
     p5: p5,
     plugins: {
       body: BodyRecognitionPlugin,
+      audio: AudioAnalysisPlugin,
     },
   },
 );

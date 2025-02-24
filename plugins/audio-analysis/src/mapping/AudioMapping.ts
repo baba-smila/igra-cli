@@ -1,8 +1,8 @@
-import { shuffleObject } from '@igrajs/base/object.js';
+import { shuffleObject } from '@core/object.js';
 import { AudioAnalyser } from '../analyser/index.js';
 import _ from 'lodash';
-import { indexArrayToArray } from '@igrajs/base/extensions/index.js';
-import { IHasIndex } from '@igrajs/base/interfaces/index.js';
+import { indexArrayToArray } from '@core/extensions/index.js';
+import { IHasIndex } from '@core/types/interfaces/index.js';
 import { AudioMappingOptions } from './AudioMapping.options.js';
 
 export class AudioMapping {

@@ -1,12 +1,12 @@
-import { igra } from '@igrajs/core';
-import '@igrajs/core/equations';
+import { igra } from '@core';
+import '@core/art/equations';
 import { Canvg } from 'canvg';
 import { SVGSettings } from './svg.settings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import parseSVGPath from 'parse-svg-path';
 import serializeSVGPath from 'serialize-svg-path';
-import { Angle } from '@igrajs/base';
-import 'defaults';
+import { Angle } from '@core';
+import '@/config';
 
 const settings: SVGSettings = {
   name: 'Vector',
@@ -76,7 +76,6 @@ function imageDimensions(settings: SVGSettings, image: OffscreenCanvas) {
 
 igra(
   settings,
-  SVGSettings,
   async ({ audio, width, height, three }) => {
     const { svg } = settings;
 
@@ -113,11 +112,11 @@ igra(
 
       // Rotate according to music
       d2.rotate(
-        Angle.degToRad(audio.regions.lowNmid * 90 + audio.regions.midNhi * -90),
+        Angle.degToRad(audio.metrics.lowNmid * 90 + audio.metrics.midNhi * -90),
       );
 
       // Skew according to music
-      d2.transform(1, audio.regions.midNhi, audio.regions.lowNmid, 1, 0, 0);
+      d2.transform(1, audio.metrics.midNhi, audio.metrics.lowNmid, 1, 0, 0);
 
       // Translate back to the top left corner of the image
       d2.translate(-backX, -backY);

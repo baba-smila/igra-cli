@@ -1,17 +1,17 @@
 import { AudioAnalyser } from './analyser/index.js';
-import { Plugin } from '@igrajs/core/types/plugins.js';
-import { getDevices } from '@igrajs/base/device.js';
-import { PaneBindings } from '@igrajs/base/types/index.js';
+import { IgraPlugin } from '@core/main/index.js';
+import { getDevices } from '@core/device.js';
+import { PaneBindings } from '@core/types/index.js';
 import { AudioMappingMode, AudioMappingStrategy } from './mapping/index.js';
 import { AudioAnalysisOptions } from './AudioAnalysis.options.js';
 import {
   AudioResource,
   AudioResourceSource,
   createAudioResource,
-} from '@igrajs/base/resources/audio/index.js';
+} from '@core/resources/audio/index.js';
 
 export class AudioAnalysisPlugin
-  implements Plugin<AudioAnalyser, AudioAnalysisOptions>
+  implements IgraPlugin<AudioAnalyser, AudioAnalysisOptions>
 {
   bindings?: PaneBindings<AudioAnalysisOptions> = {
     device: {
@@ -106,6 +106,8 @@ export class AudioAnalysisPlugin
     const { analysis: advanced, mapping } = options;
 
     const analyser = new AudioAnalyser(audioResource, advanced, mapping);
+
+    await analyser.init();
 
     return analyser;
   }

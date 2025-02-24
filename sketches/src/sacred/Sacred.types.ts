@@ -1,10 +1,10 @@
-import { Angle } from '@igrajs/base/class';
-import { StrokeStyle, Style } from '@igrajs/core/style';
-import { Shape } from '@igrajs/core/shape';
-import { DrawEquations } from '@igrajs/core/equations';
-import { EquationString } from '@igrajs/core/equations';
+import { Angle } from '@core/types/classes';
+import { StrokeStyle, Style } from '@core/art/style';
+import { Shape } from '@core/art/shape';
+import { DrawEquations } from '@core/art/equations';
+import { EquationString } from '@core/art/equations';
 import { AudioMappingOptions } from '@igrajs/audio-analysis';
-import { d } from '@igrajs/base/defaults';
+import { d } from '@core/defaults';
 
 //#region SacredAudioEffectOptions
 export type SacredAudioEffectOptions = AudioMappingOptions & {
@@ -86,7 +86,6 @@ export interface SacredEquations {
   petal: DrawEquations;
 }
 
-// TODO: Improve sacred equations
 export const SacredEquations: SacredEquations = {
   petal: d(DrawEquations, {
     radius: 'radius + (radius * volume)',

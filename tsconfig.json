@@ -3,6 +3,18 @@
   "extends": "./tsconfig.build.json",
   "compilerOptions": {
     "paths": {
+      "@core": [
+        "../../core/src"
+      ],
+      "@core/*": [
+        "../../core/src/*"
+      ],
+      "@igrajs/core": [
+        "../../core/src"
+      ],
+      "@igrajs/core/*": [
+        "../../core/src/*"
+      ],
       "@igrajs/body-recognition": [
         "../../plugins/body-recognition/src"
       ],
@@ -14,18 +26,6 @@
       ],
       "@igrajs/audio-analysis/*": [
         "../../plugins/audio-analysis/src/*"
-      ],
-      "@igrajs/base": [
-        "../../base/src"
-      ],
-      "@igrajs/base/*": [
-        "../../base/src/*"
-      ],
-      "@igrajs/core": [
-        "../../core/src"
-      ],
-      "@igrajs/core/*": [
-        "../../core/src/*"
       ],
     },
   },
