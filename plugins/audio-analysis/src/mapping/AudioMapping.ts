@@ -2,7 +2,7 @@ import { shuffleObject } from '@core/object.js';
 import { AudioAnalyser } from '../analyser/index.js';
 import _ from 'lodash';
 import { indexArrayToArray } from '@core/extensions/index.js';
-import { IHasIndex } from '@core/types/interfaces/index.js';
+import { HasIndex } from '@core/types/index.js';
 import { AudioMappingOptions } from './AudioMapping.options.js';
 
 export class AudioMapping {
@@ -41,7 +41,7 @@ export class AudioMapping {
     length: number,
     options: AudioMappingOptions,
   ): AudioMapping;
-  static map<T extends IHasIndex>(
+  static map<T extends HasIndex>(
     analyser: AudioAnalyser,
     array: T[],
     options: AudioMappingOptions,
@@ -90,7 +90,7 @@ export class AudioMapping {
     return new AudioMapping(analyser, map, array.length, options);
   }
 
-  private static mapByGroup<T extends IHasIndex>(
+  private static mapByGroup<T extends HasIndex>(
     analyser: AudioAnalyser,
     array: T[],
     { groupProperty, reverseGroups, reverse }: AudioMappingOptions,

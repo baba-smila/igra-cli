@@ -7,21 +7,18 @@ import {
   BodySegmentationData,
   BodySegmentationOptions,
 } from './bodySegmentation/index.js';
-import { VideoResourceOptions } from '@core/resources/video/index.js';
 import { d } from '@core/defaults.js';
-import { IgraPluginOptions } from '@core/index.js';
+import { PluginOptions } from '@core/internal/plugins/index.js';
 import { Keypoint } from '@tensorflow-models/pose-detection';
 
-export type BodyRecognitionOptions = IgraPluginOptions &
-  VideoResourceOptions &
+export type BodyRecognitionOptions = PluginOptions &
   TSRendererOptions & {
     segmentation?: BodySegmentationOptions;
     poseDetection?: PoseDetectionOptions;
   };
 
 export const BodyRecognitionOptions: BodyRecognitionOptions = {
-  ...d(IgraPluginOptions),
-  ...d(VideoResourceOptions),
+  ...d(PluginOptions),
   backend: 'webgl',
   segmentation: d(BodySegmentationOptions),
   poseDetection: d(PoseDetectionOptions),

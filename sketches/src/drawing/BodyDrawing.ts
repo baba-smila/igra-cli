@@ -1,4 +1,4 @@
-import { DrawingContext } from '@core';
+import { DrawingContext } from '@core/types';
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { defaults } from '@core/defaults';
 

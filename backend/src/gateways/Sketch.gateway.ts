@@ -11,7 +11,7 @@ import {
   SketchSettingsUpdate,
   SketchPreset,
   AllSketchPresets,
-} from '@core/types/entities/index.js';
+} from '@core/types/sketch/index.js';
 import { SketchPresetsService } from '../services/SketchPresets.service.js';
 import { SocketGatewayBase } from './SocketGatewayBase.js';
 import { Inject, Logger } from '@nestjs/common';

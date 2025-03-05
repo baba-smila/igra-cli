@@ -1,43 +1,43 @@
 import { BodyRecognition } from './BodyRecognition.js';
-import { IgraContext, IgraPlugin } from '@core/main/index.js';
+import { SketchContext } from '@core/main/index.js';
 import { BodyRecognitionOptions } from './BodyRecognition.types.js';
-import { PaneBindings } from '@core/types/index.js';
-import {
-  createVideoResource,
-  VideoResourceSource,
-} from '@core/resources/video/index.js';
-import { getDevices } from '@core/device.js';
+import { VideoResourceInstance } from '@core/resources/video/index.js';
 import { TSBackend } from './TSRenderer.js';
+import { Plugin } from '@core/internal/plugins/index.js';
+import { SketchPaneBindings } from '@core/types/sketch/index.js';
 
 export class BodyRecognitionPlugin
-  implements IgraPlugin<BodyRecognition, BodyRecognitionOptions>
+  implements Plugin<BodyRecognition, BodyRecognitionOptions>
 {
-
+  resourceType = 'video';
   defaults: BodyRecognitionOptions = BodyRecognitionOptions;
-  options: BodyRecognitionOptions;
-  bindings: PaneBindings<BodyRecognitionOptions> = {
-    device: {
+  bindings: SketchPaneBindings<BodyRecognitionOptions> = {
+    resource: {
       options: null,
-    },
-    source: {
-      options: VideoResourceSource.toObject(),
     },
     backend: {
       options: TSBackend.toObject(),
     },
   };
 
-  async loadBindings() {
-    const devices = await getDevices('video');
-
-    this.bindings.device.options = devices.toObject(
-      (device) => device.label,
-      (_, index) => index,
-    );
+  async loadBindings(context: SketchContext) {
+    this.bindings.resource.options = context
+      .getResourceNames('video')
+      .toObject();
   }
 
-  async createApi(options: BodyRecognitionOptions, _context: IgraContext) {
-    const video = await createVideoResource(options);
+  async createApi(options: BodyRecognitionOptions, context: SketchContext) {
+    const video = context.getResourceInstance<VideoResourceInstance>(
+      'video',
+      options.resource,
+    );
+
+    if (!video)
+      throw new Error(
+        'You must define at least one video resource to use the body recognition plugin.',
+      );
+
+    options.resource ??= video.name;
 
     const bodyRecognition = new BodyRecognition(video, options);
 

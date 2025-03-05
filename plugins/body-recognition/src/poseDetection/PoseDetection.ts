@@ -6,11 +6,10 @@ import {
 } from '@tensorflow-models/pose-detection';
 import { SkeletonRenderer } from '../skeletonRenderer/SkeletonRenderer.js';
 import { defaults } from '@core/defaults.js';
-import { Video } from '@core/resources/index.js';
 import { TSRenderer } from '../TSRenderer.js';
 import { PoseDetectionOptions } from './PoseDetection.types.js';
 import _ from 'lodash';
-import { Vector } from '@core/index.js';
+import { VideoResourceInstance } from '@core/resources/index.js';
 
 export type PoseDetectionData = {
   poses: Pose[];
@@ -19,7 +18,7 @@ export type PoseDetectionData = {
 
 export class PoseDetection extends TSRenderer<PoseDetectionData> {
   //#region Constructor
-  constructor(video: Video, options?: PoseDetectionOptions) {
+  constructor(video: VideoResourceInstance, options?: PoseDetectionOptions) {
     super(defaults(options, PoseDetectionOptions), video);
   }
   //#endregion
@@ -58,7 +57,7 @@ export class PoseDetection extends TSRenderer<PoseDetectionData> {
   async render() {
     const { render } = this.options;
 
-    this.poses = await this.detector.estimatePoses(this.video.imageData);
+    this.poses = await this.detector.estimatePoses(this.video.element);
 
     if (render) await this.renderSkeleton();
   }

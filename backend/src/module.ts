@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { SketchGateway } from './gateways/Sketch.gateway.js';
 import { SketchSettingsService } from './services/Sketch.service.js';
 import { SketchPresetsService } from './services/SketchPresets.service.js';
-import { pluginProviders } from './plugins.js';
 
 @Module({
   imports: [],
@@ -11,7 +10,7 @@ import { pluginProviders } from './plugins.js';
     SketchSettingsService,
     SketchPresetsService,
     SketchGateway,
-    ...pluginProviders,
+    // ...pluginProviders,
   ],
 })
 export class AppModule {}

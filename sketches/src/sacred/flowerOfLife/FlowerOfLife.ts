@@ -1,5 +1,5 @@
-import { Vector } from '@core/types/classes';
-import { Angle } from '@core/types/classes';
+import { Vector } from '@core/classes';
+import { Angle } from '@core/classes';
 import { FlowerOfLifeOptions } from './types.js';
 import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@igrajs/body-recognition';

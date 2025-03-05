@@ -1,9 +1,9 @@
-import { Angle, Vector } from '@core/types/classes';
+import { Angle, Vector } from '@core/classes';
 import { applyStyle, applyTextStyle, Style } from '@core/art/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types.js';
 import { drawShape } from '@core/art/shape';
-import { DrawingContext } from '@core';
+import { DrawingContext } from '@core/types';
 import { solveEquations } from '@core/art/equations';
 import { drawByEquations } from '@core/art/equations';
 

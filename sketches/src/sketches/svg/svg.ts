@@ -5,8 +5,8 @@ import { SVGSettings } from './svg.settings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import parseSVGPath from 'parse-svg-path';
 import serializeSVGPath from 'serialize-svg-path';
-import { Angle } from '@core';
 import '@/config';
+import { Angle } from '@core/classes';
 
 const settings: SVGSettings = {
   name: 'Vector',
@@ -17,10 +17,6 @@ const settings: SVGSettings = {
   },
   svg: {
     scale: 0.7,
-  },
-  audio: {
-    source: 'file',
-    file: '10.flac',
   },
 };
 

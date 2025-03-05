@@ -16,10 +16,6 @@ const settings: ThreeSettings = {
   three: {
     scale: 0.7,
   },
-  audio: {
-    source: 'file',
-    file: '10.flac',
-  },
 };
 igra(
   settings,
@@ -50,7 +46,7 @@ igra(
     scene.add(cube);
     camera.position.z = 5;
 
-    return ({ d2, three, width, height, audio, mouseDrag, frame }) => {
+    return ({ d2, three, width, height, audio, frame }) => {
       // console.dir(three);
       cube.rotation.x = frame / 100;
       cube.rotation.y = frame / 100;

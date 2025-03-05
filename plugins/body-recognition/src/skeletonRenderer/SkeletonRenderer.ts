@@ -7,14 +7,14 @@ import {
 // import { Points, ScatterGL } from 'scatter-gl.js';
 import { SkeletonDrawerOptions } from './SkeletonRenderer.options.js';
 import { defaults } from '@core/defaults.js';
-import { Renderer } from '@core/types/classes/Renderer.js';
-import { Video } from '@core/resources/index.js';
+import { Renderer } from '@core/classes/Renderer.js';
+import { VideoResourceInstance } from '@core/resources/index.js';
 
 // LOW: Improve or replace skeleton renderer
 export class SkeletonRenderer extends Renderer {
   constructor(
     model: SupportedModels,
-    video: Video,
+    video: VideoResourceInstance,
     options?: SkeletonDrawerOptions,
   ) {
     super(defaults(options, SkeletonDrawerOptions), video);

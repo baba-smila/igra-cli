@@ -1,36 +1,19 @@
 import { AudioAnalyser } from './analyser/index.js';
-import { IgraPlugin } from '@core/main/index.js';
-import { getDevices } from '@core/device.js';
-import { PaneBindings } from '@core/types/index.js';
+import { Plugin } from '@core/internal/plugins/index.js';
 import { AudioMappingMode, AudioMappingStrategy } from './mapping/index.js';
 import { AudioAnalysisOptions } from './AudioAnalysis.options.js';
-import {
-  AudioResource,
-  AudioResourceSource,
-  createAudioResource,
-} from '@core/resources/audio/index.js';
+import { AudioResourceInstance } from '@core/resources/audio/index.js';
+import { SketchPaneBindings } from '@core/types/sketch/index.js';
+import { SketchContext } from '@core/index.js';
 
 export class AudioAnalysisPlugin
-  implements IgraPlugin<AudioAnalyser, AudioAnalysisOptions>
+  implements Plugin<AudioAnalyser, AudioAnalysisOptions>
 {
-  bindings?: PaneBindings<AudioAnalysisOptions> = {
-    device: {
+  resourceType = 'audio';
+  defaults: AudioAnalysisOptions = AudioAnalysisOptions;
+  bindings?: SketchPaneBindings<AudioAnalysisOptions> = {
+    resource: {
       options: null,
-    },
-    source: {
-      options: AudioResourceSource.toObject(),
-    },
-    options: {
-      inherit: true,
-      latencyHint: {
-        options: ['balanced', 'interactive', 'playback'].toObject(),
-      },
-      sampleRate: {
-        options: [1024, 2048, 4096, 8192, 16384, 32768, 65536].toObject(),
-      },
-      sampleSize: {
-        options: [8, 16, 32, 64, 128, 256, 512, 1024].toObject(),
-      },
     },
     analysis: {
       inherit: true,
@@ -80,32 +63,35 @@ export class AudioAnalysisPlugin
     },
   };
 
-  context: AudioContext;
-  defaults: AudioAnalysisOptions = AudioAnalysisOptions;
-  options: AudioAnalysisOptions;
-
-  async loadBindings() {
-    const devices = await getDevices('audio');
-
-    this.bindings.device.options = devices.toObject(
-      (device) => device.label,
-      (_, index) => index,
-    );
+  async loadBindings(context: SketchContext) {
+    this.bindings.resource.options = context
+      .getResourceNames('audio')
+      .toObject();
   }
 
-  async createApi(options: AudioAnalysisOptions) {
-    const audio = await createAudioResource(options);
+  async createApi(options: AudioAnalysisOptions, context: SketchContext) {
+    const audio = context.getResourceInstance<AudioResourceInstance>(
+      'audio',
+      options.resource,
+    );
+
+    if (!audio)
+      throw new Error(
+        'You must define at least one audio resource to use the audio analysis plugin.',
+      );
+
+    options.resource ??= audio.name;
 
     return this.createAudioAnalyser(audio, options);
   }
 
   async createAudioAnalyser(
-    audioResource: AudioResource,
+    audio: AudioResourceInstance,
     options: AudioAnalysisOptions,
   ) {
-    const { analysis: advanced, mapping } = options;
+    const { analysis, mapping } = options;
 
-    const analyser = new AudioAnalyser(audioResource, advanced, mapping);
+    const analyser = new AudioAnalyser(audio, analysis, mapping);
 
     await analyser.init();
 

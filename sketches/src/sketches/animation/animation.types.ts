@@ -1,6 +1,6 @@
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { SketchSettings } from '@core';
+import { SketchSettings } from '@core/types/sketch';
 
 export type Settings = SketchSettings<{
   body: BodyRecognitionPlugin;

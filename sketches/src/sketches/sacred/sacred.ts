@@ -10,6 +10,7 @@ import { onKeyUp } from '@core/dom';
 import { getSacredType } from '../../sacred/registry';
 import { Sacred } from '../../sacred/Sacred';
 import '@/config';
+import { AudioResource, VideoResource } from '@core/resources';
 
 const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
 
@@ -87,29 +88,30 @@ export const settings: SacredSettings = {
       // },
     ],
   },
-  audio: {
-    source: 'microphone',
-    file: 'time.mp3',
-  },
-  body: {
-    enable: true,
-    sourceOptions: {
-      width: 320,
-      height: 240,
-    },
-    // useServer: true,
-    backend: 'webgl',
-    segmentation: {
+  resources: {
+    audio: {
       enable: true,
-      render: true,
-      mask: true,
-      style: {
-        foreground: 'rgba(255, 255, 255, 0)',
-        background: 'rgba(0, 0, 0, 170)',
+      source: 'file',
+      file: ASSETS.audio['time.mp3'],
+    },
+  },
+  plugins: {
+    body: {
+      enable: false,
+      // useServer: true,
+      backend: 'webgl',
+      segmentation: {
+        enable: true,
+        render: true,
+        mask: true,
+        style: {
+          foreground: 'rgba(255, 255, 255, 0)',
+          background: 'rgba(0, 0, 0, 170)',
+        },
       },
     },
   },
-  pMapping: {},
+  projection: {},
 };
 
 igra(
@@ -167,8 +169,8 @@ igra(
       audio: AudioAnalysisPlugin,
     },
     resources: {
-      yogi: AudioResource,
-      blat: VideoResource,
+      audio: AudioResource,
+      video: VideoResource,
     },
     bindings: {
       sacred: { expanded: true, inherit: true },

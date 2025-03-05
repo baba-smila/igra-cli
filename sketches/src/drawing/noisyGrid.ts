@@ -1,5 +1,5 @@
 // import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
-// import { Grid, Line } from '@core/types/classes';
+// import { Grid, Line } from '@core/classes';
 // import { ColorParam, colorMapRange } from '@core/color';
 // import { math, random } from 'canvas-sketch-util';
 // import { DrawingContext } from '@core/context';

@@ -1,12 +1,12 @@
 import { NestFactory } from '@nestjs/core';
-import { loadPluginProviders } from './plugins.js';
+// import { loadPluginProviders } from './internal/plugins.js';
 
 declare global {
   const p: any;
 }
 
 async function bootstrap() {
-  loadPluginProviders();
+  // loadPluginProviders();
 
   const { AppModule } = await import('./module.js');
 

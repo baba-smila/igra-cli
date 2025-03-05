@@ -1,11 +1,11 @@
 import { PACKAGE } from '@core/const.js';
-import { ERRORS } from '@core/execution/errors.js';
+import { ERRORS } from '@core/internal/execution/errors.js';
 import { findClosest, ifExists, metaDirFile } from '@core/file.js';
-import { addDirToNodePath } from '@core/execution/module.js';
-import { isIgraDev } from '@core/execution/dev.js';
+import { addDirToNodePath } from '@core/internal/execution/module.js';
+import { isIgraDev } from '@core/internal/execution/dev.js';
 import { ParserOutput } from '@oclif/core/interfaces';
 import path from 'path';
-import CLICommands from '@core/execution/cli.js';
+import CLICommands from '@core/internal/execution/cli.js';
 
 const { __filename } = metaDirFile(import.meta.url);
 
@@ -18,7 +18,7 @@ export async function loadCore(output: ParserOutput) {
   if (isDev) {
     if (output?.flags?.prod)
       console.log('\n\x1b[4mIGRA FORCED BUILD MODE\x1b[0m');
-    else console.log('\n\x1b[4mIGRA DEVELOPMENT ENVIRONMENT\x1b[0m');
+    else console.log('\n\x1b[4mIGRA DEVELOPMENT ENVIRONMENT\x1b[0m\n');
   }
 
   if (!isDev || output?.flags?.build) {
@@ -30,7 +30,7 @@ export async function loadCore(output: ParserOutput) {
     addDirToNodePath(projectModules);
 
     try {
-      let load = await import(`${PACKAGE.name}/execution/cli`);
+      let load = await import(`${PACKAGE.name}/internal/execution/cli`);
 
       return load.default;
     } catch (error) {

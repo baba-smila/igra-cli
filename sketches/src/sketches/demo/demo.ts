@@ -1,4 +1,4 @@
-import { igra, SketchSettings } from '@core';
+import { igra } from '@core';
 import { Grid, GridOptions } from '@core/art/grid';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { equations, EquationString, solveEquations } from '@core/art/equations';
@@ -7,6 +7,7 @@ import { DrawEquations } from '@core/art/equations';
 import { d } from '@core/defaults';
 import '@/config';
 import { AudioDraw } from '../../drawing/AudioDraw';
+import { SketchSettings } from '@core/types/sketch';
 
 type Settings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
   grid: GridOptions;
@@ -23,11 +24,6 @@ const settings: Settings = {
   equations: d(DrawEquations, {
     hue: 'row*3 + (row*3*volume)',
   }),
-  audio: {
-    enable: true,
-    source: 'microphone',
-    file: '4.flac',
-  },
 };
 
 igra(

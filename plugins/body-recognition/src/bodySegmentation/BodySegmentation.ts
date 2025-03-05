@@ -4,7 +4,6 @@ import {
   drawMask,
   BodySegmenter,
 } from '@tensorflow-models/body-segmentation';
-import { Video } from '@core/resources/index.js';
 import { TSRenderer } from '../TSRenderer.js';
 import { defaults } from '@core/defaults.js';
 import { RGBA } from '@core/art/style/color/index.js';
@@ -13,6 +12,7 @@ import '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-webgl';
 import '@mediapipe/selfie_segmentation';
 import { Segmentation } from '@tensorflow-models/pose-detection/dist/shared/calculators/interfaces/common_interfaces.js';
+import { VideoResourceInstance } from '@core/resources/index.js';
 
 // if (typeof ImageData == 'undefined') {
 //   // @ts-ignore
@@ -27,7 +27,7 @@ export type BodySegmentationData = {
 
 export class BodySegmentation extends TSRenderer<BodySegmentationData> {
   //#region Constructor
-  constructor(video: Video, options?: BodySegmentationOptions) {
+  constructor(video: VideoResourceInstance, options?: BodySegmentationOptions) {
     super(defaults(options, BodySegmentationOptions), video);
   }
   //#endregion
@@ -65,7 +65,7 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
   async render() {
     const { mask, render } = this.options;
 
-    this.segments = await this.segmenter.segmentPeople(this.video.imageData);
+    this.segments = await this.segmenter.segmentPeople(this.video.element);
 
     if (mask || render) await this.createBinaryMask();
     if (render) await this.renderSegmentation();

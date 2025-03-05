@@ -3,25 +3,23 @@ import '@tensorflow/tfjs-core';
 import { BodySegmentation } from './bodySegmentation/BodySegmentation.js';
 import { PoseDetection } from './poseDetection/PoseDetection.js';
 import { defaults } from '@core/defaults.js';
-import { Video, Camera } from '@core/resources/index.js';
-import { IgraPluginAPI } from '@core/main/index.js';
 import {
   BodyRecognitionData,
   BodyRecognitionOptions,
   Observer,
 } from './BodyRecognition.types.js';
-import { Updatable } from '@core/types/classes/Updatable.js';
-import { Vector } from '@core/index.js';
+import { Updatable } from '@core/classes/Updatable.js';
 import _ from 'lodash';
+import { PluginAPI } from '@core/internal/plugins/Plugin.js';
+import { VideoResourceInstance } from '@core/resources/index.js';
+import { Vector } from '@core/classes/Vector.js';
 
 // LOW: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation
 export async function createBodyRecognition(
   options?: BodyRecognitionOptions,
-  video?: Video,
+  video?: VideoResourceInstance,
 ) {
-  if (!video) video = new Camera(options);
-
   const instance = new BodyRecognition(video, options);
 
   await instance.init();
@@ -32,11 +30,11 @@ export async function createBodyRecognition(
 
 export class BodyRecognition
   extends Updatable<BodyRecognitionData>
-  implements IgraPluginAPI
+  implements PluginAPI
 {
   //#region Constructor
   constructor(
-    public video: Video,
+    public video: VideoResourceInstance,
     options?: BodyRecognitionOptions,
   ) {
     super(defaults(options, BodyRecognitionOptions), 'body');
@@ -105,6 +103,8 @@ export class BodyRecognition
   //#region Observers
   get observers() {
     this.validatePoseDetection();
+
+    if (!this.poseDetection.poses) return [];
 
     const observers = this.poseDetection.poses.map((pose) => {
       const observer: Observer = {} as any;
@@ -178,36 +178,36 @@ export class BodyRecognition
     height = height ?? this.poseDetection.height;
 
     // Default perspective
-    let perspective = new Vector(width / 2, height / 2);
+    let perspective: Vector;
 
     // Get the noses
     const observers = this.observers;
 
     // Calculate the perspective based on the noses
-    if (observers?.length) {
-      const noses = observers.map((c) => c.nose);
-      const avgScore = _.meanBy(noses, 'score');
+    if (!observers?.length) return null;
 
-      if (avgScore < 0.2) return this._perspective ?? perspective;
+    const noses = observers.map((c) => c.nose);
+    const avgScore = _.meanBy(noses, 'score');
 
-      if (strategy === 'average') {
-        // Calculate the average of the x positions
-        perspective = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
-      } else {
-        // Middle nose x position / or first nose
-        const middleNose = noses[Math.floor(noses.length / 2)];
+    if (avgScore < 0.3) return null;
 
-        perspective = new Vector(middleNose.x, middleNose.y);
-      }
+    if (strategy === 'average') {
+      // Calculate the average of the x positions
+      perspective = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
+    } else {
+      // Middle nose x position / or first nose
+      const middleNose = noses[Math.floor(noses.length / 2)];
 
-      if (
-        perspective.x < 0 ||
-        perspective.y < 0 ||
-        perspective.x > this.poseDetection.width ||
-        perspective.y > this.poseDetection.height
-      )
-        return this._perspective ?? perspective;
-    } else return this._perspective ?? perspective;
+      perspective = new Vector(middleNose.x, middleNose.y);
+    }
+
+    if (
+      perspective.x < 0 ||
+      perspective.y < 0 ||
+      perspective.x > this.poseDetection.width ||
+      perspective.y > this.poseDetection.height
+    )
+      return null;
 
     // Normalize the perspective
     perspective = new Vector(
@@ -216,11 +216,10 @@ export class BodyRecognition
     );
 
     // Camera is facing the user - invert the perspective
-    if (invert) {
-      perspective = perspective.invert(width, height);
-    }
+    if (invert) return perspective.invert(width, height);
 
-    return (this._perspective = perspective);
+    return perspective;
+    // this._perspective = perspective;
   }
   //#endregion
 

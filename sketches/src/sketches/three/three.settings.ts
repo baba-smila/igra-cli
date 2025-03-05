@@ -1,5 +1,5 @@
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { SketchSettings } from '@core';
+import { SketchSettings } from '@core/types/sketch';
 
 export type ThreeSettings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
   three: {
@@ -15,9 +15,5 @@ export const ThreeSettings: ThreeSettings = {
     scale: 0,
     x: 0,
     y: 0,
-  },
-  audio: {
-    source: 'file',
-    file: 'assets/audio/time.mp3',
   },
 };

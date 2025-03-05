@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { readJsonFile, writeJsonFile } from '@core/json.js';
-import { SketchSettings } from '@core/types/entities/index.js';
+import { SketchSettings } from '@core/types/sketch/index.js';
 
 const STATE_DIR = '../../settings';
 

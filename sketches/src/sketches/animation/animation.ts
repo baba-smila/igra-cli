@@ -4,6 +4,8 @@ import { igra } from '@core';
 import { Settings } from './animation.types.js';
 import p5 from 'p5';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { AudioResource, VideoResource } from '@core/resources/index.js';
+import { Vector } from '@core/classes/Vector.js';
 
 const settings: Settings = {
   name: 'Animation',
@@ -34,13 +36,20 @@ const settings: Settings = {
       ],
     },
   },
-  audio: {
-    source: 'file',
-    file: '/assets/audio/time.mp3',
+  resources: {
+    // audio: {
+    //   source: 'file',
+    //   file: 'assets/audio/time.mp3',
+    // },
+    video: {
+      source: 'camera',
+    },
   },
-  body: {
-    poseDetection: {
-      enable: true,
+  plugins: {
+    body: {
+      poseDetection: {
+        enable: true,
+      },
     },
   },
 };
@@ -56,21 +65,22 @@ igra(
     const { distanceExponent = 1 } = animation.layers;
     const { perspective: perspectiveOpts } = animation;
 
-    return ({ p, width, height, body, audio }) => {
+    return ({ p, width, height, body }) => {
       p.clear();
 
-      const observerDistance = body.distance({
-        strategy: 'center',
-      });
+      // const observerDistance = body.distance({
+      //   strategy: 'center',
+      // });
 
-      console.log(observerDistance / 100);
+      // console.log(observerDistance / 100);
 
-      let perspective = body.perspective({
-        strategy: perspectiveOpts?.strategy,
-        invert: true,
-        width,
-        height,
-      });
+      let perspective =
+        body.perspective({
+          strategy: perspectiveOpts?.strategy,
+          invert: true,
+          width,
+          height,
+        }) ?? new Vector(width / 2, height / 2);
 
       for (let layer = 0; layer < animation.layers.count; layer++) {
         const image = layers[layer];
@@ -125,10 +135,13 @@ igra(
     };
   },
   {
-    p5: p5,
+    resources: {
+      // audio: AudioResource,
+      video: VideoResource,
+    },
     plugins: {
       body: BodyRecognitionPlugin,
-      audio: AudioAnalysisPlugin,
+      // audio: AudioAnalysisPlugin,
     },
   },
 );

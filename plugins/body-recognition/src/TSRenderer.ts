@@ -1,6 +1,6 @@
-import { RendererOptions, Renderer } from '@core/types/classes/index.js';
+import { RendererOptions, Renderer } from '@core/classes/index.js';
 import { _global, isServer } from '@core/internal/state.js';
-import { Video } from '@core/resources/index.js';
+import { VideoResourceInstance } from '@core/resources/index.js';
 
 export type TSBackend = 'webgl' | 'webgpu' | 'cpu' | 'gpu';
 export const TSBackend: TSBackend[] = ['webgl', 'webgpu', 'cpu', 'gpu'];
@@ -17,7 +17,7 @@ export const TSRendererOptions: TSRendererOptions = {
 export abstract class TSRenderer<TData = any> extends Renderer<TData> {
   constructor(
     options: TSRendererOptions,
-    video?: Video,
+    video?: VideoResourceInstance,
     namespace: string = null,
   ) {
     super(options, video, namespace);

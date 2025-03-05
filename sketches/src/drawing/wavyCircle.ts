@@ -1,4 +1,4 @@
-import { DrawingContext } from '@core';
+import { DrawingContext } from '@core/types';
 
 export function wavyCircle(
   { p }: DrawingContext,

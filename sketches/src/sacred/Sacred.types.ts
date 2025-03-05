@@ -1,4 +1,4 @@
-import { Angle } from '@core/types/classes';
+import { Angle } from '@core/classes';
 import { StrokeStyle, Style } from '@core/art/style';
 import { Shape } from '@core/art/shape';
 import { DrawEquations } from '@core/art/equations';

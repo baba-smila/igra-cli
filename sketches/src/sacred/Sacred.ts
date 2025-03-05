@@ -9,8 +9,8 @@ import {
   SacredPetalOptions,
 } from './Sacred.types.js';
 import { defaults } from '@core/defaults';
-import { Angle } from '@core/types/classes';
-import { DrawingContext } from '@core';
+import { Angle } from '@core/classes';
+import { DrawingContext } from '@core/types';
 import { AudioMapping } from '@igrajs/audio-analysis';
 import {
   equations,

@@ -1,5 +1,5 @@
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { SketchSettings } from '@core/types';
+import { SketchSettings } from '@core/types/sketch';
 
 export type SVGSettings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
   svg: {
@@ -19,9 +19,5 @@ export const SVGSettings: SVGSettings = {
     scale: 0,
     x: 0,
     y: 0,
-  },
-  audio: {
-    source: 'file',
-    file: 'assets/audio/time.mp3',
   },
 };

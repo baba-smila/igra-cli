@@ -1,14 +1,13 @@
 import { AudioAnalyserOptions } from './AudioAnalyser.options.js';
 import { defaults } from '@core/defaults.js';
-import { IDisposable, IHasIndex } from '@core/types/interfaces/index.js';
 import { Subject } from 'rxjs';
 import { AudioMapping, AudioMappingOptions } from '../mapping/index.js';
-import { AudioResource } from '@core/resources/index.js';
+import { AudioResourceInstance } from '@core/resources/index.js';
 import { contrastArray } from '@core/extensions/index.js';
-import { IGRA_ASSETS, IGRA_WORKLETS } from '@core/const.js';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 import { ReplaceValues } from '@core/types/utils.js';
 import { analyze } from 'web-audio-beat-detector';
+import { Disposable, HasIndex } from '@core/types/index.js';
 
 type AudioAnalyserRegions = {
   low?: number;
@@ -50,15 +49,15 @@ const regionRanges: ReplaceValues<AudioAnalyserRegions, [number, number]> = {
   hiHi: [75, 100],
 };
 
-export class AudioAnalyser implements IDisposable {
+export class AudioAnalyser implements Disposable {
   constructor(
-    public audioResource: AudioResource,
+    public audio: AudioResourceInstance,
     options: AudioAnalyserOptions,
     mappingOptions: AudioMappingOptions,
   ) {
-    this.stream = audioResource.stream;
-    this.audioContext = audioResource.context;
-    this._disposeResource = audioResource.dispose;
+    this.stream = audio.stream;
+    this.audioContext = audio.context;
+    this._disposeResource = audio.dispose;
     this.options = defaults(options, AudioAnalyserOptions);
     this.mappingOptions = defaults(mappingOptions, AudioMappingOptions);
     this.waveformData = new Array(this.fftSize).fill(0);
@@ -365,7 +364,7 @@ export class AudioAnalyser implements IDisposable {
 
   //#region Mapping
   map(length: number, options?: AudioMappingOptions): AudioMapping;
-  map<T extends IHasIndex>(
+  map<T extends HasIndex>(
     array: T[],
     options?: AudioMappingOptions,
   ): AudioMapping;
