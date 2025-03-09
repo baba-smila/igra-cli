@@ -1,10 +1,19 @@
-import { igra } from '@core';
+import { sketch } from '@core';
 import '@core/art/equations';
 import { ThreeSettings } from './three.settings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import '@/config';
 import * as THREE from 'three';
-import { WebGLRenderer } from 'three';
+import {
+  BoxGeometry,
+  Camera,
+  EdgesGeometry,
+  LineBasicMaterial,
+  LineSegments,
+  PerspectiveCamera,
+  Scene,
+  WebGLRenderer,
+} from 'three';
 
 const settings: ThreeSettings = {
   name: 'Three',
@@ -17,36 +26,38 @@ const settings: ThreeSettings = {
     scale: 0.7,
   },
 };
-igra(
+// TODO: Add React & Three Fiber support
+sketch(
   settings,
-  async ({ audio, width, height, three }) => {
+  async ({ audio, width, height, attachThree }) => {
     const { three: svg } = settings;
+    const three = attachThree(WebGLRenderer);
 
-    let scene: THREE.Scene;
-    let camera: THREE.Camera;
+    let scene: Scene;
+    let camera: Camera;
 
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(
+    scene = new Scene();
+    camera = new PerspectiveCamera(
       75,
       window.innerWidth / window.innerHeight,
       0.1,
       1000,
     );
-    const geometry = new THREE.BoxGeometry(
+    const geometry = new BoxGeometry(
       svg.scale * 5,
       svg.scale * 5,
       svg.scale * 5,
     );
-    const edges = new THREE.EdgesGeometry(geometry);
-    const cube = new THREE.LineSegments(
+    const edges = new EdgesGeometry(geometry);
+    const cube = new LineSegments(
       edges,
-      new THREE.LineBasicMaterial({ color: 0xffffff }),
+      new LineBasicMaterial({ color: 0xffffff }),
     );
     // const cube = new THREE.Mesh(geometry, material);
     scene.add(cube);
     camera.position.z = 5;
 
-    return ({ d2, three, width, height, audio, frame }) => {
+    return ({ d2, width, height, audio, frame }) => {
       // console.dir(three);
       cube.rotation.x = frame / 100;
       cube.rotation.y = frame / 100;
@@ -54,10 +65,9 @@ igra(
     };
   },
   {
-    three: WebGLRenderer,
-    plugins: {
-      audio: AudioAnalysisPlugin,
-    },
+    // plugins: {
+    //   audio: AudioAnalysisPlugin,
+    // },
     bindings: {
       three: {
         inherit: true,

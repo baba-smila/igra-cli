@@ -1,4 +1,4 @@
-// import { Grid } from '@core/classes';
+// import { Grid } from '@core/class';
 // import { BodyRecognition } from '@igrajs/body-recognition';
 // import { BodyDrawing } from './body';
 

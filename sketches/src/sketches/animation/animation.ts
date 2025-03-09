@@ -1,11 +1,11 @@
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { defaults } from '@core/defaults';
-import { igra } from '@core';
+import { sketch } from '@core';
 import { Settings } from './animation.types.js';
 import p5 from 'p5';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { AudioResource, VideoResource } from '@core/resources/index.js';
-import { Vector } from '@core/classes/Vector.js';
+import { Vector } from '@core/class/Vector.js';
 
 const settings: Settings = {
   name: 'Animation',
@@ -56,12 +56,26 @@ const settings: Settings = {
 
 defaults(settings, Settings);
 
-igra(
+sketch(
   settings,
-  ({ p, settings: { animation } }) => {
-    const layers = Array.from({ length: animation.layers.count }, (_, i) =>
-      p.loadImage(`${animation.layers.path}/${i}.png`),
+  async ({ preload, on, update, p, settings, settings: { animation } }) => {
+    // TODO: Test preload and events
+    // TODO: Add easy key events
+    // TODO: Test updating the settings
+
+    const layerUrls = Array.from(
+      { length: animation.layers.count },
+      (_, i) => `${animation.layers.path}/${i}.png`,
     );
+
+    await preload(...layerUrls);
+
+    on('click', () => {
+      settings.canvas.animation.animate = !!settings.canvas.animation.animate;
+      update();
+    });
+
+    const layers = layerUrls.map((url) => p.loadImage(url));
     const { distanceExponent = 1 } = animation.layers;
     const { perspective: perspectiveOpts } = animation;
 

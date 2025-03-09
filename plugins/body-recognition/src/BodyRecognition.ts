@@ -8,11 +8,11 @@ import {
   BodyRecognitionOptions,
   Observer,
 } from './BodyRecognition.types.js';
-import { Updatable } from '@core/classes/Updatable.js';
+import { Updatable } from '@core/class/Updatable.js';
 import _ from 'lodash';
 import { PluginAPI } from '@core/internal/plugins/Plugin.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
-import { Vector } from '@core/classes/Vector.js';
+import { Vector } from '@core/class/Vector.js';
 
 // LOW: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation

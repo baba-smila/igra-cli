@@ -4,7 +4,8 @@ import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import '@core/art/equations';
 import { mapRange } from '@tweakpane/core';
 import { SketchSettings } from '@core/types/sketch';
-import { igra, SketchProps } from '@core';
+import { sketch } from '@core/runtime';
+import { SketchProps } from '@core/types/sketch/runtime';
 
 type Settings = SketchSettings<{ body: BodyRecognitionPlugin }> & {
   drawBody?: BodyDrawingOptions;
@@ -55,7 +56,7 @@ const chars = '_______.:!/r(l1Z4H9W8$@';
 //   "`.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@";
 // const chars =
 //   "`.-':_,^=;<+!rc*/z?sTv7(|Fi{C}fI31tu[neoZ5xjya]2EwqkP6h94VpOGbUKXHm8R#$Bg0NW%&@";
-igra(
+sketch(
   settings,
   (props) => {
     const { context, width, height, body } = props;

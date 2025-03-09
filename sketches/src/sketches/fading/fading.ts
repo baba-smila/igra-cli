@@ -4,7 +4,7 @@ import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { SketchSettings } from '@core/types/sketch';
 import '@core/art/equations';
 import { d } from '@core/defaults';
-import { igra } from '@core';
+import { sketch } from '@core';
 import { AudioResource, VideoResource } from '@core/resources';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import * as Tone from 'tone';
@@ -56,7 +56,7 @@ const settings: Settings = {
   },
 };
 
-igra(
+sketch(
   settings,
   async ({ context, body }) => {
     let bodyDrawing = new BodyDrawing(context, body, settings.drawBody);

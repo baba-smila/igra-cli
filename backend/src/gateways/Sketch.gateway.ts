@@ -86,24 +86,31 @@ export class SketchGateway
     @MessageBody() sketch: Sketch,
   ) {
     if (!sketch) throw new Error('Must a sketch object');
-    if (!sketch.name) throw new Error('Must define a name for the sketch');
     if (!sketch.id) throw new Error('Must define an ID for the sketch');
+    if (!sketch.settings)
+      throw new Error('Must provide settings for the sketch');
+    if (!sketch.settings.name)
+      throw new Error(
+        'Must provide a name for the sketch - in the settings object',
+      );
 
     // Save sketch in registry
     this.sketches[sketch.id] = data.sketch = sketch;
 
     // Set socket data vars
     data.id = sketch.id;
-    data.name = sketch.name;
+    data.name = sketch.settings.name;
     data.isSketch = true;
 
     // Join rooms
-    this.sub('sketch').join(socket, sketch.id, sketch.name);
+    this.sub('sketch').join(socket, sketch.id, sketch.settings.name);
 
     // Notify all remotes
     this.emitSketches();
 
-    this.logger.log(`Sketch '${sketch.name}' connected (id: ${sketch.id})`);
+    this.logger.log(
+      `Sketch '${sketch.settings.name}' connected (id: ${sketch.id})`,
+    );
 
     return sketch;
   }
@@ -128,22 +135,24 @@ export class SketchGateway
   remote(
     @ConnectedSocket() socket: Socket,
     @SocketData() data: SketchGatewayData,
-    @MessageBody() id?: string,
+    @MessageBody() sketchId?: string,
   ) {
+    if (!sketchId) throw new Error('Must provide a sketch id');
+
     data.isRemote = true;
 
-    if (!id) {
+    if (!sketchId) {
       this.sub('remote').join(socket);
       return true;
     } else {
-      const sketch = this.sketches[id];
+      const sketch = this.sketches[sketchId];
 
       if (!sketch) throw new Error('Invalid ID');
 
-      data.id = id;
-      data.name = sketch.name;
+      data.id = sketchId;
+      data.name = sketch.settings.name;
 
-      this.sub('remote').join(socket, id);
+      this.sub('remote').join(socket, sketchId);
 
       return sketch;
     }

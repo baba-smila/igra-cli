@@ -1,5 +1,5 @@
 import { BodyRecognition } from './BodyRecognition.js';
-import { SketchContext } from '@core/main/index.js';
+import { SketchContext } from '@core/runtime/index.js';
 import { BodyRecognitionOptions } from './BodyRecognition.types.js';
 import { VideoResourceInstance } from '@core/resources/video/index.js';
 import { TSBackend } from './TSRenderer.js';

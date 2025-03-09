@@ -1,4 +1,4 @@
-import { igra } from '@core';
+import { sketch } from '@core';
 import { Grid, GridOptions } from '@core/art/grid';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { equations, EquationString, solveEquations } from '@core/art/equations';
@@ -26,7 +26,7 @@ const settings: Settings = {
   }),
 };
 
-igra(
+sketch(
   settings,
   ({ context, audio }) => {
     let grid = new Grid(context, settings.grid);

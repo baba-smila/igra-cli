@@ -1,4 +1,4 @@
-import { RendererOptions, Renderer } from '@core/classes/index.js';
+import { RendererOptions, Renderer } from '@core/class/index.js';
 import { _global, isServer } from '@core/internal/state.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
 

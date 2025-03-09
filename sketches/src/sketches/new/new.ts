@@ -1,4 +1,4 @@
-import { igra } from '@core';
+import { sketch } from '@core';
 import '@core/art/equations';
 import { SketchSettings } from '@core/types/sketch';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
@@ -11,7 +11,7 @@ const settings: Settings = {
   name: 'NAME',
 };
 
-igra(
+sketch(
   settings,
   ({ context, audio, body }) => {
     return ({ context, width, height, d2 }) => {};

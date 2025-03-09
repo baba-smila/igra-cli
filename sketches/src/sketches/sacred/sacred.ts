@@ -2,7 +2,7 @@ import { ColorString } from '@core/art/style/color';
 import { SacredSettings } from 'sacred/SacredSettings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { igra } from '@core';
+import { sketch } from '@core';
 import { createSacred } from '../../sacred/createSacred';
 import { BodyDrawing } from '../../drawing/BodyDrawing';
 import { compose } from '@core/art/composition';
@@ -114,7 +114,7 @@ export const settings: SacredSettings = {
   projection: {},
 };
 
-igra(
+sketch(
   settings,
   async ({ context, width, height, audio, body }) => {
     let bodyDrawing = new BodyDrawing(context, body, settings?.drawBody);

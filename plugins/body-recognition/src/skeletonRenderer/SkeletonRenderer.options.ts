@@ -3,7 +3,7 @@ import {
   randomColor,
   randomColors,
 } from '@core/art/style/color/index.js';
-import { RendererOptions } from '@core/classes/Renderer.js';
+import { RendererOptions } from '@core/class/Renderer.js';
 
 export type SkeletonDrawerOptions = RendererOptions & {
   render3D?: boolean;

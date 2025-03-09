@@ -1,4 +1,4 @@
-import { igra } from '@core';
+import { sketch } from '@core';
 import '@core/art/equations';
 import { Canvg } from 'canvg';
 import { SVGSettings } from './svg.settings';
@@ -6,7 +6,7 @@ import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import parseSVGPath from 'parse-svg-path';
 import serializeSVGPath from 'serialize-svg-path';
 import '@/config';
-import { Angle } from '@core/classes';
+import { Angle } from '@core/class';
 
 const settings: SVGSettings = {
   name: 'Vector',
@@ -70,9 +70,9 @@ function imageDimensions(settings: SVGSettings, image: OffscreenCanvas) {
   };
 }
 
-igra(
+sketch(
   settings,
-  async ({ audio, width, height, three }) => {
+  async ({ audio, width, height }) => {
     const { svg } = settings;
 
     const image = new OffscreenCanvas(width, height);
