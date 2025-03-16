@@ -24,9 +24,6 @@
     {
       "name": "_root",
       "path": "."
-    },
-    {
-      "path": "../particular-drift"
     }
   ],
   "settings": {
