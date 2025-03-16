@@ -1,9 +1,7 @@
 import { sketch } from '@core';
 import '@core/art/equations';
 import { ThreeSettings } from './three.settings';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import '@/config';
-import * as THREE from 'three';
 import {
   BoxGeometry,
   Camera,
@@ -14,40 +12,29 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
+import * as THREE from 'three';
+import * as Tone from 'tone';
 
 const settings: ThreeSettings = {
   name: 'Three',
+  scale: 0.7,
   canvas: {
     render: {
       context: 'webgl',
     },
   },
-  three: {
-    scale: 0.7,
-  },
 };
 // TODO: Add React & Three Fiber support
 sketch(
   settings,
-  async ({ audio, width, height, attachThree }) => {
-    const { three: svg } = settings;
-    const three = attachThree(WebGLRenderer);
+  async ({ audio, width, height, include }) => {
+    const three = include(THREE);
+    const tone = include(Tone);
+    const { scale } = settings;
 
-    let scene: Scene;
-    let camera: Camera;
-
-    scene = new Scene();
-    camera = new PerspectiveCamera(
-      75,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      1000,
-    );
-    const geometry = new BoxGeometry(
-      svg.scale * 5,
-      svg.scale * 5,
-      svg.scale * 5,
-    );
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(75, width / height, 0.1, 1000);
+    const geometry = new BoxGeometry(scale * 5, scale * 5, scale * 5);
     const edges = new EdgesGeometry(geometry);
     const cube = new LineSegments(
       edges,
@@ -69,12 +56,9 @@ sketch(
     //   audio: AudioAnalysisPlugin,
     // },
     bindings: {
-      three: {
-        inherit: true,
-        scale: {
-          step: 0.01,
-          max: 1,
-        },
+      scale: {
+        step: 0.01,
+        max: 1,
       },
     },
   },

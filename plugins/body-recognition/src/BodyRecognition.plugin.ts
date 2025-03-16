@@ -1,7 +1,10 @@
 import { BodyRecognition } from './BodyRecognition.js';
 import { SketchContext } from '@core/runtime/index.js';
 import { BodyRecognitionOptions } from './BodyRecognition.types.js';
-import { VideoResourceInstance } from '@core/resources/video/index.js';
+import {
+  VideoResource,
+  VideoResourceInstance,
+} from '@core/resources/video/index.js';
 import { TSBackend } from './TSRenderer.js';
 import { Plugin } from '@core/internal/plugins/index.js';
 import { SketchPaneBindings } from '@core/types/sketch/index.js';
@@ -9,8 +12,11 @@ import { SketchPaneBindings } from '@core/types/sketch/index.js';
 export class BodyRecognitionPlugin
   implements Plugin<BodyRecognition, BodyRecognitionOptions>
 {
-  resourceType = 'video';
-  defaults: BodyRecognitionOptions = BodyRecognitionOptions;
+  name = 'body-recognition';
+  resourceType = VideoResource;
+
+  options: BodyRecognitionOptions;
+  defaults = BodyRecognitionOptions;
   bindings: SketchPaneBindings<BodyRecognitionOptions> = {
     resource: {
       options: null,
@@ -20,26 +26,19 @@ export class BodyRecognitionPlugin
     },
   };
 
-  async loadBindings(context: SketchContext) {
-    this.bindings.resource.options = context
-      .getResourceNames('video')
+  async initialize(context: SketchContext) {
+    this.bindings.resource.options = context.runtime
+      .getResourceNames(VideoResource)
       .toObject();
   }
 
-  async createApi(options: BodyRecognitionOptions, context: SketchContext) {
-    const video = context.getResourceInstance<VideoResourceInstance>(
-      'video',
-      options.resource,
+  async createInstance(context: SketchContext) {
+    const video = context.runtime.getResourceInstance<VideoResourceInstance>(
+      VideoResource,
+      this.options.resource,
     );
 
-    if (!video)
-      throw new Error(
-        'You must define at least one video resource to use the body recognition plugin.',
-      );
-
-    options.resource ??= video.name;
-
-    const bodyRecognition = new BodyRecognition(video, options);
+    const bodyRecognition = new BodyRecognition(video, this.options);
 
     await bodyRecognition.init();
 

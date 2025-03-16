@@ -1,11 +1,11 @@
 import { PACKAGE } from '@core/const.js';
-import { ERRORS } from '@core/internal/execution/errors.js';
+import { ERRORS } from '@core/execute/errors.js';
 import { findClosest, ifExists, metaDirFile } from '@core/file.js';
-import { addDirToNodePath } from '@core/internal/execution/module.js';
-import { isIgraDev } from '@core/internal/execution/dev.js';
+import { addDirToNodePath } from '@core/execute/module.js';
+import { isIgraDev } from '@core/execute/dev.js';
 import { ParserOutput } from '@oclif/core/interfaces';
 import path from 'path';
-import CLICommands from '@core/internal/execution/cli.js';
+import CLICommands from '@core/execute/cli.js';
 
 const { __filename } = metaDirFile(import.meta.url);
 
@@ -30,7 +30,7 @@ export async function loadCore(output: ParserOutput) {
     addDirToNodePath(projectModules);
 
     try {
-      let load = await import(`${PACKAGE.name}/internal/execution/cli`);
+      let load = await import(`${PACKAGE.name}/execute/cli`);
 
       return load.default;
     } catch (error) {

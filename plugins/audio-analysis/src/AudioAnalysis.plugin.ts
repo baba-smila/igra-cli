@@ -2,15 +2,21 @@ import { AudioAnalyser } from './analyser/index.js';
 import { Plugin } from '@core/internal/plugins/index.js';
 import { AudioMappingMode, AudioMappingStrategy } from './mapping/index.js';
 import { AudioAnalysisOptions } from './AudioAnalysis.options.js';
-import { AudioResourceInstance } from '@core/resources/audio/index.js';
+import {
+  AudioResource,
+  AudioResourceInstance,
+} from '@core/resources/audio/index.js';
 import { SketchPaneBindings } from '@core/types/sketch/index.js';
 import { SketchContext } from '@core/index.js';
 
 export class AudioAnalysisPlugin
   implements Plugin<AudioAnalyser, AudioAnalysisOptions>
 {
-  resourceType = 'audio';
-  defaults: AudioAnalysisOptions = AudioAnalysisOptions;
+  name = 'audio-analysis';
+  resourceType = AudioResource;
+
+  options: AudioAnalysisOptions;
+  defaults = AudioAnalysisOptions;
   bindings?: SketchPaneBindings<AudioAnalysisOptions> = {
     resource: {
       options: null,
@@ -63,26 +69,21 @@ export class AudioAnalysisPlugin
     },
   };
 
-  async loadBindings(context: SketchContext) {
-    this.bindings.resource.options = context
-      .getResourceNames('audio')
+  async initialize(context: SketchContext) {
+    this.bindings.resource.options = context.runtime
+      .getResourceNames(AudioResource)
       .toObject();
   }
 
-  async createApi(options: AudioAnalysisOptions, context: SketchContext) {
-    const audio = context.getResourceInstance<AudioResourceInstance>(
-      'audio',
-      options.resource,
+  async createInstance(context: SketchContext) {
+    const audio = context.runtime.getResourceInstance<AudioResourceInstance>(
+      AudioResource,
+      this.options.resource,
     );
 
-    if (!audio)
-      throw new Error(
-        'You must define at least one audio resource to use the audio analysis plugin.',
-      );
+    this.options.resource = audio.name;
 
-    options.resource ??= audio.name;
-
-    return this.createAudioAnalyser(audio, options);
+    return this.createAudioAnalyser(audio, this.options);
   }
 
   async createAudioAnalyser(

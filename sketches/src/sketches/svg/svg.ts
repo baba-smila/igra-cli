@@ -6,7 +6,7 @@ import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import parseSVGPath from 'parse-svg-path';
 import serializeSVGPath from 'serialize-svg-path';
 import '@/config';
-import { Angle } from '@core/class';
+import { Angle } from '@core/types/class';
 
 const settings: SVGSettings = {
   name: 'Vector',

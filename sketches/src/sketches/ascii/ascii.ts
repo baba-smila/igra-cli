@@ -5,7 +5,8 @@ import '@core/art/equations';
 import { mapRange } from '@tweakpane/core';
 import { SketchSettings } from '@core/types/sketch';
 import { sketch } from '@core/runtime';
-import { SketchProps } from '@core/types/sketch/runtime';
+import { SketchProps } from '@core/runtime/types';
+import { VideoResource } from '@core/resources';
 
 type Settings = SketchSettings<{ body: BodyRecognitionPlugin }> & {
   drawBody?: BodyDrawingOptions;
@@ -79,6 +80,9 @@ sketch(
   {
     plugins: {
       body: BodyRecognitionPlugin,
+    },
+    resources: {
+      video: VideoResource,
     },
   },
 );

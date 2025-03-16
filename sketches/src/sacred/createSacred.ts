@@ -1,7 +1,7 @@
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { Sacred } from './Sacred';
-import { Vector } from '@core/class';
+import { Vector } from '@core/types/class';
 import { random } from 'lodash';
 import { Ctor } from '@core/types';
 import { SacredSettings } from './SacredSettings';

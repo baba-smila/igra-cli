@@ -9,6 +9,7 @@ import { AudioResource, VideoResource } from '@core/resources';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import * as Tone from 'tone';
 import { mapRange } from '@tweakpane/core';
+import { AutoFilter, FMSynth, Noise } from 'tone';
 
 type Settings = SketchSettings<
   {
@@ -58,16 +59,17 @@ const settings: Settings = {
 
 sketch(
   settings,
-  async ({ context, body }) => {
+  async ({ context, body, include }) => {
+    const tone = include(Tone);
     let bodyDrawing = new BodyDrawing(context, body, settings.drawBody);
-    await Tone.start();
-    const autoFilter = new Tone.AutoFilter({
+    // FIX: Tone.js is not working
+    const autoFilter = new AutoFilter({
       frequency: '8n',
       baseFrequency: 100,
       octaves: 8,
     }).toDestination();
-    const noise = new Tone.Noise('brown').connect(autoFilter);
-    const fmSynth = new Tone.FMSynth().connect(autoFilter);
+    const noise = new Noise('brown').connect(autoFilter);
+    const fmSynth = new FMSynth().connect(autoFilter);
 
     // noise
     // noise;
@@ -149,6 +151,7 @@ sketch(
     };
   },
   {
+    tone: true,
     plugins: {
       body: BodyRecognitionPlugin,
       audio: AudioAnalysisPlugin,

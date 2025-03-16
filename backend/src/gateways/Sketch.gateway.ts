@@ -137,8 +137,6 @@ export class SketchGateway
     @SocketData() data: SketchGatewayData,
     @MessageBody() sketchId?: string,
   ) {
-    if (!sketchId) throw new Error('Must provide a sketch id');
-
     data.isRemote = true;
 
     if (!sketchId) {

@@ -1,4 +1,4 @@
-import { Angle, Vector } from '@core/class';
+import { Angle, Vector } from '@core/types/class';
 import { applyStyle, applyTextStyle, Style } from '@core/art/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types.js';

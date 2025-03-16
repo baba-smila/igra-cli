@@ -127,40 +127,26 @@ sketch(
       body,
     );
 
-    return {
-      events: ({ width, height, audio, body }) => {
-        onKeyUp('c', () => {
-          sacreds = createSacred(
-            getSacredType(settings.sacred.type),
-            width,
-            height,
-            settings,
-            audio,
-            body,
-          );
-        });
-      },
-      render: async ({ width, height, context }) => {
-        const { d2 } = context;
-        d2.clearRect(0, 0, width, height);
+    return ({ width, height, context }) => {
+      const { d2 } = context;
+      d2.clearRect(0, 0, width, height);
 
-        d2.save();
+      d2.save();
 
-        compose(
-          context,
-          settings.composition,
-          () => bodyDrawing?.draw(0, 0, width, height),
-          () =>
-            sacreds.forEach((flower) => {
-              d2.translate(width / 2, height / 2);
-              flower.draw(context);
-            }),
-        );
+      compose(
+        context,
+        settings.composition,
+        () => bodyDrawing?.draw(0, 0, width, height),
+        () =>
+          sacreds.forEach((flower) => {
+            d2.translate(width / 2, height / 2);
+            flower.draw(context);
+          }),
+      );
 
-        d2.restore();
+      d2.restore();
 
-        // mouth.draw(width / 2, height / 2);
-      },
+      // mouth.draw(width / 2, height / 2);
     };
   },
   {
