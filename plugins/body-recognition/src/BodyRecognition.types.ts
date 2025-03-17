@@ -8,7 +8,7 @@ import {
   BodySegmentationOptions,
 } from './bodySegmentation/index.js';
 import { d } from '@core/defaults.js';
-import { PluginOptions } from '@core/internal/plugins/index.js';
+import { PluginOptions } from '@core/internal/types/plugins/index.js';
 import { Keypoint } from '@tensorflow-models/pose-detection';
 
 export type BodyRecognitionOptions = PluginOptions &

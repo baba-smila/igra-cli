@@ -6,7 +6,7 @@ import {
   VideoResourceInstance,
 } from '@core/resources/video/index.js';
 import { TSBackend } from './TSRenderer.js';
-import { Plugin } from '@core/internal/plugins/index.js';
+import { Plugin } from '@core/internal/types/plugins/index.js';
 import { SketchPaneBindings } from '@core/types/sketch/index.js';
 
 export class BodyRecognitionPlugin

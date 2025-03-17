@@ -35,7 +35,7 @@ const settings: Settings = {
     },
     audio: {
       source: 'microphone',
-      file: 'assets/audio/ice.mp3',
+      file: 'assets/audio/time.mp3',
     },
   },
   plugins: {
@@ -63,13 +63,13 @@ sketch(
     const tone = include(Tone);
     let bodyDrawing = new BodyDrawing(context, body, settings.drawBody);
     // FIX: Tone.js is not working
-    const autoFilter = new AutoFilter({
-      frequency: '8n',
-      baseFrequency: 100,
-      octaves: 8,
-    }).toDestination();
-    const noise = new Noise('brown').connect(autoFilter);
-    const fmSynth = new FMSynth().connect(autoFilter);
+    // const autoFilter = new AutoFilter({
+    //   frequency: '8n',
+    //   baseFrequency: 100,
+    //   octaves: 8,
+    // }).toDestination();
+    // const noise = new Noise('brown').connect(autoFilter);
+    // const fmSynth = new FMSynth().connect(autoFilter);
 
     // noise
     // noise;
@@ -99,21 +99,21 @@ sketch(
         () => bodyDrawing?.draw(0, 0, width, height),
       );
 
-      if (perspective) {
-        noise.start();
-        autoFilter.start();
-        // Control filter cutoff with head tilt
-        noise.volume.value = mapRange(perspective.x, 0, width, -5, -20);
-        fmSynth.volume.value = mapRange(perspective.x, 0, width, -20, -5);
-        autoFilter.frequency.value = mapRange(perspective.y, 0, height, 0, 10);
-        fmSynth.triggerAttackRelease(
-          mapRange(perspective.y, 0, height, 200, 400),
-          mapRange(perspective.x, 0, width, 0.1, 0.3),
-        );
-      } else {
-        noise.stop();
-        autoFilter.stop();
-      }
+      // if (perspective) {
+      //   noise.start();
+      //   autoFilter.start();
+      //   // Control filter cutoff with head tilt
+      //   noise.volume.value = mapRange(perspective.x, 0, width, -5, -20);
+      //   fmSynth.volume.value = mapRange(perspective.x, 0, width, -20, -5);
+      //   autoFilter.frequency.value = mapRange(perspective.y, 0, height, 0, 10);
+      //   fmSynth.triggerAttackRelease(
+      //     mapRange(perspective.y, 0, height, 200, 400),
+      //     mapRange(perspective.x, 0, width, 0.1, 0.3),
+      //   );
+      // } else {
+      //   noise.stop();
+      //   autoFilter.stop();
+      // }
 
       // body.poseDetection.poses?.forEach((pose) => {
       //   pose.keypoints?.forEach((point) => {

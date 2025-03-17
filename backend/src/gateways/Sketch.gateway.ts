@@ -34,7 +34,7 @@ type SketchGatewayData = {
 // TODO: Finish up actions
 // TODO: Finish up presets
 @WebSocketGateway({
-  namespace: 'settings',
+  namespace: 'sketch',
   cors: {
     origin: '*',
     allowCredentials: true,
@@ -56,7 +56,7 @@ export class SketchGateway
     @Inject(SketchPresetsService)
     private readonly _presetsService: SketchPresetsService,
   ) {
-    super('settings', SketchNamespaces);
+    super('sketch', SketchNamespaces);
   }
 
   sketches: Sketches = {};

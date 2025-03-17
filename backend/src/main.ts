@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-// import { loadPluginProviders } from './internal/plugins.js';
+// import { loadPluginProviders } from './internal/types/plugins.js';
 
 declare global {
   const p: any;

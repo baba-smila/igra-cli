@@ -1,5 +1,5 @@
 import { AudioAnalyser } from './analyser/index.js';
-import { Plugin } from '@core/internal/plugins/index.js';
+import { Plugin } from '@core/internal/types/plugins/index.js';
 import { AudioMappingMode, AudioMappingStrategy } from './mapping/index.js';
 import { AudioAnalysisOptions } from './AudioAnalysis.options.js';
 import {

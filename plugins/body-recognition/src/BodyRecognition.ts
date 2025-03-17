@@ -10,7 +10,7 @@ import {
 } from './BodyRecognition.types.js';
 import { Updatable } from '@core/types/class/Updatable.js';
 import _ from 'lodash';
-import { PluginAPI } from '@core/internal/plugins/Plugin.js';
+import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
 import { Vector } from '@core/types/class/Vector.js';
 
