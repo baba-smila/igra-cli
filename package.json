@@ -13,7 +13,7 @@
     "bundle": "./bundle.sh",
     "build:all": "tsx .sh/recursiveNpm.ts run build",
     "clean:all": "tsx .sh/recursiveNpm.ts run clean",
-    "install:all": "tsx .sh/recursiveNpm.ts run install",
+    "install:all": "npm i & tsx .sh/recursiveNpm.ts install",
     "remove:all": "npkill -y -D && rimraf -g ./**/dist",
     "reinstall:all": "npm run remove:all && npm run install:all",
     "lint": "eslint \"**/*.{js,jsx,ts,tsx}\"",
