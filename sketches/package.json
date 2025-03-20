@@ -5,12 +5,8 @@
   "main": "index.js",
   "scripts": {
     "clean": "rimraf dist",
-    "start": "npm run clean && node -e \"require('child_process').execSync('npm run build ' + process.argv[1] + ' && http-server ./dist -- --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
-    "watch": "npm run clean && node -e \"require('child_process').execSync('npm run clean && webpack --watch --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
-    "buildz": "npm run clean && node -e \"require('child_process').execSync('npm run clean && webpack --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
-    "devz": "npm run clean && node -e \"require('child_process').execSync('webpack-dev-server --env entry=' + process.argv[1], {stdio: 'inherit'})\"",
-    "build": "tsc -b && vite build -c igra.config.ts",
-    "dev": "../cli/bin/dev.js dev"
+    "dev": "tsx ../cli/bin/dev.js dev",
+    "run": "tsx ../cli/bin/run.js dev"
   },
   "keywords": [],
   "author": "",
