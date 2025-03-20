@@ -4,7 +4,7 @@ import { applyStrokeStyle } from '@core/art/style';
 import '@core/extensions/index.js';
 import { Sacred } from './Sacred';
 import { SacredPetal } from './SacredPetal';
-import { DrawingContext } from '@core/types';
+import { RenderContext } from '@core/types';
 
 export class SacredLines {
   constructor(parent: Sacred) {
@@ -14,7 +14,7 @@ export class SacredLines {
   parent: Sacred;
 
   draw(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -79,7 +79,7 @@ export class SacredLines {
   }
 
   private drawZero(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -96,7 +96,7 @@ export class SacredLines {
   }
 
   private drawNeighbours(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -120,7 +120,7 @@ export class SacredLines {
   }
 
   private drawGroups(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -138,7 +138,7 @@ export class SacredLines {
   }
 
   private drawGroup(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -162,7 +162,7 @@ export class SacredLines {
   }
 
   private drawNeighbourGroups(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -185,7 +185,7 @@ export class SacredLines {
     }
   }
   private drawNeighbourGroup(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -250,7 +250,7 @@ export class SacredLines {
   }
 
   private drawLines(
-    context: DrawingContext,
+    context: RenderContext,
     petals: SacredPetal[],
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -321,7 +321,7 @@ export class SacredLines {
   }
 
   private drawLine(
-    context: DrawingContext,
+    context: RenderContext,
     petal: SacredPetal,
     vertexFunc: string,
     baseOffset: number,

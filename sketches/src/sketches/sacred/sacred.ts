@@ -111,7 +111,6 @@ export const settings: SacredSettings = {
       },
     },
   },
-  projection: {},
 };
 
 sketch(

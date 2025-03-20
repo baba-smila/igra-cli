@@ -83,71 +83,12 @@ sketch(
         strategy: 'center',
         invert: true,
       });
-      // const scale = 0.3 + perspective.x / width;
-      // d2.scale(scale, scale); // Apply scaling
-      // Skew the drawing according to the audio volume
-      // d2.transform(1, 0, audio.volume, 1, 0, 0);
-      d2.translate(width / 2, height / 2); // Translate to the center
-      d2.translate(-width / 2, -height / 2);
-      d2.translate(width, 0);
-      d2.scale(-1, 1);
-
       compose(
         context,
         settings.composition,
         () => {},
         () => bodyDrawing?.draw(0, 0, width, height),
       );
-
-      // if (perspective) {
-      //   noise.start();
-      //   autoFilter.start();
-      //   // Control filter cutoff with head tilt
-      //   noise.volume.value = mapRange(perspective.x, 0, width, -5, -20);
-      //   fmSynth.volume.value = mapRange(perspective.x, 0, width, -20, -5);
-      //   autoFilter.frequency.value = mapRange(perspective.y, 0, height, 0, 10);
-      //   fmSynth.triggerAttackRelease(
-      //     mapRange(perspective.y, 0, height, 200, 400),
-      //     mapRange(perspective.x, 0, width, 0.1, 0.3),
-      //   );
-      // } else {
-      //   noise.stop();
-      //   autoFilter.stop();
-      // }
-
-      // body.poseDetection.poses?.forEach((pose) => {
-      //   pose.keypoints?.forEach((point) => {
-      //     if (point.score > 0.5) {
-      //       // Adapt width and height according to canvas's width and height variables
-      //       // point.x = point.x * width;
-      //       // point.y = point.y * height;
-
-      //       d2.beginPath();
-      //       d2.arc(point.x, point.y, 5, 0, 2 * Math.PI);
-      //       d2.fillStyle = 'red';
-      //       d2.fill();
-      //     }
-      //   });
-      // });
-
-      // compose(
-      //   context,
-      //   settings.composition,
-      //   () => {},
-      //   () => bodyDrawing?.draw(0, 0, width, height),
-      // );
-      // compose(
-      //   context,
-      //   settings.composition,
-      //   () => {},
-      //   () => bodyDrawing?.draw(0, 0, width, height),
-      // );
-      // compose(
-      //   context,
-      //   settings.composition,
-      //   () => {},
-      //   () => bodyDrawing?.draw(0, 0, width, height),
-      // );
     };
   },
   {

@@ -10,7 +10,7 @@ import {
 } from './Sacred.types.js';
 import { defaults } from '@core/defaults';
 import { Angle } from '@core/types/class';
-import { DrawingContext } from '@core/types';
+import { RenderContext } from '@core/types';
 import { AudioMapping } from '@igrajs/audio-analysis';
 import {
   equations,
@@ -98,7 +98,7 @@ export abstract class Sacred<
     });
   }
 
-  draw(context: DrawingContext) {
+  draw(context: RenderContext) {
     const { d2 } = context;
 
     const equationResults = solveEquations(this.equations.parent, {
@@ -135,7 +135,7 @@ export abstract class Sacred<
   }
 
   private drawLines(
-    context: DrawingContext,
+    context: RenderContext,
     petals: TPetal[],
     options: SacredLineOptions,
     petalOptions: SacredPetalOptions,
@@ -146,7 +146,7 @@ export abstract class Sacred<
   }
 
   private drawPetals(
-    context: DrawingContext,
+    context: RenderContext,
     petals: TPetal[],
     options: SacredPetalOptions,
   ) {

@@ -1,4 +1,4 @@
-import { DrawingContext } from '@core/types';
+import { RenderContext } from '@core/types';
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { defaults } from '@core/defaults';
 
@@ -14,7 +14,7 @@ export const BodyDrawingOptions: BodyDrawingOptions = {
 
 export class BodyDrawing {
   constructor(
-    context: DrawingContext,
+    context: RenderContext,
     bodyRecognition: BodyRecognition,
     options: BodyDrawingOptions,
   ) {
@@ -23,7 +23,7 @@ export class BodyDrawing {
     this.options = defaults(options, BodyDrawingOptions);
   }
 
-  private context: DrawingContext;
+  private context: RenderContext;
   private bodyRecognition: BodyRecognition;
   private options: BodyDrawingOptions;
 

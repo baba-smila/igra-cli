@@ -22,7 +22,6 @@ export type BodySegmentationOptions = TSRendererOptions & {
     foregroundMaskValues?: number[];
     opacity?: number;
     blurAmount?: number;
-    flipHorizontal?: boolean;
   };
 };
 

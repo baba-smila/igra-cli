@@ -19,6 +19,7 @@ export type BodyRecognitionOptions = PluginOptions &
 
 export const BodyRecognitionOptions: BodyRecognitionOptions = {
   ...d(PluginOptions),
+  ...d(TSRendererOptions),
   backend: 'webgl',
   segmentation: d(BodySegmentationOptions),
   poseDetection: d(PoseDetectionOptions),

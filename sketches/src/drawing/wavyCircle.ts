@@ -1,7 +1,7 @@
-import { DrawingContext } from '@core/types';
+import { RenderContext } from '@core/types';
 
 export function wavyCircle(
-  { p }: DrawingContext,
+  { p }: RenderContext,
   width: number,
   height: number,
 ) {

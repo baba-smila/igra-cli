@@ -1,4 +1,7 @@
-import { SketchPreset, AllSketchPresets } from '@core/types/sketch/index.js';
+import {
+  SketchPreset,
+  AllSketchPresets,
+} from '@core/types/sketch/SketchPreset.js';
 import path from 'path';
 import fs from 'fs/promises';
 import { readJsonFile, writeJsonFile } from '@core/json.js';

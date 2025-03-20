@@ -10,7 +10,7 @@ import { Angle } from '@core/types/class';
 
 const settings: SVGSettings = {
   name: 'Vector',
-  canvas: {
+  general: {
     render: {
       context: 'webgl',
     },

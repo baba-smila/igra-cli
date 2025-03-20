@@ -109,7 +109,7 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
   }
 
   async renderSegmentation() {
-    const { opacity, blurAmount, flipHorizontal } = this.options.style;
+    const { opacity, blurAmount } = this.options.style;
 
     this.clear();
     drawMask(
@@ -118,7 +118,7 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
       this.mask,
       opacity,
       blurAmount,
-      flipHorizontal,
+      false,
     );
   }
   //#endregion

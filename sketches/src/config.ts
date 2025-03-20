@@ -1,5 +1,5 @@
 import { AudioMappingStrategy } from '@igrajs/audio-analysis';
-import { keyObject } from '@core/object';
+import { objectFromStrings } from '@core/object';
 import { SacredTypes } from './sacred/registry';
 import { IgraDefaults } from '@core';
 
@@ -13,7 +13,7 @@ IgraDefaults.bindings = {
     options: ASSETS.audio,
   },
   'sacred*.group': {
-    options: keyObject('circle', 'node'),
+    options: objectFromStrings('circle', 'node'),
   },
   'sacred.effects.audio.strategy': {
     options: AudioMappingStrategy.toObject(),

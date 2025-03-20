@@ -28,8 +28,8 @@ const settings: Settings = {
 
 sketch(
   settings,
-  ({ context, audio }) => {
-    let grid = new Grid(context, settings.grid);
+  ({ d2, audio }) => {
+    let grid = new Grid(d2, settings.grid);
     let audioMap = audio.map(grid.props.rows);
     let eq = equations(settings.equations);
 

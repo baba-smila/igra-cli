@@ -60,7 +60,6 @@ sketch(
   settings,
   async ({ preload, on, update, p, settings, settings: { animation } }) => {
     // TODO: Test preload and events
-    // TODO: Add easy key events
     // TODO: Test updating the settings
 
     const layerUrls = Array.from(
@@ -70,10 +69,10 @@ sketch(
 
     await preload(...layerUrls);
 
-    on('click', () => {
-      settings.canvas.animation.animate = !!settings.canvas.animation.animate;
-      update();
-    });
+    // on('click', () => {
+    //   settings.general.animation.animate = !!settings.general.animation.animate;
+    //   update();
+    // });
 
     const layers = layerUrls.map((url) => p.loadImage(url));
     const { distanceExponent = 1 } = animation.layers;

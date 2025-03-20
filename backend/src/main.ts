@@ -5,6 +5,7 @@ declare global {
   const p: any;
 }
 
+// TODO: Backend plugins
 async function bootstrap() {
   // loadPluginProviders();
 

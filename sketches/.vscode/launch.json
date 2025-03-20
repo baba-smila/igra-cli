@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "launch",
+      "name": "Chrome",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:1337",
@@ -11,7 +11,6 @@
       "preLaunchTask": "delay",
       "presentation": {
         "order": 4,
-        "hidden": true,
         "group": "Frontend"
       },
       "suppressMultipleSessionWarning": true
@@ -35,7 +34,7 @@
       "configurations": [
         "backend",
         "dev",
-        "launch"
+        "Chrome"
       ],
       "stopAll": true,
       "presentation": {

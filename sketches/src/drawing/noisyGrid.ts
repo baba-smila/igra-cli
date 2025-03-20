@@ -2,7 +2,7 @@
 // import { Grid, Line } from '@core/types/class';
 // import { ColorParam, colorMapRange } from '@core/color';
 // import { math, random } from 'canvas-sketch-util';
-// import { DrawingContext } from '@core/context';
+// import { RenderContext } from '@core/context';
 
 // export const noisyGridDefaultOptions: NoisyGridOptions = {
 //   cols: 100,
@@ -47,7 +47,7 @@
 // };
 
 // export function drawNoisyGrid(
-//   context: DrawingContext,
+//   context: RenderContext,
 //   audioAnalyser: AudioAnalyser,
 //   width: number,
 //   height: number,

@@ -18,7 +18,7 @@ import * as Tone from 'tone';
 const settings: ThreeSettings = {
   name: 'Three',
   scale: 0.7,
-  canvas: {
+  general: {
     render: {
       context: 'webgl',
     },

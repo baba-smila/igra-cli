@@ -21,7 +21,6 @@ import {
 } from '@core/internal/socket/contracts/Sketch.contract.js';
 import { SocketSubscribe, SocketData } from './decorators/index.js';
 import { SketchSettingsService } from '../services/Sketch.service.js';
-import { defaults } from '@core/defaults.js';
 
 type SketchGatewayData = {
   id: string;

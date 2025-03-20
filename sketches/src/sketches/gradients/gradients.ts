@@ -1,0 +1,92 @@
+import { sketch } from '@core';
+import '@core/art/equations';
+import { Grid } from '@core/art/grid';
+import { ColorString } from '@core/art/style';
+import { objectFromKeys } from '@core/object';
+import { mapRange } from '@tweakpane/core';
+import { Gradient } from '@core/art/gradient';
+
+const gradients: Record<string, Record<number, ColorString>> = {
+  a: {
+    0: '#a79889',
+    0.1: '#dfd5cb',
+    0.2: '#77b8f3',
+    0.5: '#464a25',
+    0.8: '#77b8f3',
+    0.9: '#dfd5cb',
+    1: '#a79889',
+  },
+  b: {
+    0: '#a79889',
+    0.2: '#bbdff7',
+    0.5: '#464a25',
+    0.8: '#bbdff7',
+    1: '#a79889',
+  },
+};
+
+sketch(
+  {
+    name: 'Gradients',
+    rows: 4,
+    cols: 25,
+    angle: 45,
+    modules: 1,
+    speed: 1,
+    gradients,
+    gradient: 'a',
+    general: {
+      loop: true,
+      width: 800,
+      height: 800,
+      animation: {
+        totalFrames: 100,
+      },
+    },
+  },
+  ({ d2, settings, totalFrames }) => {
+    const grid = new Grid(d2, settings);
+    const gradient = new Gradient(d2, gradients[settings.gradient]);
+    const midFrame = totalFrames / 2;
+
+    return ({ d2, width, height, settings, frame }) => {
+      let timeFactor = 1 + (frame / totalFrames) * 5;
+
+      // Reverse the animation when half way
+      if (frame > midFrame)
+        timeFactor = 1 + ((totalFrames - frame) / totalFrames) * 5;
+
+      // Rotate from the center according to the angle and scale to compensate for corners
+      d2.translate(width / 2, height / 2);
+      d2.scale(1.7, 1.7);
+      d2.rotateByDeg(settings.angle);
+      d2.translate(-width / 2, -height / 2);
+
+      grid.draw(({ cellWidth, cellHeight, col, row, cols, rows }) => {
+        // Shrink the gradient towards the center
+        const shrink = Math.abs(col / cols - 0.5);
+        d2.save();
+        if (row + 1 > rows / 2) {
+          d2.scale(1, -1);
+          d2.translate(0, -cellHeight);
+        }
+        d2.fillStyle = gradient
+          .mirror()
+          .mapOffsets((offset) =>
+            Math.min(1, offset * timeFactor * mapRange(shrink, 0, 1, 0.5, 2)),
+          )
+          .canvasGradient({ height: cellHeight });
+        d2.fillRect(0, 0, cellWidth, cellHeight);
+        d2.restore();
+      });
+    };
+  },
+  {
+    allBreaking: true,
+    bindings: {
+      gradient: {
+        options: objectFromKeys(gradients),
+      },
+    },
+  },
+);

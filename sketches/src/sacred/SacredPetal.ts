@@ -3,7 +3,7 @@ import { applyStyle, applyTextStyle, Style } from '@core/art/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types.js';
 import { drawShape } from '@core/art/shape';
-import { DrawingContext } from '@core/types';
+import { RenderContext } from '@core/types';
 import { solveEquations } from '@core/art/equations';
 import { drawByEquations } from '@core/art/equations';
 
@@ -46,7 +46,7 @@ export class SacredPetal<
   neighbours: TSacredPetal[];
   style: Style;
 
-  drawChild(context: DrawingContext) {
+  drawChild(context: RenderContext) {
     const { d2 } = context;
     const { style, shape, radius } = this.options;
 

@@ -5,12 +5,12 @@ import {
   Style,
   StrokeStyle,
 } from '@core/art/style/index.js';
-import { DrawingContext } from '@core/types/DrawingContext.js';
+import { RenderContext } from '@core/types/RenderContext.js';
 import { BEGIN_KIND } from 'p5';
 
 export class AudioDraw {
   waveform(
-    context: DrawingContext,
+    context: RenderContext,
     audio: AudioAnalyser,
     x: number,
     y: number,
@@ -37,7 +37,7 @@ export class AudioDraw {
   }
 
   static spectrum(
-    context: DrawingContext,
+    context: RenderContext,
     audio: AudioAnalyser,
     width: number,
     height: number,
