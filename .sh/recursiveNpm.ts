@@ -17,7 +17,7 @@ function getPackageJsonLocations(dirname) {
   function recurse(currentDir) {
     const files = fs.readdirSync(currentDir);
 
-    if (files.includes('package.json') && files.includes('node_modules')) {
+    if (files.includes('package.json')) {
       results.push(currentDir);
     }
 
