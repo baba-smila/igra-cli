@@ -16,7 +16,8 @@
     "projection mapping"
   ],
   "scripts": {
-    "dev": "./bin/dev.js",
+    "dev": "tsx bin/dev.js",
+    "run": "tsx bin/run.js",
     "build": "npm run clean && tsc && tsc-alias",
     "clean": "rimraf dist oclif.manifest.json",
     "reinstall": "npkill -y -D && npm install",

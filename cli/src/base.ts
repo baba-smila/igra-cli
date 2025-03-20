@@ -26,6 +26,10 @@ export abstract class Base {
   ];
 
   static flags = {
+    project: Flags.string({
+      char: 'p',
+      description: 'Path to project folder (default: current folder)',
+    }),
     config: Flags.string({
       char: 'c',
       description: `Path to config file (default: igra.config.{ts,js,json})`,

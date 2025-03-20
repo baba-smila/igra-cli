@@ -3,22 +3,25 @@ import { ERRORS } from '@core/execute/errors.js';
 import { findClosest, ifExists, metaDirFile } from '@core/file.js';
 import { addDirToNodePath } from '@core/execute/module.js';
 import { isIgraDev } from '@core/execute/dev.js';
-import { ParserOutput } from '@oclif/core/interfaces';
+import { ParserOutput as CLIInput } from '@oclif/core/interfaces';
 import path from 'path';
 import CLICommands from '@core/execute/cli.js';
 
 const { __filename } = metaDirFile(import.meta.url);
 
-export async function loadCore(output: ParserOutput) {
-  const userPackageJson = findClosest(process.cwd(), 'package.json');
-  const projectRoot = userPackageJson && path.dirname(userPackageJson[0]);
+export async function loadCore(output: CLIInput) {
+  let projectRoot =
+    (output.flags?.project && path.resolve(output.flags?.project)) ||
+    process.cwd();
+  const projectPackageJson = findClosest(projectRoot, 'package.json');
+  projectRoot = projectPackageJson && path.dirname(projectPackageJson[0]);
   if (!projectRoot) throw new Error(ERRORS.NOT_IGRA_PROJECT);
 
-  const isDev = isIgraDev(projectRoot);
+  const isDev = await isIgraDev(projectRoot);
   if (isDev) {
     if (output?.flags?.prod)
       console.log('\n\x1b[4mIGRA FORCED BUILD MODE\x1b[0m');
-    else console.log('\n\x1b[4mIGRA DEVELOPMENT ENVIRONMENT\x1b[0m\n');
+    else console.log('\n\x1b[4mIGFRA DEVELOPMENT ENVIRONMENT\x1b[0m\n');
   }
 
   if (!isDev || output?.flags?.build) {

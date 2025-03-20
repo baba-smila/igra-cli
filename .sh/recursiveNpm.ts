@@ -14,12 +14,10 @@ const R = '\x1b[38;5;1m';
 function getPackageJsonLocations(dirname) {
   let results: any[] = [];
 
-  function recurse(currentDir) {
+  function recurse(currentDir, root = false) {
     const files = fs.readdirSync(currentDir);
 
-    if (files.includes('package.json')) {
-      results.push(currentDir);
-    }
+    if (files.includes('package.json') && !root) results.push(currentDir);
 
     files.forEach((file) => {
       const fullPath = path.join(currentDir, file);
@@ -33,7 +31,7 @@ function getPackageJsonLocations(dirname) {
     });
   }
 
-  recurse(dirname);
+  recurse(dirname, true);
 
   return results;
 }
@@ -42,9 +40,10 @@ function runNpmCommand(dir: string) {
   const relative = dir.replace(process.cwd(), '.');
   let exitCode = 0;
   let cmd = `npm ${process.argv.slice(2).join(' ')}`;
+  let output: string = '';
   try {
     process.stdout.write(`${relative == '.' ? 'root' : relative}: ${cmd}...`);
-    execSync(cmd, { cwd: dir });
+    output = execSync(cmd, { cwd: dir });
     console.log(`${G} OK${X}`);
   } catch (err) {
     console.log(`${R} Error${X}`);
@@ -53,6 +52,7 @@ function runNpmCommand(dir: string) {
 
   return {
     dirname: dir,
+    output,
     exitCode: exitCode,
   };
 }

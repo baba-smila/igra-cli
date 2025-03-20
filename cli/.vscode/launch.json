@@ -4,9 +4,17 @@
     {
       "type": "node-terminal",
       "request": "launch",
-      "name": "Execute CLI Command",
+      "name": "Execute CLI dev command",
       "cwd": "${workspaceFolder}",
-      "command": "npm run dev run",
+      "command": "npm run dev -- dev -p ../sketches",
+      "suppressMultipleSessionWarning": true
+    },
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Execute CLI run command",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run dev -- run -p ../sketches",
       "suppressMultipleSessionWarning": true
     }
   ]
