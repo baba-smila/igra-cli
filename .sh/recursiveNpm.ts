@@ -43,9 +43,7 @@ function runNpmCommand(dir: string) {
   let exitCode = 0;
   let cmd = `npm ${process.argv.slice(2).join(' ')}`;
   try {
-    process.stdout.write(
-      `Running ${cmd} in ${relative == '.' ? 'root' : relative}...`,
-    );
+    process.stdout.write(`${relative == '.' ? 'root' : relative}: ${cmd}...`);
     execSync(cmd, { cwd: dir });
     console.log(`${G} OK${X}`);
   } catch (err) {
