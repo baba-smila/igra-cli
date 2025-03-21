@@ -12,7 +12,7 @@ import { Updatable } from '@core/types/class/Updatable.js';
 import _ from 'lodash';
 import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
-import { Vector } from '@core/types/class/Vector.js';
+import { Vector } from '@core/art/vector.js';
 
 // LOW: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation

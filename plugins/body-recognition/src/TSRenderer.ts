@@ -31,24 +31,12 @@ export abstract class TSRenderer<TData = any> extends Renderer<TData> {
     if (_global.tfInitialized) return this;
     _global.tfInitialized = true;
 
-    const { useServer, backend } = this.options;
+    const { backend } = this.options;
 
-    if (!useServer) {
-      let tf;
-      if (isServer) {
-        switch (backend) {
-          case 'gpu':
-            tf = await import('@tensorflow/tfjs-node-gpu');
-            break;
-          case 'cpu':
-            tf = await import('@tensorflow/tfjs-node');
-            break;
-        }
-      } else tf = await import('@tensorflow/tfjs');
+    let tf = await import('@tensorflow/tfjs');
 
-      await tf.setBackend(isServer ? 'tensorflow' : backend);
-      await tf.ready();
-    }
+    await tf.setBackend(isServer ? 'tensorflow' : backend);
+    await tf.ready();
 
     return this;
   }
