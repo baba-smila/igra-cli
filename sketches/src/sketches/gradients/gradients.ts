@@ -17,30 +17,35 @@ const gradients: Record<string, Record<number, ColorString>> = {
     1: '#a79889',
   },
   b: {
-    0: '#a79889',
-    0.2: '#bbdff7',
-    0.5: '#464a25',
-    0.8: '#bbdff7',
-    1: '#a79889',
+    0: '#77b8f3',
+    0.1: '#ffcc00',
+    0.2: '#1b1c2b',
   },
 };
 
 sketch(
   {
     name: 'Gradients',
-    rows: 4,
+    rows: 1,
     cols: 25,
-    angle: 45,
+    angle: 35,
     modules: 1,
     speed: 1,
     gradients,
-    gradient: 'a',
+    gradient: 'b',
+    power: 1.01,
+    mirror: false,
+    invert: false,
     general: {
-      loop: true,
-      width: 800,
-      height: 800,
       animation: {
+        animate: false,
+        loop: true,
         totalFrames: 100,
+      },
+      dimensions: {
+        width: 1200,
+        height: 1842,
+        orientation: 'portrait',
       },
     },
   },
@@ -48,6 +53,7 @@ sketch(
     const grid = new Grid(d2, settings);
     const gradient = new Gradient(d2, gradients[settings.gradient]);
     const midFrame = totalFrames / 2;
+    const { power, mirror, invert } = settings;
 
     return ({ d2, width, height, settings, frame }) => {
       let timeFactor = 1 + (frame / totalFrames) * 5;
@@ -64,16 +70,21 @@ sketch(
 
       grid.draw(({ cellWidth, cellHeight, col, row, cols, rows }) => {
         // Shrink the gradient towards the center
-        const shrink = Math.abs(col / cols - 0.5);
+        const diff = Math.abs(col / cols - 0.5) * power;
         d2.save();
         if (row + 1 > rows / 2) {
           d2.scale(1, -1);
           d2.translate(0, -cellHeight);
         }
-        d2.fillStyle = gradient
-          .mirror()
+
+        let grad = gradient.clone();
+
+        if (mirror) grad = grad.mirror();
+        if (invert) grad = grad.invert();
+
+        d2.fillStyle = grad
           .mapOffsets((offset) =>
-            Math.min(1, offset * timeFactor * mapRange(shrink, 0, 1, 0.5, 2)),
+            Math.min(1, offset * mapRange(diff, 0, 1, 0.5, 2)),
           )
           .canvasGradient({ height: cellHeight });
         d2.fillRect(0, 0, cellWidth, cellHeight);

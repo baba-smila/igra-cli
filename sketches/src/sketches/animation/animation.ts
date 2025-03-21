@@ -5,7 +5,7 @@ import { Settings } from './animation.types.js';
 import p5 from 'p5';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { AudioResource, VideoResource } from '@core/resources/index.js';
-import { Vector } from '@core/types/class/Vector.js';
+import { Vector } from '@core/art/vector.js';
 
 const settings: Settings = {
   name: 'Animation',
