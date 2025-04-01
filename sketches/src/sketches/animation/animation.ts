@@ -2,9 +2,7 @@ import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { defaults } from '@core/defaults';
 import { sketch } from '@core';
 import { Settings } from './animation.types.js';
-import p5 from 'p5';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { AudioResource, VideoResource } from '@core/resources/index.js';
+import { VideoResource } from '@core/resources/index.js';
 import { Vector } from '@core/art/vector.js';
 
 const settings: Settings = {
@@ -58,7 +56,16 @@ defaults(settings, Settings);
 
 sketch(
   settings,
-  async ({ preload, on, update, p, settings, settings: { animation } }) => {
+  async ({
+    preload,
+    body,
+    on,
+    update,
+    p,
+    settings,
+    settings: { animation },
+    center,
+  }) => {
     // TODO: Test preload and events
     // TODO: Test updating the settings
 
@@ -69,31 +76,15 @@ sketch(
 
     await preload(...layerUrls);
 
-    // on('click', () => {
-    //   settings.general.animation.animate = !!settings.general.animation.animate;
-    //   update();
-    // });
-
     const layers = layerUrls.map((url) => p.loadImage(url));
     const { distanceExponent = 1 } = animation.layers;
     const { perspective: perspectiveOpts } = animation;
+    let _pov: Vector = center;
 
-    return ({ p, width, height, body }) => {
+    return ({ p, width, height, center, body }) => {
       p.clear();
 
-      // const observerDistance = body.distance({
-      //   strategy: 'center',
-      // });
-
-      // console.log(observerDistance / 100);
-
-      let perspective =
-        body.perspective({
-          strategy: perspectiveOpts?.strategy,
-          invert: true,
-          width,
-          height,
-        }) ?? new Vector(width / 2, height / 2);
+      _pov = _pov.lerp(body.pov(width, height) ?? center, 0.3);
 
       for (let layer = 0; layer < animation.layers.count; layer++) {
         const image = layers[layer];
@@ -120,7 +111,7 @@ sketch(
         // Default is to invert the perspective - because the illusion is when the user faces the screen
         x +=
           (perspectiveOpts?.invert ? -1 : 1) *
-          ((perspective.x - width / 2) *
+          ((_pov.x - width / 2) *
             (distance - 1) *
             (perspectiveOpts?.exponent ?? 8));
 
@@ -132,7 +123,7 @@ sketch(
         // Calculate y according to the perspective
         // Default is to invert the perspective - because the illusion is when the user faces the screen
         y +=
-          (perspective.y - height / 2) *
+          (_pov.y - height / 2) *
           (distance - 1) *
           (perspectiveOpts?.exponent ?? 8);
 
@@ -143,11 +134,18 @@ sketch(
         p.image(image, x + offset[0], y + offset[1], layerWidth, layerHeight);
       }
 
+      // Write the pov's x and y as text on the corner of the canvas
+      p.fill(255);
+      p.textSize(20);
+      p.textAlign(p.LEFT, p.TOP);
+      p.text(`x: ${_pov?.x.toFixed(2)} y: ${_pov?.y.toFixed(2)}`, 0, 0);
+
       //   p.fill(255, 0, 0, 150);
       //   p.circle(perspective, height / 2, 10);
     };
   },
   {
+    p5: true,
     resources: {
       // audio: AudioResource,
       video: VideoResource,

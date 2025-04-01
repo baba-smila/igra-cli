@@ -1,7 +1,6 @@
 import { sketch } from '@core';
 import '@core/art/equations';
 import { ThreeSettings } from './three.settings';
-import '@/config';
 import {
   BoxGeometry,
   Camera,
@@ -18,11 +17,7 @@ import * as Tone from 'tone';
 const settings: ThreeSettings = {
   name: 'Three',
   scale: 0.7,
-  general: {
-    render: {
-      context: 'webgl',
-    },
-  },
+  general: {},
 };
 // TODO: Add React & Three Fiber support
 sketch(

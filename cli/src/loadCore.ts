@@ -1,13 +1,11 @@
 import { PACKAGE } from '@core/const.js';
 import { ERRORS } from '@core/execute/errors.js';
-import { findClosest, ifExists, metaDirFile } from '@core/file.js';
+import { findClosest, ifExists } from '@core/file.js';
 import { addDirToNodePath } from '@core/execute/module.js';
 import { isIgraDev } from '@core/execute/dev.js';
 import { ParserOutput as CLIInput } from '@oclif/core/interfaces';
 import path from 'path';
 import CLICommands from '@core/execute/cli.js';
-
-const { __filename } = metaDirFile(import.meta.url);
 
 export async function loadCore(output: CLIInput) {
   let projectRoot =
@@ -19,9 +17,7 @@ export async function loadCore(output: CLIInput) {
 
   const isDev = await isIgraDev(projectRoot);
   if (isDev) {
-    if (output?.flags?.prod)
-      console.log('\n\x1b[4mIGRA FORCED BUILD MODE\x1b[0m');
-    else console.log('\n\x1b[4mIGFRA DEVELOPMENT ENVIRONMENT\x1b[0m\n');
+    console.log('\n\x1b[4mIGRA DEVELOPMENT ENVIRONMENT\x1b[0m\n');
   }
 
   if (!isDev || output?.flags?.build) {

@@ -1,6 +1,6 @@
 import { BodyRecognition } from './BodyRecognition.js';
 import { SketchContext } from '@core/runtime/index.js';
-import { BodyRecognitionOptions } from './BodyRecognition.types.js';
+import { BodyRecognitionOptions } from './BodyRecognition.options.js';
 import {
   VideoResource,
   VideoResourceInstance,

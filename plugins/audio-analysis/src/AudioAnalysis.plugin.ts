@@ -21,11 +21,18 @@ export class AudioAnalysisPlugin
     resource: {
       options: null,
     },
-    analysis: {
+    binCount: {
+      options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
+    },
+    interval: {
+      max: 1000,
+    },
+    bpmInterval: {
+      min: 1000,
+      max: 10000,
+    },
+    advanced: {
       inherit: true,
-      binCount: {
-        options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
-      },
       smoothingTimeConstant: {
         min: 0,
         max: 1,
@@ -54,9 +61,6 @@ export class AudioAnalysisPlugin
         max: 1,
         step: 0.01,
       },
-      interval: {
-        max: 1000,
-      },
     },
     mapping: {
       inherit: true,
@@ -81,8 +85,6 @@ export class AudioAnalysisPlugin
       this.options.resource,
     );
 
-    this.options.resource = audio.name;
-
     return this.createAudioAnalyser(audio, this.options);
   }
 
@@ -90,9 +92,9 @@ export class AudioAnalysisPlugin
     audio: AudioResourceInstance,
     options: AudioAnalysisOptions,
   ) {
-    const { analysis, mapping } = options;
+    const { mapping } = options;
 
-    const analyser = new AudioAnalyser(audio, analysis, mapping);
+    const analyser = new AudioAnalyser(audio, options, mapping);
 
     await analyser.init();
 

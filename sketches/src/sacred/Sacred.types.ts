@@ -5,6 +5,7 @@ import { DrawEquations } from '@core/art/equations';
 import { EquationString } from '@core/art/equations';
 import { AudioMappingOptions } from '@igrajs/audio-analysis';
 import { d } from '@core/defaults';
+import { SacredTypes } from './registry';
 
 //#region SacredAudioEffectOptions
 export type SacredAudioEffectOptions = AudioMappingOptions & {
@@ -138,6 +139,7 @@ export type SacredOptions<
   TPetalOptions extends SacredPetalOptions = SacredPetalOptions,
   TLineOptions extends SacredLineOptions = SacredLineOptions,
 > = {
+  type: SacredTypes;
   petalOptions?: TPetalOptions[];
   lineOptions?: TLineOptions[];
   effects?: {

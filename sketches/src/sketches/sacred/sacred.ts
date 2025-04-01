@@ -1,16 +1,16 @@
 import { ColorString } from '@core/art/style/color';
 import { SacredSettings } from 'sacred/SacredSettings';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import {
+  AudioAnalysisPlugin,
+  AudioMappingStrategy,
+} from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { sketch } from '@core';
-import { createSacred } from '../../sacred/createSacred';
 import { BodyDrawing } from '../../drawing/BodyDrawing';
 import { compose } from '@core/art/composition';
-import { onKeyUp } from '@core/dom';
-import { getSacredType } from '../../sacred/registry';
-import { Sacred } from '../../sacred/Sacred';
-import '@/config';
+import { getSacredType, SacredTypes } from '../../sacred/registry';
 import { AudioResource, VideoResource } from '@core/resources';
+import { objectFromStrings } from '@core/object';
 
 const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
 
@@ -26,7 +26,6 @@ export const settings: SacredSettings = {
   },
   sacred: {
     type: 'FruitOfLife',
-    amount: 1,
     effects: {
       offset: true,
       rotate: true,
@@ -117,14 +116,11 @@ sketch(
   settings,
   async ({ context, width, height, audio, body }) => {
     let bodyDrawing = new BodyDrawing(context, body, settings?.drawBody);
-    let sacreds: Sacred[] = createSacred(
-      getSacredType(settings.sacred.type),
-      width,
-      height,
-      settings,
-      audio,
-      body,
-    );
+
+    const ctor = getSacredType(settings.sacred.type);
+    const sacred = new ctor('center');
+
+    sacred.init(settings.sacred, audio, body);
 
     return ({ width, height, context }) => {
       const { d2 } = context;
@@ -136,16 +132,13 @@ sketch(
         context,
         settings.composition,
         () => bodyDrawing?.draw(0, 0, width, height),
-        () =>
-          sacreds.forEach((flower) => {
-            d2.translate(width / 2, height / 2);
-            flower.draw(context);
-          }),
+        () => {
+          d2.translate(width / 2, height / 2);
+          sacred.draw(context);
+        },
       );
 
       d2.restore();
-
-      // mouth.draw(width / 2, height / 2);
     };
   },
   {
@@ -158,7 +151,19 @@ sketch(
       video: VideoResource,
     },
     bindings: {
-      sacred: { expanded: true, inherit: true },
+      sacred: {
+        expanded: true,
+        inherit: true,
+        type: {
+          options: SacredTypes.toObject(),
+        },
+        group: {
+          options: objectFromStrings('circle', 'node'),
+        },
+        'effects.audio': {
+          options: AudioMappingStrategy.toObject(),
+        },
+      },
     },
     breaking: [
       'sacred.type',

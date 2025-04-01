@@ -5,7 +5,6 @@ import { equations, EquationString, solveEquations } from '@core/art/equations';
 import '@core/art/equations';
 import { DrawEquations } from '@core/art/equations';
 import { d } from '@core/defaults';
-import '@/config';
 import { AudioDraw } from '../../drawing/AudioDraw';
 import { SketchSettings } from '@core/types/sketch';
 

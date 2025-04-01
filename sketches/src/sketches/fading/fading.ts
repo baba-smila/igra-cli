@@ -8,8 +8,7 @@ import { sketch } from '@core';
 import { AudioResource, VideoResource } from '@core/resources';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import * as Tone from 'tone';
-import { mapRange } from '@tweakpane/core';
-import { AutoFilter, FMSynth, Noise } from 'tone';
+import { WaveEffect } from '@core/art/effects/WaveEffect';
 
 type Settings = SketchSettings<
   {
@@ -19,6 +18,9 @@ type Settings = SketchSettings<
   {
     audio: AudioResource;
     video: VideoResource;
+  },
+  {
+    wave: WaveEffect;
   }
 > & {
   drawBody?: BodyDrawingOptions;
@@ -36,6 +38,11 @@ const settings: Settings = {
     audio: {
       source: 'microphone',
       file: 'assets/audio/time.mp3',
+    },
+  },
+  effects: {
+    wave: {
+      enable: false,
     },
   },
   plugins: {
@@ -77,7 +84,7 @@ sketch(
     // noise.start();
 
     return ({ context, width, height, d2, audio, body }) => {
-      const perspective = body.perspective({
+      const perspective = body.pov({
         width,
         height,
         strategy: 'center',
@@ -100,6 +107,9 @@ sketch(
     resources: {
       video: VideoResource,
       audio: AudioResource,
+    },
+    effects: {
+      wave: WaveEffect,
     },
   },
 );

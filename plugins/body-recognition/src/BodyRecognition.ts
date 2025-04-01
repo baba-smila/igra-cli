@@ -3,16 +3,13 @@ import '@tensorflow/tfjs-core';
 import { BodySegmentation } from './bodySegmentation/BodySegmentation.js';
 import { PoseDetection } from './poseDetection/PoseDetection.js';
 import { defaults } from '@core/defaults.js';
-import {
-  BodyRecognitionData,
-  BodyRecognitionOptions,
-  Observer,
-} from './BodyRecognition.types.js';
-import { Updatable } from '@core/types/class/Updatable.js';
+import { Observer } from './BodyRecognition.types.js';
 import _ from 'lodash';
 import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
 import { Vector } from '@core/art/vector.js';
+import { Disposable } from '@igrajs/core/types/Disposable.js';
+import { BodyRecognitionOptions } from './BodyRecognition.options.js';
 
 // LOW: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation
@@ -28,21 +25,17 @@ export async function createBodyRecognition(
 }
 //#endregion
 
-export class BodyRecognition
-  extends Updatable<BodyRecognitionData>
-  implements PluginAPI
-{
+export class BodyRecognition implements PluginAPI, Disposable {
   //#region Constructor
   constructor(
     public video: VideoResourceInstance,
     options?: BodyRecognitionOptions,
   ) {
-    super(defaults(options, BodyRecognitionOptions), 'body');
+    this.options = defaults(options, BodyRecognitionOptions);
   }
   //#endregion
 
   async dispose() {
-    await super.dispose();
     await this.segmentation?.dispose();
     await this.poseDetection?.dispose();
   }
@@ -51,79 +44,56 @@ export class BodyRecognition
   // private systems: BRSystem[] = [];
   segmentation: BodySegmentation;
   poseDetection: PoseDetection;
-  declare options: BodyRecognitionOptions;
+  options: BodyRecognitionOptions;
   //#endregion
 
   //#region Init
   async init() {
-    super.init();
-
-    const useServer = !!this.options.useServer;
-
     const { segmentation, poseDetection } = this.options;
 
     if (segmentation.enable) {
       this.segmentation = await new BodySegmentation(
         this.video,
         segmentation,
-      ).init(useServer);
-
-      this.segmentation.onDataUpdated.subscribe(() => this.updateData());
-      this.segmentation.onUpdated.subscribe(() => this.onUpdated.next());
+      ).init();
     }
     if (poseDetection?.enable) {
       this.poseDetection = await new PoseDetection(
         this.video,
         poseDetection,
-      ).init(useServer);
-
-      this.poseDetection.onDataUpdated.subscribe(() => this.updateData());
-      this.poseDetection.onUpdated.subscribe(() => this.onUpdated.next());
+      ).init();
     }
 
     return this;
   }
 
-  async getData() {
-    return {
-      segmentation: await this.segmentation?.getData(),
-      poseDetection: await this.poseDetection?.getData(),
-    } as BodyRecognitionData;
-  }
-
-  //#endregion
-
-  //#region Update
-  async setData(data: BodyRecognitionData) {
-    if (this.segmentation) this.segmentation.setData(data.segmentation);
-    if (this.poseDetection) this.poseDetection.setData(data.poseDetection);
-  }
   //#endregion
 
   //#region Observers
-  get observers() {
+  getObservers() {
     this.validatePoseDetection();
 
     if (!this.poseDetection.poses) return [];
 
     const observers = this.poseDetection.poses.map((pose) => {
-      const observer: Observer = {} as any;
+      const observer: Observer = {
+        score: pose.score,
+        keypoints: pose.keypoints,
+      } as any;
 
       observer.nose = pose.keypoints.find(
         (keypoint) => keypoint.name === 'nose',
       );
-      const leftEye = (observer.leftEye = pose.keypoints.find(
+      const leftEye = pose.keypoints.find(
         (keypoint) => keypoint.name === 'left_eye',
-      ));
-      const rightEye = (observer.rightEye = pose.keypoints.find(
+      );
+      const rightEye = pose.keypoints.find(
         (keypoint) => keypoint.name === 'right_eye',
-      ));
-      observer.eyes = [observer.leftEye, observer.rightEye];
-      observer.score =
-        ((observer.leftEye?.score ?? 0) +
-          (observer.rightEye?.score ?? 0) +
-          (observer.nose?.score ?? 0)) /
-        3;
+      );
+      observer.eyes = {
+        left: leftEye,
+        right: rightEye,
+      };
 
       if (leftEye && rightEye) {
         const eyeDistance = Math.sqrt(
@@ -158,20 +128,17 @@ export class BodyRecognition
   }
   //#endregion
 
-  //#region Perspective (x, y)
-  private _perspective: Vector;
+  //#region POV (x, y)
+  pov(
+    width?: number, // Display width - used for perspective normalization
+    height?: number, // Display height - used for perspective normalization
+  ) {
+    const {
+      strategy = 'average',
+      invert = true,
+      errorThreshold,
+    } = this.options.pov;
 
-  perspective({
-    width,
-    height,
-    strategy = 'center',
-    invert = true,
-  }: {
-    width?: number; // Display width - used for perspective normalization
-    height?: number; // Display height - used for perspective normalization
-    strategy: 'center' | 'average'; // Middle nose x position or average
-    invert: boolean; // Camera is facing the user
-  }) {
     this.validatePoseDetection();
 
     width = width ?? this.poseDetection.width;
@@ -181,17 +148,14 @@ export class BodyRecognition
     let perspective: Vector;
 
     // Get the noses
-    const observers = this.observers;
+    const observers = this.getObservers();
 
     // Calculate the perspective based on the noses
     if (!observers?.length) return null;
 
     const noses = observers.map((c) => c.nose);
-    const avgScore = _.meanBy(noses, 'score');
 
-    if (avgScore < 0.3) return null;
-
-    if (strategy === 'average') {
+    if (strategy === 'middle') {
       // Calculate the average of the x positions
       perspective = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
     } else {
@@ -202,10 +166,10 @@ export class BodyRecognition
     }
 
     if (
-      perspective.x < 0 ||
-      perspective.y < 0 ||
-      perspective.x > this.poseDetection.width ||
-      perspective.y > this.poseDetection.height
+      perspective.x < errorThreshold ||
+      perspective.y < errorThreshold ||
+      perspective.x > this.poseDetection.width - errorThreshold ||
+      perspective.y > this.poseDetection.height - errorThreshold
     )
       return null;
 
@@ -219,12 +183,10 @@ export class BodyRecognition
     if (invert) return perspective.invert(width, height);
 
     return perspective;
-    // this._perspective = perspective;
   }
   //#endregion
 
   //#region Distance
-  private _distance: number;
   distance({
     strategy = 'center',
   }: {
@@ -234,26 +196,22 @@ export class BodyRecognition
     let distance = 0;
 
     // Get the noses
-    const observers = this.observers;
+    const observers = this.getObservers();
 
     // Calculate the distance based on the noses
-    if (observers?.length) {
-      const avgScore = _.meanBy(observers, 'score');
+    if (!observers?.length) return null;
 
-      if (avgScore < 0.2) return this._distance ?? distance;
+    if (strategy === 'average') {
+      // Calculate the average of the x positions
+      distance = _.meanBy(observers, 'distance');
+    } else {
+      // Middle nose x position / or first nose
+      const middleObserver = observers.find((observer) => observer.middle);
 
-      if (strategy === 'average') {
-        // Calculate the average of the x positions
-        distance = _.meanBy(observers, 'distance');
-      } else {
-        // Middle nose x position / or first nose
-        const middleObserver = observers.find((observer) => observer.middle);
-
-        distance = middleObserver.distance;
-      }
+      distance = middleObserver.distance;
     }
 
-    return (this._distance = distance);
+    return distance;
   }
   //#endregion
 

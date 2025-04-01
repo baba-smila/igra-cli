@@ -25,6 +25,10 @@
         "hidden": true,
         "group": "Frontend"
       },
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/../**",
+        "!**/node_modules/**"
+      ],
       "suppressMultipleSessionWarning": true
     },
   ],

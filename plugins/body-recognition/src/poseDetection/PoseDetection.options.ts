@@ -34,38 +34,53 @@ export type PoseDetectionOptions = TSRendererOptions & {
 // | MoveNetModelConfig
 // and add the different string options as actual typed options
 export interface PoseDetectionModelConfig {
-  runtime?: 'tfjs' | 'mediapipe';
+  // Common
   solutionPath?: string;
+  modelType?:
+    | 'SinglePose.Lightning'
+    | 'SinglePose.Thunder'
+    | 'MultiPose.Lightning'
+    | 'light'
+    | 'heavy'
+    | 'full';
+  modelUrl?: string | io.IOHandler;
+  enableSmoothing?: boolean;
+  // BlazePose related
+  runtime?: 'tfjs' | 'mediapipe';
   detectorModelUrl?: string | io.IOHandler;
   landmarkModelUrl?: string | io.IOHandler;
+  maxContinuousChecks?: number;
+  minDetectionConfidence?: number;
+  minTrackingConfidence?: number;
+  enableSegmentation?: boolean;
+  smoothSegmentation?: boolean;
+  // PoseNet/MobileNet related
   architecture?: PoseNetArchitecture;
   outputStride?: PoseNetOutputStride;
   inputResolution?: InputResolution;
   multiplier?: MobileNetMultiplier;
   quantBytes?: QuantBytes;
-  enableSmoothing?: boolean;
-  modelType?:
-    | 'SinglePose.Lightning'
-    | 'SinglePose.Thunder'
-    | 'MultiPose.Lightning';
-  modelUrl?: string | io.IOHandler;
-  minPoseScore?: number;
-  multiPoseMaxDimension?: number;
+  maxPoses?: number;
+  flipHorizontal?: boolean;
+  scoreThreshold?: number;
+  nmsRadius?: number;
+  // MoveNet related
   enableTracking?: boolean;
   trackerType?: TrackerType;
   trackerConfig?: TrackerConfig;
+  minPoseScore?: number;
+  multiPoseMaxDimension?: number;
 }
-
-// TODO: Add pose detection predefined configs - like 'accurate', 'fast', 'default'
-// export const PercisionPoseDetectionConfig = {};
 
 export const PoseDetectionOptions: PoseDetectionOptions = {
   ...TSRendererOptions,
-  fps: 10,
+  fps: 20,
   model: SupportedModels.MoveNet,
   modelConfig: {
-    modelType: 'SinglePose.Lightning',
-    enableSmoothing: true,
+    modelType: 'MultiPose.Lightning',
+    minPoseScore: 0.4,
+    scoreThreshold: 0.4,
+    maxPoses: 3,
   },
   rendererOptions: d(SkeletonDrawerOptions),
 };

@@ -8,6 +8,7 @@ import _ from 'lodash';
 import { ReplaceValues } from '@core/types/utils.js';
 import { analyze } from 'web-audio-beat-detector';
 import { Disposable, HasIndex } from '@core/types/index.js';
+import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
 
 type AudioAnalyserRegions = {
   low?: number;
@@ -49,7 +50,7 @@ const regionRanges: ReplaceValues<AudioAnalyserRegions, [number, number]> = {
   hiHi: [75, 100],
 };
 
-export class AudioAnalyser implements Disposable {
+export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   constructor(
     public audio: AudioResourceInstance,
     options: AudioAnalyserOptions,
@@ -143,7 +144,7 @@ export class AudioAnalyser implements Disposable {
     this._bufferResetInterval = setInterval(() => {
       this.recorder.stop();
       this.recorder.start();
-    }, this.options.bpmSamplingInterval);
+    }, this.options.bpmInterval);
 
     this.recorder.start();
   }
@@ -208,26 +209,25 @@ export class AudioAnalyser implements Disposable {
   }
 
   private createAnalyserNode() {
+    const { binCount } = this.options;
     const {
       minFrequency,
       maxFrequency,
-      binCount,
       minDecibel,
       maxDecibel,
       smoothingTimeConstant,
-    } = this.options;
+    } = this.options.advanced;
 
     const mediaSource = this.audioContext.createMediaStreamSource(this.stream);
     const analyserNode = this.audioContext.createAnalyser();
 
-    // CONSIDER: Adding the rest of the options to the analyser
     analyserNode.smoothingTimeConstant = smoothingTimeConstant;
     analyserNode.fftSize = binCount * 2;
     analyserNode.minDecibels = minDecibel;
     analyserNode.maxDecibels = maxDecibel;
 
     let audioNode: AudioNode = analyserNode;
-    if (this.options.minFrequency || this.options.maxFrequency) {
+    if (minFrequency || maxFrequency) {
       if (minFrequency) {
         var highpass = this.audioContext.createBiquadFilter();
 
@@ -289,7 +289,7 @@ export class AudioAnalyser implements Disposable {
       // Calculate the general volume
       this.volume = this.metrics.volume = this._calculateVolume();
 
-      const { contrastIntensity } = this.options;
+      const { contrastIntensity } = this.options.advanced;
       if (contrastIntensity) {
         this.frequency.data = contrastArray(
           this.frequency.data,
@@ -325,7 +325,7 @@ export class AudioAnalyser implements Disposable {
   private _calculateVolume(start: number = 0, end: number = this.binCount) {
     const frequencies = this.frequency.data.slice(start, end);
 
-    if (this.options.volumeAlgorithm == 'amplitude') {
+    if (this.options.advanced.volumeAlgorithm == 'amplitude') {
       let sum = 0;
       for (const amplitude of frequencies) sum += amplitude * amplitude;
 

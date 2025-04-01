@@ -14,13 +14,9 @@ export const TSRendererOptions: TSRendererOptions = {
   backend: 'webgl',
 };
 
-export abstract class TSRenderer<TData = any> extends Renderer<TData> {
-  constructor(
-    options: TSRendererOptions,
-    video?: VideoResourceInstance,
-    namespace: string = null,
-  ) {
-    super(options, video, namespace);
+export abstract class TSRenderer extends Renderer {
+  constructor(options: TSRendererOptions, video?: VideoResourceInstance) {
+    super(options, video);
   }
 
   declare options: TSRendererOptions;

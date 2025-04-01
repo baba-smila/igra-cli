@@ -7,6 +7,11 @@
       "name": "Execute CLI dev command",
       "cwd": "${workspaceFolder}",
       "command": "npm run dev -- dev -p ../sketches",
+      "sourceMaps": true,
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/../**",
+        "!**/node_modules/**"
+      ],
       "suppressMultipleSessionWarning": true
     },
     {
@@ -15,6 +20,7 @@
       "name": "Execute CLI run command",
       "cwd": "${workspaceFolder}",
       "command": "npm run dev -- run -p ../sketches",
+      "sourceMaps": true,
       "suppressMultipleSessionWarning": true
     }
   ]

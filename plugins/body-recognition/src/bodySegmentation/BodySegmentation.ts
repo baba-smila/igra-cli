@@ -7,7 +7,7 @@ import {
 import { TSRenderer } from '../TSRenderer.js';
 import { defaults } from '@core/defaults.js';
 import { RGBA } from '@core/art/style/color/index.js';
-import { BodySegmentationOptions } from './BodySegmentation.types.js';
+import { BodySegmentationOptions } from './BodySegmentation.options.js';
 import '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-webgl';
 import '@mediapipe/selfie_segmentation';
@@ -19,13 +19,7 @@ import { VideoResourceInstance } from '@core/resources/index.js';
 //   global.ImageData = require('canvas').ImageData;
 // }
 
-export type BodySegmentationData = {
-  segments: Segmentation[];
-  image: ImageData;
-  mask: ImageData;
-};
-
-export class BodySegmentation extends TSRenderer<BodySegmentationData> {
+export class BodySegmentation extends TSRenderer {
   //#region Constructor
   constructor(video: VideoResourceInstance, options?: BodySegmentationOptions) {
     super(defaults(options, BodySegmentationOptions), video);
@@ -33,29 +27,25 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
   //#endregion
 
   //#region Fields
-
   segments: Segmentation[] = [];
   mask?: ImageData;
   segmenter: BodySegmenter;
   declare options: BodySegmentationOptions;
-
   //#endregion
 
   //#region Initialization
-  async init(useServer = false) {
+  async init() {
     super.init();
 
-    if (!useServer) {
-      const { model, runtime, modelType, modelConfig } = this.options;
+    const { model, runtime, modelType, modelConfig } = this.options;
 
-      this.segmenter = await createBodySegmenter(model, {
-        runtime,
-        modelType,
-        ...modelConfig,
-      });
+    this.segmenter = await createBodySegmenter(model, {
+      runtime,
+      modelType,
+      ...modelConfig,
+    });
 
-      this.startInterval();
-    }
+    this.startInterval();
 
     return this;
   }
@@ -70,22 +60,6 @@ export class BodySegmentation extends TSRenderer<BodySegmentationData> {
     if (mask || render) await this.createBinaryMask();
     if (render) await this.renderSegmentation();
   }
-
-  async getData() {
-    return {
-      segments: this.segments,
-      image: this.context.getImageData(0, 0, this.width, this.height) as any,
-      mask: this.mask,
-    };
-  }
-
-  async setData(data: BodySegmentationData) {
-    this.segments = data.segments;
-    this.clear();
-    this.context.putImageData(data.image, 0, 0);
-    this.mask = data.mask;
-  }
-
   //#endregion
 
   //#region Render Binary & Draw

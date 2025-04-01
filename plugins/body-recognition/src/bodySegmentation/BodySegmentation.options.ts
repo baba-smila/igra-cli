@@ -42,6 +42,5 @@ export const BodySegmentationOptions: BodySegmentationOptions = {
     foregroundThreshold: 0.6,
     opacity: 1,
     blurAmount: 5,
-    flipHorizontal: true,
   },
 };

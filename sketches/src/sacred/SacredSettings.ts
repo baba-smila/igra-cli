@@ -21,16 +21,12 @@ export type SacredSettings<TOptions extends SacredOptions = SacredOptions> =
   > & {
     drawBody: BodyDrawingOptions;
     composition: Composition;
-    sacred: TOptions & {
-      type: SacredTypes;
-      amount: number;
-    };
+    sacred: TOptions;
   };
 
 export const SacredSettings: SacredSettings = {
   ...d(SketchSettings),
   sacred: {
-    amount: 1,
     type: 'FruitOfLife',
   },
 };
