@@ -1,4 +1,4 @@
-import { PluginOptions } from '@igrajs/core/internal/types/plugins/PluginOptions.js';
+import { PluginOptions } from '@core/internal/types/plugins/index.js';
 
 export type AudioAnalyserOptions = PluginOptions & {
   frequency?: boolean;

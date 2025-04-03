@@ -1,4 +1,4 @@
-import { RenderContext } from '@core/types';
+import { RenderContext } from '@core/runtime/types';
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { defaults } from '@core/defaults';
 

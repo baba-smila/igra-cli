@@ -48,13 +48,7 @@ export class SacredLines {
             strategy,
           );
         } else {
-          this.drawGroups(
-            context,
-            petals,
-            lineOptions,
-            petalOptions,
-            strategy,
-          );
+          this.drawGroups(context, petals, lineOptions, petalOptions, strategy);
         }
         break;
     }

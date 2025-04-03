@@ -1,6 +1,6 @@
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { applyStyle, Style } from '@core/art/style';
-import { RenderContext } from '@core/types';
+import { RenderContext } from '@core/runtime/types';
 import { BEGIN_KIND } from 'p5';
 import { applyStrokeStyle } from '@core/art/style';
 import { StrokeStyle } from '@core/art/style';

@@ -8,7 +8,7 @@ import _ from 'lodash';
 import { ReplaceValues } from '@core/types/utils.js';
 import { analyze } from 'web-audio-beat-detector';
 import { Disposable, HasIndex } from '@core/types/index.js';
-import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
+import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 
 type AudioAnalyserRegions = {
   low?: number;
@@ -56,8 +56,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     options: AudioAnalyserOptions,
     mappingOptions: AudioMappingOptions,
   ) {
-    this.stream = audio.stream;
-    this.audioContext = audio.context;
+    this.mediaStream = audio.mediaStream;
+    this.audioContext = audio.audioContext;
     this._disposeResource = audio.dispose;
     this.options = defaults(options, AudioAnalyserOptions);
     this.mappingOptions = defaults(mappingOptions, AudioMappingOptions);
@@ -71,8 +71,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private _bpmCount: number = 0;
   private _disposeResource: () => void;
   buffer: AudioBuffer;
-  stream: MediaStream;
-  recorder: MediaRecorder;
+  mediaStream: MediaStream; // Actual stream
+  mediaRecorder: MediaRecorder; // For BPM Analysis
   analyserNode: AnalyserNode;
   bpmAnalyser: any;
   audioContext: AudioContext;
@@ -111,7 +111,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   };
 
   async dispose() {
-    this.recorder.stop();
+    this.mediaRecorder.stop();
     this._disposeResource?.();
     clearInterval(this._interval);
     clearInterval(this._bufferResetInterval);
@@ -133,8 +133,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   }
 
   private initBufferAnalysis() {
-    this.recorder = new MediaRecorder(this.stream);
-    this.recorder.ondataavailable = async (e) => {
+    this.mediaRecorder = new MediaRecorder(this.mediaStream);
+    this.mediaRecorder.ondataavailable = async (e) => {
       if (!e?.data?.size) return;
 
       this.buffer = await this.convertBlobToAudioBuffer(e.data);
@@ -142,11 +142,11 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     };
 
     this._bufferResetInterval = setInterval(() => {
-      this.recorder.stop();
-      this.recorder.start();
+      this.mediaRecorder.stop();
+      this.mediaRecorder.start();
     }, this.options.bpmInterval);
 
-    this.recorder.start();
+    this.mediaRecorder.start();
   }
 
   private async convertBlobToAudioBuffer(blob) {
@@ -218,7 +218,9 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       smoothingTimeConstant,
     } = this.options.advanced;
 
-    const mediaSource = this.audioContext.createMediaStreamSource(this.stream);
+    const mediaSource = this.audioContext.createMediaStreamSource(
+      this.mediaStream,
+    );
     const analyserNode = this.audioContext.createAnalyser();
 
     analyserNode.smoothingTimeConstant = smoothingTimeConstant;

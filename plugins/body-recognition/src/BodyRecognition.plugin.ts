@@ -26,7 +26,7 @@ export class BodyRecognitionPlugin
     },
   };
 
-  async initialize(context: SketchContext) {
+  async init(context: SketchContext) {
     this.bindings.resource.options = context.runtime
       .getResourceNames(VideoResource)
       .toObject();

@@ -28,22 +28,34 @@ const gradients: Record<string, Record<number, ColorString>> = {
     0: '#459696',
     1: '#459696',
   },
+  d: {
+    0: '#008190',
+    1: '#008190',
+  },
 };
 
 sketch(
   {
     name: 'Gradients',
+    background: null,
     rows: 1,
-    cols: 25,
-    angle: 16,
-    scale: 1.7,
+    cols: 50,
+    angle: 0,
+    scale: 0.9,
     speed: 1,
     gradients,
-    gradient: 'b',
+    gradient: 'c',
     power: 1.01,
     mirror: false,
     invert: false,
-    alternateCols: 2,
+    renderEveryNCol: 3,
+    effects: {
+      wave: {
+        enable: true,
+        amplitude: 41.7,
+        frequency: 0.8,
+      },
+    },
     general: {
       animation: {
         animate: false,
@@ -53,6 +65,7 @@ sketch(
       dimensions: {
         width: 1200,
         height: 1842,
+        pixelRatio: 3,
         orientation: 'portrait',
       },
     },
@@ -60,10 +73,10 @@ sketch(
   ({ d2, settings, totalFrames }) => {
     const grid = new Grid(d2, settings);
     const gradient = new Gradient(d2, gradients[settings.gradient]);
-    const midFrame = totalFrames / 2;
-    const { power, mirror, invert, alternateCols } = settings;
 
     return ({ d2, width, height, settings, frame }) => {
+      const midFrame = totalFrames / 2;
+      const { power, mirror, invert, renderEveryNCol } = settings;
       d2.clearRect(0, 0, width, height);
       let timeFactor = 1 + (frame / totalFrames) * 5;
 
@@ -79,7 +92,8 @@ sketch(
       d2.translate(-width / 2, -height / 2);
 
       grid.draw(({ cellWidth, cellHeight, col, row, cols, rows }) => {
-        if (!!alternateCols && col % alternateCols == 0) return;
+        // Render every N column
+        if (col % renderEveryNCol !== 0) return;
 
         // Shrink the gradient towards the center
         const diff = Math.abs(col / cols - 0.5) * power;

@@ -73,7 +73,7 @@ export class AudioAnalysisPlugin
     },
   };
 
-  async initialize(context: SketchContext) {
+  async init(context: SketchContext) {
     this.bindings.resource.options = context.runtime
       .getResourceNames(AudioResource)
       .toObject();

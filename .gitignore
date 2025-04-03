@@ -3,3 +3,16 @@ dist
 presets
 settings
 packages
+*.mov
+*.mp4
+*.avi
+*.mkv
+*.webm
+*.flv
+*.wmv
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.aac
+*.m4a

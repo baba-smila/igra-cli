@@ -29,6 +29,7 @@ type Settings = SketchSettings<
 
 const settings: Settings = {
   name: 'Fading',
+  background: null,
   drawBody: d(BodyDrawingOptions),
   composition: d(Composition),
   resources: {
@@ -66,7 +67,7 @@ const settings: Settings = {
 
 sketch(
   settings,
-  async ({ context, body, include }) => {
+  async ({ context, body, attach: include }) => {
     const tone = include(Tone);
     let bodyDrawing = new BodyDrawing(context, body, settings.drawBody);
     // FIX: Tone.js is not working
@@ -83,19 +84,15 @@ sketch(
     // start the autofilter LFO
     // noise.start();
 
-    return ({ context, width, height, d2, audio, body }) => {
-      const perspective = body.pov({
-        width,
-        height,
-        strategy: 'center',
-        invert: true,
-      });
+    return ({ context, width, height, d2, audio, body, resources }) => {
       compose(
         context,
         settings.composition,
         () => {},
         () => bodyDrawing?.draw(0, 0, width, height),
       );
+
+      // d2.drawImage(resources.video.currentFrame, 0, 0, width, height);
     };
   },
   {

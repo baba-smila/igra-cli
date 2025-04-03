@@ -139,7 +139,7 @@ export type SacredOptions<
   TPetalOptions extends SacredPetalOptions = SacredPetalOptions,
   TLineOptions extends SacredLineOptions = SacredLineOptions,
 > = {
-  type: SacredTypes;
+  type?: SacredTypes;
   petalOptions?: TPetalOptions[];
   lineOptions?: TLineOptions[];
   effects?: {

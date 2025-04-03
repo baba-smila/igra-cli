@@ -21,6 +21,7 @@ type Settings = SketchSettings<{ body: BodyRecognitionPlugin }> & {
 
 const settings: Settings = {
   name: 'Beauty',
+  background: null,
   general: {
     animation: {
       fps: 10,
