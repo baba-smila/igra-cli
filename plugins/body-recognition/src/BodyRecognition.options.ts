@@ -8,12 +8,16 @@ export type BodyRecognitionOptions = PluginOptions &
   TSRendererOptions & {
     segmentation?: BodySegmentationOptions;
     poseDetection?: PoseDetectionOptions;
-    pov?: {
-      strategy: 'middle' | 'average'; // Middle person or average of all people
-      invert: boolean; // Camera is facing the user
-      errorThreshold?: number; // Error threshold for x and y
-    };
+    pov?: BodyRecognitionPOVOptions;
   };
+
+export type BodyRecognitionPOVOptions = {
+  strategy?: 'middle' | 'average'; // Middle person or average of all people
+  invert?: boolean; // Camera is facing the user
+  errorThreshold?: number; // Error threshold for x and y
+  lerp?: number; // Lerp value for smoothing
+  relativeToCenter?: boolean; // Relative to center of the canva
+};
 
 export const BodyRecognitionOptions: BodyRecognitionOptions = {
   ...d(PluginOptions),

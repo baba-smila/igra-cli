@@ -7,10 +7,11 @@ import { contrastArray } from '@core/extensions/index.js';
 import _ from 'lodash';
 import { ReplaceValues } from '@core/types/utils.js';
 import { analyze } from 'web-audio-beat-detector';
-import { Disposable, HasIndex } from '@core/types/index.js';
+import { HasIndex } from '@core/types/index.js';
 import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 
-type AudioAnalyserRegions = {
+export type AudioAnalyserRegions = {
+  all?: number;
   low?: number;
   mid?: number;
   high?: number;
@@ -24,19 +25,28 @@ type AudioAnalyserRegions = {
   hiHi: number;
 };
 
-type AudioAnalyserMetrics = AudioAnalyserRegions & {
-  // Main volume
-  volume?: number;
-  beating?: boolean;
-  quarter?: boolean;
-  half?: boolean;
-  eighth?: boolean;
-  sixteenth?: boolean;
-  bpm?: number;
+export type AudioAnalyserBeat = {
+  eighth?: boolean | number;
+  quarter?: boolean | number;
+  half?: boolean | number;
+  whole?: boolean | number;
+  double?: boolean | number;
+  quadruple?: boolean | number;
+  octuple?: boolean | number;
 };
+
+export type AudioAnalyserMetrics = AudioAnalyserRegions &
+  AudioAnalyserBeat & {
+    // Main volume
+    volume?: number;
+    bpm?: number;
+  };
+
+export type AudioAnalyserMetricsKeys = keyof AudioAnalyserMetrics;
 
 // Percentage ranges for the various regions of frequencies
 const regionRanges: ReplaceValues<AudioAnalyserRegions, [number, number]> = {
+  all: [0, 100],
   low: [0, 30],
   loLow: [0, 15],
   hiLow: [15, 30],
@@ -68,7 +78,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private _interval: any;
   private _bufferResetInterval: any;
   private _bpmInterval: any;
-  private _bpmCount: number = 0;
+  private _sixteenthCount: number = 0;
   private _disposeResource: () => void;
   buffer: AudioBuffer;
   mediaStream: MediaStream; // Actual stream
@@ -144,9 +154,15 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this._bufferResetInterval = setInterval(() => {
       this.mediaRecorder.stop();
       this.mediaRecorder.start();
-    }, this.options.bpmInterval);
+    }, this.options.detectBPMInterval);
 
     this.mediaRecorder.start();
+
+    // First one is after 10 seconds - the rest, defined in the options
+    setTimeout(() => {
+      this.mediaRecorder.stop();
+      this.mediaRecorder.start();
+    }, 10000);
   }
 
   private async convertBlobToAudioBuffer(blob) {
@@ -166,30 +182,32 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     });
   }
 
+  private _sixteenthLength = 0;
   async analyseBuffer() {
     try {
       this.metrics.bpm = Math.round(await analyze(this.buffer));
       clearInterval(this._bpmInterval);
+      const quarterLength = 60000 / this.metrics.bpm;
+      const sixteenthLength = quarterLength / 4;
       this._bpmInterval = setInterval(async () => {
-        this.metrics.beating = true;
-        setTimeout(
-          () => (this.metrics.beating = false),
-          1000 / this.metrics.bpm,
-        );
-
-        this._bpmCount++;
-        if (this._bpmCount % 2 == 0) this.metrics.half = true;
-        else this.metrics.half = false;
-
-        if (this._bpmCount % 4 == 0) this.metrics.quarter = true;
-        else this.metrics.quarter = false;
-
-        if (this._bpmCount % 8 == 0) this.metrics.eighth = true;
-        else this.metrics.eighth = false;
-
-        if (this._bpmCount % 16 == 0) this.metrics.sixteenth = true;
-        else this.metrics.sixteenth = false;
-      }, this.metrics.bpm);
+        this._sixteenthCount += 1;
+        if (this._sixteenthCount % 2 == 0) this.metrics.eighth = 1;
+        else this.metrics.eighth = 0;
+        if (this._sixteenthCount % 4 == 0) this.metrics.quarter = 1;
+        else this.metrics.quarter = 0;
+        if (this._sixteenthCount % 8 == 0) this.metrics.half = 1;
+        else this.metrics.half = 0;
+        if (this._sixteenthCount % 16 == 0) this.metrics.whole = 1;
+        else this.metrics.whole = 0;
+        if (this._sixteenthCount % 32 == 0) this.metrics.double = 1;
+        else this.metrics.double = 0;
+        if (this._sixteenthCount % 64 == 0) this.metrics.quadruple = 1;
+        else this.metrics.quadruple = 0;
+        if (this._sixteenthCount == 64) {
+          this.metrics.octuple = 1;
+          this._sixteenthCount = 0;
+        } else this.metrics.octuple = 0;
+      }, sixteenthLength);
     } catch {}
   }
 

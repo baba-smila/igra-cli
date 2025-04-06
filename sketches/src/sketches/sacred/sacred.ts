@@ -91,7 +91,7 @@ export const settings: SacredSettings = {
     audio: {
       enable: true,
       source: 'file',
-      file: ASSETS.audio['time.mp3'],
+      url: ASSETS.audio['time.mp3'],
     },
   },
   plugins: {

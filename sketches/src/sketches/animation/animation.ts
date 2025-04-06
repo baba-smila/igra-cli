@@ -1,158 +1,131 @@
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { defaults } from '@core/defaults';
+import { Animation } from '@/animation/Animation';
+import { AnimationSettings } from '@/animation/AnimationSettings';
 import { sketch } from '@core';
-import { Settings } from './animation.types.js';
-import { VideoResource } from '@core/resources/index.js';
-import { Vector } from '@core/art/vector.js';
+import { RGBA } from '@core/art/style';
+import { defaults } from '@core/defaults';
+import { AudioResource, VideoResource } from '@core/resources';
+import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 
-const settings: Settings = {
-  name: 'Animation',
-  animation: {
-    rythmScale: 1.001,
-    layers: {
-      distanceExponent: 1.2,
-      count: 4,
-      path: '/assets/layers',
-      options: [
-        {
-          // Layer 0
-          offset: [0, -320],
-        },
-        {
-          // Layer 1
-          offset: [0, 0],
-        },
-        {
-          // Layer 2
-          offset: [0, 140],
-        },
-        {
-          // Layer 3
-          stick: 'bottom',
-          offset: [0, 50],
-        },
-      ],
+const settings: AnimationSettings = {
+  name: 'First',
+  background: '#000000',
+  pov: {
+    enable: true,
+    power: 5,
+    cursor: {
+      render: true,
+      size: 5,
+      color: 'white',
     },
   },
+  beat: {
+    render: true,
+    color: 'rgba(255, 255, 255, 0.5)',
+  },
   resources: {
-    // audio: {
-    //   source: 'file',
-    //   file: 'assets/audio/time.mp3',
-    // },
-    video: {
-      source: 'camera',
+    camera: {},
+    audio: {
+      source: 'file',
+      url: '/assets/audio/time.mp3',
     },
   },
   plugins: {
     body: {
+      pov: {
+        lerp: 0.3,
+        relativeToCenter: true,
+      },
       poseDetection: {
         enable: true,
       },
     },
   },
+  scenes: [
+    {
+      name: 'Deer',
+      pov: true,
+      layers: [
+        {
+          // Layer 0
+          name: 'Stars',
+          audioResponse: {
+            enable: true,
+            by: 'quarter',
+            scale: 1,
+          },
+        },
+        {
+          // Layer 1
+          name: 'Blurry moving buildings',
+        },
+        {
+          // Layer 2
+          name: 'Deer',
+          scale: 0.5,
+          standalone: true,
+          position: 'center',
+          videoOptions: {
+            playbackRate: 10,
+          },
+        },
+        {
+          // Layer 3
+          name: 'Moving buildings',
+        },
+      ],
+    },
+  ],
 };
 
-defaults(settings, Settings);
-
+defaults(settings, AnimationSettings);
 sketch(
   settings,
-  async ({
-    preload,
-    body,
-    on,
-    update,
-    p,
-    settings,
-    settings: { animation },
-    center,
-  }) => {
-    // TODO: Test preload and events
-    // TODO: Test updating the settings
+  async ({ sketchContext, width, height, center }) => {
+    const { pov: povSettings, beat } = settings;
+    const animation = new Animation(settings);
+    const povColor = povSettings?.cursor?.render
+      ? RGBA.resolve(povSettings.cursor?.color)?.string
+      : null;
+    const beatColor = beat?.render ? RGBA.resolve(beat?.color)?.string : null;
 
-    const layerUrls = Array.from(
-      { length: animation.layers.count },
-      (_, i) => `${animation.layers.path}/${i}.png`,
-    );
+    await animation.loadResources(sketchContext);
 
-    await preload(...layerUrls);
+    return ({ context, d2, time, body, audio }) => {
+      const pov = body.pov(width, height);
+      const scene = animation.currentScene(time);
+      scene.start();
 
-    const layers = layerUrls.map((url) => p.loadImage(url));
-    const { distanceExponent = 1 } = animation.layers;
-    const { perspective: perspectiveOpts } = animation;
-    let _pov: Vector = center;
+      if (!scene) return;
 
-    return ({ p, width, height, center, body }) => {
-      p.clear();
+      for (const layer of scene.layers) layer.render(context, audio, pov);
 
-      _pov = _pov.lerp(body.pov(width, height) ?? center, 0.3);
-
-      for (let layer = 0; layer < animation.layers.count; layer++) {
-        const image = layers[layer];
-        const layerOptions = animation.layers.options?.[layer] ?? {};
-
-        // Offset
-        let { offset, distance, stick } = layerOptions;
-        offset = offset ?? [0, 0];
-
-        // Distance
-        const amp = distanceExponent; // + (audio.metrics.quarter ? 0.1 : 0);
-        // (1 - observerDistance) / 10;
-        distance = 1 + (layer * amp + (distance ?? 0)) / 100;
-
-        let layerWidth = distance ? image.width * distance : image.width;
-
-        // Calculate the height based on the width
-        let layerHeight = (layerWidth * image.height) / image.width;
-
-        // Calculate the x and y positions
-        let x = (width - layerWidth) / 2;
-
-        // Calculate x according to the perspective
-        // Default is to invert the perspective - because the illusion is when the user faces the screen
-        x +=
-          (perspectiveOpts?.invert ? -1 : 1) *
-          ((_pov.x - width / 2) *
-            (distance - 1) *
-            (perspectiveOpts?.exponent ?? 8));
-
-        // Calculate y according to the stick or just center it
-        let y: number;
-        if (stick == 'center') y = (height - layerHeight) / 2;
-        else y = stick == 'top' ? 0 : height - layerHeight;
-
-        // Calculate y according to the perspective
-        // Default is to invert the perspective - because the illusion is when the user faces the screen
-        y +=
-          (_pov.y - height / 2) *
-          (distance - 1) *
-          (perspectiveOpts?.exponent ?? 8);
-
-        // p.translate(width / 2, height / 2);
-        // p.scale(audio.metrics.quarter ? settings.animation.rythmScale : 1);
-
-        // Draw the image - centering it according to its width and height
-        p.image(image, x + offset[0], y + offset[1], layerWidth, layerHeight);
+      if (povSettings?.cursor?.render) {
+        d2.save();
+        d2.translate(center.x, center.y);
+        d2.translate(pov.x, pov.y);
+        d2.fillStyle = povColor;
+        d2.beginPath();
+        d2.arc(0, 0, povSettings.cursor.size, 0, Math.PI * 2);
+        d2.fill();
+        d2.restore();
       }
 
-      // Write the pov's x and y as text on the corner of the canvas
-      p.fill(255);
-      p.textSize(20);
-      p.textAlign(p.LEFT, p.TOP);
-      p.text(`x: ${_pov?.x.toFixed(2)} y: ${_pov?.y.toFixed(2)}`, 0, 0);
-
-      //   p.fill(255, 0, 0, 150);
-      //   p.circle(perspective, height / 2, 10);
+      if (beat?.render) {
+        d2.fillStyle = beatColor;
+        if (audio.metrics.half) d2.fillRect(20, 20, beat.size, beat.size);
+        if (audio.metrics.whole) d2.fillRect(70, 20, beat.size, beat.size);
+      }
     };
   },
   {
-    p5: true,
     resources: {
-      // audio: AudioResource,
-      video: VideoResource,
+      camera: VideoResource,
+      audio: AudioResource,
     },
     plugins: {
       body: BodyRecognitionPlugin,
-      // audio: AudioAnalysisPlugin,
+      audio: AudioAnalysisPlugin,
     },
   },
 );

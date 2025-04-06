@@ -9,7 +9,10 @@ import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
 import { Vector } from '@core/art/vector.js';
 import { Disposable } from '@core/types/Disposable.js';
-import { BodyRecognitionOptions } from './BodyRecognition.options.js';
+import {
+  BodyRecognitionOptions,
+  BodyRecognitionPOVOptions,
+} from './BodyRecognition.options.js';
 
 // LOW: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation
@@ -129,15 +132,19 @@ export class BodyRecognition implements PluginAPI, Disposable {
   //#endregion
 
   //#region POV (x, y)
+  private _previousPov: Vector;
   pov(
     width?: number, // Display width - used for perspective normalization
     height?: number, // Display height - used for perspective normalization
+    options?: BodyRecognitionPOVOptions,
   ) {
     const {
       strategy = 'average',
       invert = true,
-      errorThreshold,
-    } = this.options.pov;
+      errorThreshold = 0,
+      lerp,
+      relativeToCenter = false,
+    } = options ?? this.options.pov;
 
     this.validatePoseDetection();
 
@@ -145,44 +152,54 @@ export class BodyRecognition implements PluginAPI, Disposable {
     height = height ?? this.poseDetection.height;
 
     // Default perspective
-    let perspective: Vector;
+    let pov: Vector;
 
     // Get the noses
     const observers = this.getObservers();
 
     // Calculate the perspective based on the noses
-    if (!observers?.length) return null;
+    if (!observers?.length) pov = new Vector(width / 2, height / 2);
+    else {
+      const noses = observers.map((c) => c.nose);
 
-    const noses = observers.map((c) => c.nose);
+      if (strategy === 'middle') {
+        // Calculate the average of the x positions
+        pov = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
+      } else {
+        // Middle nose x position / or first nose
+        const middleNose = noses[Math.floor(noses.length / 2)];
 
-    if (strategy === 'middle') {
-      // Calculate the average of the x positions
-      perspective = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
-    } else {
-      // Middle nose x position / or first nose
-      const middleNose = noses[Math.floor(noses.length / 2)];
+        pov = new Vector(middleNose.x, middleNose.y);
+      }
 
-      perspective = new Vector(middleNose.x, middleNose.y);
+      if (
+        pov.x < errorThreshold ||
+        pov.y < errorThreshold ||
+        pov.x > this.poseDetection.width - errorThreshold ||
+        pov.y > this.poseDetection.height - errorThreshold
+      )
+        pov = new Vector(width / 2, height / 2);
+
+      // Normalize the perspective
+      pov = new Vector(
+        (pov.x / this.poseDetection.width) * width,
+        (pov.y / this.poseDetection.height) * height,
+      );
+
+      if (invert) pov.x = width - pov.x;
     }
 
-    if (
-      perspective.x < errorThreshold ||
-      perspective.y < errorThreshold ||
-      perspective.x > this.poseDetection.width - errorThreshold ||
-      perspective.y > this.poseDetection.height - errorThreshold
-    )
-      return null;
-
-    // Normalize the perspective
-    perspective = new Vector(
-      (perspective.x / this.poseDetection.width) * width,
-      (perspective.y / this.poseDetection.height) * height,
-    );
-
     // Camera is facing the user - invert the perspective
-    if (invert) return perspective.invert(width, height);
+    if (relativeToCenter)
+      pov = new Vector(pov.x - width / 2, pov.y - height / 2);
 
-    return perspective;
+    if (lerp) {
+      if (this._previousPov) pov = this._previousPov.lerp(pov, lerp);
+
+      this._previousPov = pov;
+    }
+
+    return pov;
   }
   //#endregion
 

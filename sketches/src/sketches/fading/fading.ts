@@ -38,7 +38,7 @@ const settings: Settings = {
     },
     audio: {
       source: 'microphone',
-      file: 'assets/audio/time.mp3',
+      url: 'assets/audio/time.mp3',
     },
   },
   effects: {

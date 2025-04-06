@@ -4,7 +4,7 @@ export type AudioAnalyserOptions = PluginOptions & {
   frequency?: boolean;
   waveform?: boolean;
   interval?: number;
-  bpmInterval?: number;
+  detectBPMInterval?: number;
   binCount?: number;
   advanced?: {
     smoothingTimeConstant?: number;
@@ -22,14 +22,14 @@ export const AudioAnalyserOptions: AudioAnalyserOptions = {
   frequency: true,
   waveform: true,
   interval: 50,
-  bpmInterval: 5000,
-  binCount: 256,
+  detectBPMInterval: 30000,
+  binCount: 2048,
   advanced: {
     smoothingTimeConstant: 0.8,
     minDecibel: -100,
     maxDecibel: -30,
     minFrequency: 0,
-    maxFrequency: 20000,
+    maxFrequency: 10000,
     contrastIntensity: 0,
     volumeAlgorithm: 'amplitude',
   },
