@@ -4,7 +4,7 @@ import { Grid } from '@core/art/grid';
 import { ColorString } from '@core/art/style';
 import { objectFromKeys } from '@core/object';
 import { mapRange } from '@tweakpane/core';
-import { Gradient } from '@core/art/gradient';
+import { Gradient } from '@core/art/style/color';
 import { WaveEffect } from '@core/art/effects/WaveEffect';
 
 const gradients: Record<string, Record<number, ColorString>> = {

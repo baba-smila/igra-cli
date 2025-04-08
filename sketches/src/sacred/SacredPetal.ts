@@ -1,11 +1,10 @@
-import { Angle, Vector } from '@core/types/class';
 import { applyStyle, applyTextStyle, Style } from '@core/art/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types.js';
 import { drawShape } from '@core/art/shape';
-import { RenderContext } from '@core/types';
-import { solveEquations } from '@core/art/equations';
-import { drawByEquations } from '@core/art/equations';
+import { solveEquations, drawByEquations } from '@core/math/equations';
+import { Angle, Vector } from '@core/math/index.js';
+import { RenderContext } from '@core/types/class/RenderContext.js';
 
 export class SacredPetal<
   TSacred extends Sacred<TSacred, TSacredPetal> = any,

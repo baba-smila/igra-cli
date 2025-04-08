@@ -74,10 +74,11 @@ export interface PoseDetectionModelConfig {
 
 export const PoseDetectionOptions: PoseDetectionOptions = {
   ...TSRendererOptions,
-  fps: 20,
+  fps: 24,
   model: SupportedModels.MoveNet,
   modelConfig: {
     modelType: 'MultiPose.Lightning',
+    enableTracking: true,
     minPoseScore: 0.4,
     scoreThreshold: 0.4,
     maxPoses: 3,

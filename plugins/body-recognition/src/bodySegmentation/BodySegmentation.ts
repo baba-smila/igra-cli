@@ -87,7 +87,7 @@ export class BodySegmentation extends TSRenderer {
 
     this.clear();
     drawMask(
-      this.canvas as any,
+      this.context.canvas as any,
       new ImageData(this.width, this.height),
       this.mask,
       opacity,

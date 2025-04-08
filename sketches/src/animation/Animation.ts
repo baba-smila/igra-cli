@@ -1,27 +1,53 @@
 import { SketchContext } from '@core';
-import { AnimationScene } from './AnimationScene';
+import { Scene } from './Scene';
 import { AnimationSettings } from './AnimationSettings';
+import { AudioAnalyser } from '@igrajs/audio-analysis';
+import { Vector } from '@core/math/Vector';
+import { RenderContext } from '@core/types/class/RenderContext';
 
 export class Animation {
   constructor(public settings: AnimationSettings) {
     this.baseUrl = `/assets/animation/${settings.name}`;
     this.scenes = settings.scenes.map(
-      (scene) => new AnimationScene(this, scene),
+      (scene, index) => new Scene(this, index, scene),
     );
   }
 
-  scenes: AnimationScene[];
+  scenes: Scene[];
   baseUrl: string;
 
-  async loadResources(context: SketchContext) {
+  async init(context: SketchContext) {
+    await this.loadResources(context);
+
+    let time = 0;
+    for (const scene of this.scenes) {
+      if (scene.duration) {
+        scene.startTime = time - scene.transition?.duration || 0;
+        scene.endTime = time + scene.duration;
+        time += scene.duration;
+      }
+    }
+  }
+
+  private async loadResources(context: SketchContext) {
     for (const scene of this.scenes) {
       await scene.createResources(context);
     }
   }
 
-  currentScene(time: number) {
-    const showScenes = this.scenes.filter((scene) => scene.shouldShow(time));
+  render(
+    context: RenderContext,
+    time: number,
+    audio?: AudioAnalyser,
+    pov?: Vector,
+  ) {
+    const scenes = this.scenes.filter((scene) => scene.isActive(time));
+    const scene = scenes[scenes.length - 1];
 
-    return showScenes[showScenes.length - 1];
+    scene.start();
+
+    if (!scene) return;
+
+    scene.render(context, time, audio, pov);
   }
 }

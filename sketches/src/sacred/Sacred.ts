@@ -9,17 +9,17 @@ import {
   SacredPetalOptions,
 } from './Sacred.types.js';
 import { defaults } from '@core/defaults';
-import { Angle } from '@core/types/class';
-import { RenderContext } from '@core/types';
 import { AudioMapping } from '@igrajs/audio-analysis';
 import {
   equations,
   Equations,
   solveEquations,
-} from '@core/art/equations';
+  drawByEquations,
+} from '@core/math/equations';
 import { SacredLines } from './SacredLines';
-import { drawByEquations } from '@core/art/equations';
 import { clearStyle } from '@core/art/style';
+import { RenderContext } from '@core/types/class/RenderContext.js';
+import { Angle } from '@core/math/index.js';
 
 export class SacredPetalSet<TScaredPetal extends SacredPetal = SacredPetal> {
   constructor(public options: SacredPetalOptions) {}

@@ -1,10 +1,9 @@
-import { Vector } from '@core/types/class';
-import { Angle } from '@core/types/class';
 import { FlowerOfLifeOptions } from './types.js';
 import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { SacredPetal } from '../SacredPetal';
+import { Angle, Vector } from '@core/math/index.js';
 
 export class FlowerOfLife extends Sacred<FlowerOfLife> {
   declare options: FlowerOfLifeOptions;
@@ -13,7 +12,6 @@ export class FlowerOfLife extends Sacred<FlowerOfLife> {
     options: FlowerOfLifeOptions,
     audioAnalyser?: AudioAnalyser,
     bodyRecognition?: BodyRecognition,
-    copy?: FlowerOfLife,
   ) {
     super.internalInit(options, audioAnalyser, bodyRecognition);
   }

@@ -1,10 +1,9 @@
-import { Vector } from '@core/types/class';
-import { Angle } from '@core/types/class';
 import { FruitOfLifeOptions } from './types.js';
 import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { SacredPetal } from '../SacredPetal';
+import { Angle, Vector } from '@core/math/index.js';
 
 export class FruitOfLife extends Sacred<FruitOfLife> {
   declare options: FruitOfLifeOptions;

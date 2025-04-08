@@ -1,6 +1,7 @@
-import { Keypoint } from '@tensorflow-models/pose-detection';
+import { Keypoint, Pose } from '@tensorflow-models/pose-detection';
 
 export type Observer = {
+  id: number;
   keypoints: Keypoint[];
   eyes: {
     left: Keypoint;
@@ -13,4 +14,6 @@ export type Observer = {
   distance: number;
   ltrPosition: number;
   middle: boolean;
+  first: boolean;
+  pose: Pose;
 };

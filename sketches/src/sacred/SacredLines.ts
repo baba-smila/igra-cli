@@ -4,7 +4,7 @@ import { applyStrokeStyle } from '@core/art/style';
 import '@core/extensions/index.js';
 import { Sacred } from './Sacred';
 import { SacredPetal } from './SacredPetal';
-import { RenderContext } from '@core/types';
+import { RenderContext } from '@core/types/class/RenderContext.js';
 
 export class SacredLines {
   constructor(parent: Sacred) {

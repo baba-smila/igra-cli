@@ -7,7 +7,7 @@ import { Observer } from './BodyRecognition.types.js';
 import _ from 'lodash';
 import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
-import { Vector } from '@core/art/vector.js';
+import { Vector } from '@core/math/Vector.js';
 import { Disposable } from '@core/types/Disposable.js';
 import {
   BodyRecognitionOptions,
@@ -80,7 +80,9 @@ export class BodyRecognition implements PluginAPI, Disposable {
 
     const observers = this.poseDetection.poses.map((pose) => {
       const observer: Observer = {
+        pose,
         score: pose.score,
+        id: pose.id,
         keypoints: pose.keypoints,
       } as any;
 
@@ -120,11 +122,18 @@ export class BodyRecognition implements PluginAPI, Disposable {
       return observer;
     });
 
+    const sortByPosition = observers.sort((a, b) => {
+      if (a.nose.x < b.nose.x) return -1;
+      if (a.nose.x > b.nose.x) return 1;
+      return 0;
+    });
+
     let position = 0;
-    for (const observer of observers.sort((a, b) => a.nose.x - b.nose.x)) {
+    for (const observer of sortByPosition) {
       observer.ltrPosition = position++;
       observer.middle =
         observer.ltrPosition === Math.floor(observers.length / 2);
+      observer.first = observers.every((o) => o.id >= observer.id);
     }
 
     return observers;
@@ -132,24 +141,22 @@ export class BodyRecognition implements PluginAPI, Disposable {
   //#endregion
 
   //#region POV (x, y)
-  private _previousPov: Vector;
+  private _currentPov: Vector;
   pov(
     width?: number, // Display width - used for perspective normalization
     height?: number, // Display height - used for perspective normalization
     options?: BodyRecognitionPOVOptions,
   ) {
-    const {
-      strategy = 'average',
-      invert = true,
-      errorThreshold = 0,
-      lerp,
-      relativeToCenter = false,
-    } = options ?? this.options.pov;
+    if (!this._currentPov) this._currentPov = new Vector(width / 2, height / 2);
+
+    const { strategy, lerp, relativeToCenter, autoCenter } =
+      options ?? this.options.pov;
+    const video = this.video;
 
     this.validatePoseDetection();
 
-    width = width ?? this.poseDetection.width;
-    height = height ?? this.poseDetection.height;
+    width = width ?? video.width;
+    height = height ?? video.height;
 
     // Default perspective
     let pov: Vector;
@@ -158,57 +165,52 @@ export class BodyRecognition implements PluginAPI, Disposable {
     const observers = this.getObservers();
 
     // Calculate the perspective based on the noses
-    if (!observers?.length) pov = new Vector(width / 2, height / 2);
-    else {
-      const noses = observers.map((c) => c.nose);
-
-      if (strategy === 'middle') {
-        // Calculate the average of the x positions
-        pov = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
-      } else {
-        // Middle nose x position / or first nose
-        const middleNose = noses[Math.floor(noses.length / 2)];
-
-        pov = new Vector(middleNose.x, middleNose.y);
+    if (!observers?.length) {
+      if (autoCenter) pov = new Vector(width / 2, height / 2);
+      else return this._currentPov;
+    } else {
+      switch (strategy) {
+        case 'average':
+          const noses = observers.map((c) => c.nose);
+          pov = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
+          break;
+        case 'middleObserver':
+          const middleObserver = observers.find((observer) => observer.middle);
+          pov = new Vector(middleObserver.nose.x, middleObserver.nose.y);
+          break;
+        case 'firstObserver':
+          const firstObserver = observers.find((observer) => observer.first);
+          pov = new Vector(firstObserver.nose.x, firstObserver.nose.y);
+          break;
       }
-
-      if (
-        pov.x < errorThreshold ||
-        pov.y < errorThreshold ||
-        pov.x > this.poseDetection.width - errorThreshold ||
-        pov.y > this.poseDetection.height - errorThreshold
-      )
-        pov = new Vector(width / 2, height / 2);
-
-      // Normalize the perspective
-      pov = new Vector(
-        (pov.x / this.poseDetection.width) * width,
-        (pov.y / this.poseDetection.height) * height,
-      );
-
-      if (invert) pov.x = width - pov.x;
     }
 
-    // Camera is facing the user - invert the perspective
+    pov.x = Math.max(0, Math.min(pov.x, video.width));
+    pov.y = Math.max(0, Math.min(pov.y, video.height));
+
+    // Normalize the perspective
+    pov = new Vector(
+      (pov.x / video.width) * width,
+      (pov.y / video.height) * height,
+    );
+
     if (relativeToCenter)
       pov = new Vector(pov.x - width / 2, pov.y - height / 2);
 
-    if (lerp) {
-      if (this._previousPov) pov = this._previousPov.lerp(pov, lerp);
+    pov.z = this.distance;
 
-      this._previousPov = pov;
-    }
+    if (lerp) pov = this._currentPov.lerp(pov, lerp.percent, lerp.easing);
+
+    this._currentPov = pov;
 
     return pov;
   }
   //#endregion
 
   //#region Distance
-  distance({
-    strategy = 'center',
-  }: {
-    strategy: 'center' | 'average'; // Middle observer position or average between observers
-  }) {
+  get distance() {
+    const { strategy = 'first' } = this.options.pov;
+
     // Default distance
     let distance = 0;
 
@@ -218,14 +220,18 @@ export class BodyRecognition implements PluginAPI, Disposable {
     // Calculate the distance based on the noses
     if (!observers?.length) return null;
 
-    if (strategy === 'average') {
-      // Calculate the average of the x positions
-      distance = _.meanBy(observers, 'distance');
-    } else {
-      // Middle nose x position / or first nose
-      const middleObserver = observers.find((observer) => observer.middle);
-
-      distance = middleObserver.distance;
+    switch (strategy) {
+      case 'average':
+        distance = _.meanBy(observers, 'distance');
+        break;
+      case 'middleObserver':
+        const middleObserver = observers.find((observer) => observer.middle);
+        distance = middleObserver.distance;
+        break;
+      case 'firstObserver':
+        const firstObserver = observers.find((observer) => observer.first);
+        distance = firstObserver.distance;
+        break;
     }
 
     return distance;

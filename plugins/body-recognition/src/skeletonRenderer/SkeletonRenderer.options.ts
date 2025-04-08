@@ -24,6 +24,7 @@ export type SkeletonDrawerOptions = RendererOptions & {
 
 export const SkeletonDrawerOptions: SkeletonDrawerOptions = {
   ...RendererOptions,
+  render: false,
   render3D: false,
   enableTracking: true,
   scoreThreshold: 0.5,

@@ -6,75 +6,78 @@ import {
   AudioResource,
   AudioResourceInstance,
 } from '@core/resources/audio/index.js';
-import { SketchPaneBindings } from '@core/types/sketch/index.js';
 import { SketchContext } from '@core/index.js';
+import { SketchPathOptions } from '@igrajs/core/types/sketch/SketchPathOptions.js';
 
-export class AudioAnalysisPlugin
-  implements Plugin<AudioAnalyser, AudioAnalysisOptions>
-{
+export class AudioAnalysisPlugin extends Plugin<
+  AudioAnalyser,
+  AudioAnalysisOptions
+> {
   name = 'audio-analysis';
   resourceType = AudioResource;
 
-  options: AudioAnalysisOptions;
   defaults = AudioAnalysisOptions;
-  bindings?: SketchPaneBindings<AudioAnalysisOptions> = {
-    resource: {
-      options: null,
-    },
-    binCount: {
-      options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
-    },
-    interval: {
-      max: 1000,
-    },
-    bpmInterval: {
-      min: 1000,
-      max: 10000,
-    },
-    advanced: {
-      inherit: true,
-      smoothingTimeConstant: {
-        min: 0,
-        max: 1,
-        step: 0.01,
+
+  paths: SketchPathOptions<AudioAnalysisOptions> = {
+    bindings: {
+      resource: {
+        options: null,
       },
-      maxDecibel: {
-        min: -100,
-        max: 0,
+      binCount: {
+        options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
       },
-      minDecibel: {
-        min: -100,
-        max: 0,
+      interval: {
+        max: 1000,
       },
-      minFrequency: {
-        min: 0,
-        max: 20000,
-        step: 10,
+      detectBPMInterval: {
+        min: 1000,
+        max: 10000,
       },
-      maxFrequency: {
-        min: 0,
-        max: 20000,
-        step: 10,
+      advanced: {
+        inherit: true,
+        smoothingTimeConstant: {
+          min: 0,
+          max: 1,
+          step: 0.01,
+        },
+        maxDecibel: {
+          min: -100,
+          max: 0,
+        },
+        minDecibel: {
+          min: -100,
+          max: 0,
+        },
+        minFrequency: {
+          min: 0,
+          max: 20000,
+          step: 10,
+        },
+        maxFrequency: {
+          min: 0,
+          max: 20000,
+          step: 10,
+        },
+        contrastIntensity: {
+          min: 0,
+          max: 1,
+          step: 0.01,
+        },
       },
-      contrastIntensity: {
-        min: 0,
-        max: 1,
-        step: 0.01,
-      },
-    },
-    mapping: {
-      inherit: true,
-      mode: {
-        options: AudioMappingMode.toObject(),
-      },
-      strategy: {
-        options: AudioMappingStrategy.toObject(),
+      mapping: {
+        inherit: true,
+        mode: {
+          options: AudioMappingMode.toObject(),
+        },
+        strategy: {
+          options: AudioMappingStrategy.toObject(),
+        },
       },
     },
   };
 
   async init(context: SketchContext) {
-    this.bindings.resource.options = context.runtime
+    this.paths.bindings.resource.options = context.runtime
       .getResourceNames(AudioResource)
       .toObject();
   }

@@ -1,33 +1,26 @@
 import { BodyRecognition } from './BodyRecognition.js';
 import { SketchContext } from '@core/runtime/index.js';
-import { BodyRecognitionOptions } from './BodyRecognition.options.js';
+import {
+  BodyRecognitionOptions,
+  BodyRecognitionOptionsPaths,
+} from './BodyRecognition.options.js';
 import {
   VideoResource,
   VideoResourceInstance,
 } from '@core/resources/video/index.js';
-import { TSBackend } from './TSRenderer.js';
 import { Plugin } from '@core/internal/types/plugins/index.js';
-import { SketchPaneBindings } from '@core/types/sketch/index.js';
 
-export class BodyRecognitionPlugin
-  implements Plugin<BodyRecognition, BodyRecognitionOptions>
-{
+export class BodyRecognitionPlugin extends Plugin<
+  BodyRecognition,
+  BodyRecognitionOptions
+> {
   name = 'body-recognition';
+  defaults = BodyRecognitionOptions;
+  paths = BodyRecognitionOptionsPaths;
   resourceType = VideoResource;
 
-  options: BodyRecognitionOptions;
-  defaults = BodyRecognitionOptions;
-  bindings: SketchPaneBindings<BodyRecognitionOptions> = {
-    resource: {
-      options: null,
-    },
-    backend: {
-      options: TSBackend.toObject(),
-    },
-  };
-
   async init(context: SketchContext) {
-    this.bindings.resource.options = context.runtime
+    this.paths.bindings.resource.options = context.runtime
       .getResourceNames(VideoResource)
       .toObject();
   }

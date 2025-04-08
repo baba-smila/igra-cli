@@ -27,7 +27,7 @@ export type BodySegmentationOptions = TSRendererOptions & {
 
 export const BodySegmentationOptions: BodySegmentationOptions = {
   ...TSRendererOptions,
-  fps: 30,
+  fps: 24,
   runtime: 'mediapipe',
   modelType: 'general',
   model: BodySegSupportedModels.MediaPipeSelfieSegmentation,

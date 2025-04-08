@@ -1,4 +1,4 @@
-import { RenderContext } from '@core/types';
+import { RenderContext } from '@core/types/class/RenderContext';
 
 export function wavyCircle(
   { p }: RenderContext,

@@ -2,7 +2,7 @@ import { AudioResource, VideoResource } from '@core/resources';
 import { SketchSettings } from '@core/types';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { AnimationScene, AnimationSceneDefaults } from './AnimationScene';
+import { Scene, SceneDefaults } from './Scene';
 import { d } from '@core/defaults';
 import { ColorParam } from '@core/art/style';
 
@@ -18,11 +18,24 @@ export type AnimationSettings = SketchSettings<
 > & {
   pov?: {
     enable?: boolean;
-    power?: number;
+    mirror?: boolean;
+    axis?: {
+      x?: boolean;
+      y?: boolean;
+      z?: boolean;
+    };
+    render?: boolean;
     cursor?: CursorOptions;
+    range?: number;
+    distance?: number;
+  };
+  camera?: {
+    render?: boolean;
+    width?: number;
+    position?: [number, number];
   };
   beat?: CursorOptions;
-  scenes: AnimationScene[];
+  scenes?: Scene[];
 };
 
 type CursorOptions = {
@@ -36,17 +49,28 @@ export const AnimationSettings: AnimationSettings = {
   background: '#000000',
   pov: {
     enable: true,
-    power: 5,
+    range: 10,
+    distance: 100, // CM
+    mirror: true,
+    axis: {
+      x: true,
+      y: false,
+      z: false,
+    },
     cursor: {
-      render: true,
+      render: false,
       size: 5,
       color: 'rgba(255, 255, 255, 0.5)',
     },
+  },
+  camera: {
+    position: [20, 20],
+    width: 200,
   },
   beat: {
     render: true,
     size: 30,
     color: 'rgba(255, 255, 255, 0.5)',
   },
-  scenes: [d(AnimationSceneDefaults)],
+  scenes: [d(SceneDefaults)],
 };
