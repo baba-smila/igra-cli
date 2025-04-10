@@ -1,5 +1,5 @@
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { SketchSettings } from '@core/types/sketch';
+import { SketchSettings } from '@igrajs/core/types/sketch';
 
 export type ThreeSettings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
   scale?: number;

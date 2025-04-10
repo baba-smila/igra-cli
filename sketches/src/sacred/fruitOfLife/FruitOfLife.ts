@@ -3,7 +3,7 @@ import { Sacred, SacredPetalSet } from '../Sacred';
 import { BodyRecognition } from '@igrajs/body-recognition';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { SacredPetal } from '../SacredPetal';
-import { Angle, Vector } from '@core/math/index.js';
+import { Angle, Vector } from '@igrajs/core/math/index.js';
 
 export class FruitOfLife extends Sacred<FruitOfLife> {
   declare options: FruitOfLifeOptions;

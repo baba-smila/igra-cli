@@ -3,8 +3,8 @@ import { TSBackend, TSRendererOptions } from './TSRenderer.js';
 import { BodySegmentationOptions } from './bodySegmentation/index.js';
 import { d } from '@core/defaults.js';
 import { PluginOptions } from '@core/internal/types/plugins/index.js';
-import { LerpEasing, LerpOptions } from '@igrajs/core/math/lerp.js';
-import { SketchPathOptions } from '@igrajs/core/types/sketch/SketchPathOptions.js';
+import { LerpEasing, LerpOptions } from '@core/math/lerp.js';
+import { SketchPathOptions } from '@core/types/sketch/SketchPathOptions.js';
 
 export type BodyRecognitionOptions = PluginOptions &
   TSRendererOptions & {
@@ -34,7 +34,7 @@ export const BodyRecognitionOptions: BodyRecognitionOptions = {
 
 export const BodyRecognitionOptionsPaths: SketchPathOptions<BodyRecognitionOptions> =
   {
-    breaking: null,
+    breaking: '*',
     live: ['pov*', 'segmentation.style*'],
     bindings: {
       resource: {
@@ -44,12 +44,10 @@ export const BodyRecognitionOptionsPaths: SketchPathOptions<BodyRecognitionOptio
         options: TSBackend.toObject(),
       },
       pov: {
-        inherit: true,
         strategy: {
           options: ['firstObserver', 'middleObserver', 'average'].toObject(),
         },
         lerp: {
-          inherit: true,
           percent: {
             step: 1,
             min: 0,

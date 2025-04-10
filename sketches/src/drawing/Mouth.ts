@@ -1,8 +1,8 @@
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import _ from 'lodash';
-import { applyStrokeStyle } from '@core/art/style';
+import { applyStrokeStyle } from '@igrajs/core/art/style';
 import { math } from 'canvas-sketch-util';
-import { RenderContext } from '@core/types/class/RenderContext';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 
 export class Mouth {
   lipSpread: number = 0; // Width of the mouth

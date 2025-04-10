@@ -1,5 +1,5 @@
 import { AnimationSettings } from '@/animation/AnimationSettings';
-import { defaults } from '@core/defaults';
+import { defaults } from '@igrajs/core/defaults';
 
 const detectFps = 10;
 const settings: AnimationSettings = {
@@ -23,6 +23,7 @@ const settings: AnimationSettings = {
   resources: {
     camera: {
       fps: detectFps,
+      device: 'Life',
     },
     audio: {
       enable: false,
@@ -36,9 +37,10 @@ const settings: AnimationSettings = {
       enable: false,
     },
     body: {
+      enable: true,
       pov: {
         lerp: {
-          percent: 25,
+          percent: 10,
           easing: 'linear',
         },
         relativeToCenter: true,

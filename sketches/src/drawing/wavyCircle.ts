@@ -1,4 +1,4 @@
-import { RenderContext } from '@core/types/class/RenderContext';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 
 export function wavyCircle(
   { p }: RenderContext,

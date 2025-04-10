@@ -1,10 +1,10 @@
-import { applyStyle, applyTextStyle, Style } from '@core/art/style';
+import { applyStyle, applyTextStyle, Style } from '@igrajs/core/art/style';
 import { Sacred, SacredPetalSet } from './Sacred';
 import { SacredPetalOptions } from './Sacred.types.js';
-import { drawShape } from '@core/art/shape';
-import { solveEquations, drawByEquations } from '@core/math/equations';
-import { Angle, Vector } from '@core/math/index.js';
-import { RenderContext } from '@core/types/class/RenderContext.js';
+import { drawShape } from '@igrajs/core/art/shape';
+import { solveEquations, drawByEquations } from '@igrajs/core/math/equations';
+import { Angle, Vector } from '@igrajs/core/math/index.js';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
 
 export class SacredPetal<
   TSacred extends Sacred<TSacred, TSacredPetal> = any,

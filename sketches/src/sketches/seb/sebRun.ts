@@ -1,7 +1,7 @@
 import { AnimationSettings } from '@/animation/AnimationSettings';
-import { sketch } from '@core';
-import { RGBA } from '@core/art/style';
-import { VideoResource, AudioResource } from '@core/resources';
+import { sketch } from '@igrajs/core';
+import { RGBA } from '@igrajs/core/art/style';
+import { VideoResource, AudioResource } from '@igrajs/core/resources';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { Animation } from '@/animation/Animation';
@@ -22,15 +22,11 @@ export function seb(settings: AnimationSettings) {
     }) => {
       const { pov: povSettings, beat, camera: cameraSettings } = settings;
       const animation = new Animation(settings);
-      const povColor = povSettings?.cursor?.render
-        ? RGBA.resolve(povSettings.cursor?.color)?.string
-        : null;
-      const beatColor = beat?.render ? RGBA.resolve(beat?.color)?.string : null;
 
       await animation.init(sketchContext);
 
       return ({ time }) => {
-        const pov = body.pov(width, height);
+        const pov = body?.pov(width, height);
 
         animation.render(context, time, audio, pov);
 
@@ -39,7 +35,7 @@ export function seb(settings: AnimationSettings) {
           d2.save();
           d2.translate(center.x, center.y);
           d2.translate(pov.x, pov.y);
-          d2.fillStyle = povColor;
+          d2.fillStyle = RGBA.resolve(povSettings.cursor?.color)?.string;
           d2.beginPath();
           d2.arc(0, 0, povSettings.cursor.size, 0, Math.PI * 2);
           d2.fill();
@@ -56,7 +52,7 @@ export function seb(settings: AnimationSettings) {
         }
 
         if (beat?.render && audio) {
-          d2.fillStyle = beatColor;
+          d2.fillStyle = RGBA.resolve(beat?.color)?.string;
           if (audio.metrics.half) d2.fillRect(20, 20, beat.size, beat.size);
           if (audio.metrics.whole) d2.fillRect(70, 20, beat.size, beat.size);
         }
@@ -65,9 +61,13 @@ export function seb(settings: AnimationSettings) {
           const position = cameraSettings.position;
           const camWidth = cameraSettings.width;
           const camHeight = camWidth * (camera.height / camera.width);
-
           d2.drawImage(
-            camera.currentFrame,
+            camera.element.manipulate((d2, canvas) => {
+              // Mirror the video onto the canvas
+              d2.translate(canvas.width, 0);
+              d2.scale(-1, 1);
+              d2.drawImage(this, 0, 0, canvas.width, canvas.height);
+            }),
             width - camWidth - position[0],
             position[1],
             camWidth,

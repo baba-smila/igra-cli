@@ -1,16 +1,16 @@
-import { sketch } from '@core';
-import { Grid, GridOptions } from '@core/art/grid';
+import { sketch } from '@igrajs/core';
+import { Grid, GridOptions } from '@igrajs/core/art/grid';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import {
   equations,
   EquationString,
   solveEquations,
   DrawEquations,
-} from '@core/math/equations';
-import '@core/art/equations';
-import { d } from '@core/defaults';
+} from '@igrajs/core/math/equations';
+import '@igrajs/core/art/equations';
+import { d } from '@igrajs/core/defaults';
 import { AudioDraw } from '../../drawing/AudioDraw';
-import { SketchSettings } from '@core/types/sketch';
+import { SketchSettings } from '@igrajs/core/types/sketch';
 
 type Settings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {
   grid: GridOptions;

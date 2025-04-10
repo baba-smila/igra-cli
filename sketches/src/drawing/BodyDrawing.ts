@@ -1,6 +1,6 @@
 import { BodyRecognition } from '@igrajs/body-recognition';
-import { defaults } from '@core/defaults';
-import { RenderContext } from '@core/types/class/RenderContext';
+import { defaults } from '@igrajs/core/defaults';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 
 export type BodyDrawingOptions = {
   enable?: boolean;

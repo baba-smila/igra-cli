@@ -1,11 +1,11 @@
-import { sketch } from '@core';
-import '@core/art/equations';
-import { Grid } from '@core/art/grid';
-import { ColorString } from '@core/art/style';
-import { objectFromKeys } from '@core/object';
+import { sketch } from '@igrajs/core';
+import '@igrajs/core/art/equations';
+import { Grid } from '@igrajs/core/art/grid';
+import { ColorString } from '@igrajs/core/art/style';
+import { objectFromKeys } from '@igrajs/core/object';
 import { mapRange } from '@tweakpane/core';
-import { Gradient } from '@core/art/style/color';
-import { WaveEffect } from '@core/art/effects/WaveEffect';
+import { Gradient } from '@igrajs/core/art/style/color';
+import { WaveEffect } from '@igrajs/core/art/effects/WaveEffect';
 
 const gradients: Record<string, Record<number, ColorString>> = {
   a: {

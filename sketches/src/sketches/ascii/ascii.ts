@@ -1,12 +1,12 @@
 import { BodyDrawing, BodyDrawingOptions } from '@/drawing/BodyDrawing';
-import { compose, Composition } from '@core/art/composition';
+import { compose, Composition } from '@igrajs/core/art/composition';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import '@core/art/equations';
+import '@igrajs/core/art/equations';
 import { mapRange } from '@tweakpane/core';
-import { SketchSettings } from '@core/types/sketch';
-import { sketch } from '@core/runtime';
-import { SketchProps } from '@core/runtime/types';
-import { VideoResource } from '@core/resources';
+import { SketchSettings } from '@igrajs/core/types/sketch';
+import { sketch } from '@igrajs/core/runtime';
+import { SketchProps } from '@igrajs/core/runtime/types';
+import { VideoResource } from '@igrajs/core/resources';
 
 type Settings = SketchSettings<{ body: BodyRecognitionPlugin }> & {
   drawBody?: BodyDrawingOptions;
@@ -22,10 +22,8 @@ type Settings = SketchSettings<{ body: BodyRecognitionPlugin }> & {
 const settings: Settings = {
   name: 'Beauty',
   background: null,
-  general: {
-    animation: {
-      fps: 10,
-    },
+  animation: {
+    fps: 10,
   },
   ascii: {
     fontColor: '#ffffff',

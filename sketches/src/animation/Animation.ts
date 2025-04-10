@@ -1,9 +1,9 @@
-import { SketchContext } from '@core';
+import { SketchContext } from '@igrajs/core';
 import { Scene } from './Scene';
 import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
-import { Vector } from '@core/math/Vector';
-import { RenderContext } from '@core/types/class/RenderContext';
+import { Vector } from '@igrajs/core/math/Vector';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 
 export class Animation {
   constructor(public settings: AnimationSettings) {

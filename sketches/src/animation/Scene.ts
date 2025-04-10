@@ -1,11 +1,11 @@
-import { d } from '@core/defaults';
+import { d } from '@igrajs/core/defaults';
 import { Layer, LayerDefaults } from './Layer';
 import { Animation } from './Animation';
-import { SketchContext } from '@core';
+import { SketchContext } from '@igrajs/core';
 import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
-import { RenderContext } from '@core/types/class/RenderContext';
-import { Vector, LerpEasing } from '@core/math';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext';
+import { Vector, LerpEasing } from '@igrajs/core/math';
 
 export class Scene {
   constructor(

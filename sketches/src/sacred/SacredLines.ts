@@ -1,10 +1,10 @@
 import { SacredLineOptions, SacredPetalOptions } from './Sacred.types.js';
-import { alternateArrays, zipArrays } from '@core/extensions/index.js';
-import { applyStrokeStyle } from '@core/art/style';
-import '@core/extensions/index.js';
+import { alternateArrays, zipArrays } from '@igrajs/core/extensions/index.js';
+import { applyStrokeStyle } from '@igrajs/core/art/style';
+import '@igrajs/core/extensions/index.js';
 import { Sacred } from './Sacred';
 import { SacredPetal } from './SacredPetal';
-import { RenderContext } from '@core/types/class/RenderContext.js';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
 
 export class SacredLines {
   constructor(parent: Sacred) {

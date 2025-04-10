@@ -1,10 +1,10 @@
-import { AudioResource, VideoResource } from '@core/resources';
-import { SketchSettings } from '@core/types';
+import { AudioResource, VideoResource } from '@igrajs/core/resources';
+import { SketchSettings } from '@igrajs/core/types';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { Scene, SceneDefaults } from './Scene';
-import { d } from '@core/defaults';
-import { ColorParam } from '@core/art/style';
+import { d } from '@igrajs/core/defaults';
+import { ColorParam } from '@igrajs/core/art/style';
 
 export type AnimationSettings = SketchSettings<
   {
@@ -64,6 +64,7 @@ export const AnimationSettings: AnimationSettings = {
     },
   },
   camera: {
+    render: false,
     position: [20, 20],
     width: 200,
   },

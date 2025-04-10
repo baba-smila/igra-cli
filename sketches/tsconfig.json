@@ -26,6 +26,12 @@
       "@core/*": [
         "../../core/src/*"
       ],
+      "@igrajs/core": [
+        "../../core/src"
+      ],
+      "@igrajs/core/*": [
+        "../../core/src/*"
+      ],
       "@igrajs/body-recognition": [
         "../../plugins/body-recognition/src"
       ],

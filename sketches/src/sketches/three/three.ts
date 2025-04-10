@@ -1,15 +1,13 @@
-import { sketch } from '@core';
-import '@core/art/equations';
+import { sketch } from '@igrajs/core';
+import '@igrajs/core/art/equations';
 import { ThreeSettings } from './three.settings';
 import {
   BoxGeometry,
-  Camera,
   EdgesGeometry,
   LineBasicMaterial,
   LineSegments,
   PerspectiveCamera,
   Scene,
-  WebGLRenderer,
 } from 'three';
 import * as THREE from 'three';
 import * as Tone from 'tone';
@@ -17,7 +15,6 @@ import * as Tone from 'tone';
 const settings: ThreeSettings = {
   name: 'Three',
   scale: 0.7,
-  general: {},
 };
 // TODO: Add React & Three Fiber support
 sketch(

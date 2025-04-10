@@ -7,7 +7,7 @@ import {
   AudioResourceInstance,
 } from '@core/resources/audio/index.js';
 import { SketchContext } from '@core/index.js';
-import { SketchPathOptions } from '@igrajs/core/types/sketch/SketchPathOptions.js';
+import { SketchPathOptions } from '@core/types/sketch/SketchPathOptions.js';
 
 export class AudioAnalysisPlugin extends Plugin<
   AudioAnalyser,
@@ -34,7 +34,6 @@ export class AudioAnalysisPlugin extends Plugin<
         max: 10000,
       },
       advanced: {
-        inherit: true,
         smoothingTimeConstant: {
           min: 0,
           max: 1,
@@ -65,7 +64,6 @@ export class AudioAnalysisPlugin extends Plugin<
         },
       },
       mapping: {
-        inherit: true,
         mode: {
           options: AudioMappingMode.toObject(),
         },

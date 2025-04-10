@@ -3,7 +3,7 @@ import {
   SacredOptions,
   SacredPetalOptions,
 } from '../Sacred.types.js';
-import { d } from'@core/defaults';
+import { d } from '@igrajs/core/defaults';
 
 export type FruitOfLifeOptions = SacredOptions<FruitOfLifePetalOptions>;
 export const FruitOfLifeOptions: FruitOfLifeOptions = d(SacredOptions, {

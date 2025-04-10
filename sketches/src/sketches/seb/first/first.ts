@@ -1,5 +1,5 @@
 import { AnimationSettings } from '@/animation/AnimationSettings';
-import { defaults } from '@core/defaults';
+import { defaults } from '@igrajs/core/defaults';
 import { SebDefaults } from '../sebDefaults';
 import { seb } from '../sebRun';
 import { One } from './scenes/1';

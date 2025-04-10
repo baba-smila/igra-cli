@@ -1,10 +1,10 @@
-import { StrokeStyle, Style } from '@core/art/style';
-import { Shape } from '@core/art/shape';
-import { EquationString, DrawEquations } from '@core/math/equations';
+import { StrokeStyle, Style } from '@igrajs/core/art/style';
+import { Shape } from '@igrajs/core/art/shape';
+import { EquationString, DrawEquations } from '@igrajs/core/math/equations';
 import { AudioMappingOptions } from '@igrajs/audio-analysis';
-import { d } from '@core/defaults';
+import { d } from '@igrajs/core/defaults';
 import { SacredTypes } from './registry';
-import { Angle } from '@core/math';
+import { Angle } from '@igrajs/core/math';
 
 //#region SacredAudioEffectOptions
 export type SacredAudioEffectOptions = AudioMappingOptions & {

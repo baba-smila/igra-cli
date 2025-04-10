@@ -1,5 +1,5 @@
-import { sketch } from '@core';
-import { ImageResource } from '@core/resources/image';
+import { sketch } from '@igrajs/core';
+import { ImageResource } from '@igrajs/core/resources/image';
 import { mapRange } from '@tweakpane/core';
 
 sketch(

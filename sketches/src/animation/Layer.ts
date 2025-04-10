@@ -1,21 +1,21 @@
-import { SketchContext } from '@core';
+import { SketchContext } from '@igrajs/core';
 import { LayerAudioResponse, LayerRandomPosition } from './Layer.types';
 import { Scene } from './Scene';
 import {
   VideoResource,
   VideoResourceInstance,
   VideoResourceOptions,
-} from '@core/resources';
-import { ImageResource, ImageResourceInstance } from '@core/resources/image';
+} from '@igrajs/core/resources';
+import { ImageResource, ImageResourceInstance } from '@igrajs/core/resources/image';
 import { Animation } from './Animation';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
-import { Angle } from '@core/math';
-import { Vector } from '@core/math/Vector';
+import { Angle } from '@igrajs/core/math';
+import { Vector } from '@igrajs/core/math/Vector';
 import { AnimationSettings } from './AnimationSettings';
 import { mapRange } from '@tweakpane/core';
-import { applyFilter, Filter } from '@core/art/style';
-import { d } from '@core/defaults';
-import { RenderContext } from '@core/types/class/RenderContext';
+import { applyFilter, Filter } from '@igrajs/core/art/style';
+import { d } from '@igrajs/core/defaults';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 
 /**
  * Represents a layer in an animation, which can be either an image or a video,

@@ -1,11 +1,11 @@
-import { sketch } from '@core';
-import '@core/art/equations';
+import { sketch } from '@igrajs/core';
+import '@igrajs/core/art/equations';
 import { Canvg } from 'canvg';
 import { SVGSettings } from './svg.settings';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import parseSVGPath from 'parse-svg-path';
 import serializeSVGPath from 'serialize-svg-path';
-import { Angle } from '@core/math';
+import { Angle } from '@igrajs/core/math';
 
 const settings: SVGSettings = {
   name: 'Vector',
@@ -137,7 +137,6 @@ sketch(
     },
     bindings: {
       svg: {
-        inherit: true,
         scale: {
           step: 0.01,
           max: 1,

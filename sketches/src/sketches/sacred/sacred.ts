@@ -1,16 +1,15 @@
-import { ColorString } from '@core/art/style/color';
+import { ColorString } from '@igrajs/core/art/style/color';
 import { SacredSettings } from 'sacred/SacredSettings';
 import {
   AudioAnalysisPlugin,
   AudioMappingStrategy,
 } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { sketch } from '@core';
+import { sketch } from '@igrajs/core';
 import { BodyDrawing } from '../../drawing/BodyDrawing';
-import { compose } from '@core/art/composition';
+import { compose } from '@igrajs/core/art/composition';
 import { getSacredType, SacredTypes } from '../../sacred/registry';
-import { AudioResource, VideoResource } from '@core/resources';
-import { objectFromStrings } from '@core/object';
+import { AudioResource, VideoResource } from '@igrajs/core/resources';
 
 const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
 
@@ -153,12 +152,11 @@ sketch(
     bindings: {
       sacred: {
         expanded: true,
-        inherit: true,
         type: {
           options: SacredTypes.toObject(),
         },
         group: {
-          options: objectFromStrings('circle', 'node'),
+          options: ['circle', 'node'].toObject(),
         },
         'effects.audio': {
           options: AudioMappingStrategy.toObject(),

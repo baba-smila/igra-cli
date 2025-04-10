@@ -36,7 +36,6 @@ export const AudioAnalysisPluginOptionsPaths: SketchPathOptions<AudioAnalysisOpt
         max: 10000,
       },
       advanced: {
-        inherit: true,
         smoothingTimeConstant: {
           min: 0,
           max: 1,
@@ -67,7 +66,6 @@ export const AudioAnalysisPluginOptionsPaths: SketchPathOptions<AudioAnalysisOpt
         },
       },
       mapping: {
-        inherit: true,
         mode: {
           options: AudioMappingMode.toObject(),
         },

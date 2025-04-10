@@ -1,6 +1,6 @@
-import { sketch } from '@core';
-import '@core/art/equations';
-import { SketchSettings } from '@core/types/sketch';
+import { sketch } from '@igrajs/core';
+import '@igrajs/core/art/equations';
+import { SketchSettings } from '@igrajs/core/types/sketch';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 
