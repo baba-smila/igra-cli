@@ -6,7 +6,10 @@ import {
   VideoResourceInstance,
   VideoResourceOptions,
 } from '@igrajs/core/resources';
-import { ImageResource, ImageResourceInstance } from '@igrajs/core/resources/image';
+import {
+  ImageResource,
+  ImageResourceInstance,
+} from '@igrajs/core/resources/image';
 import { Animation } from './Animation';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { Angle } from '@igrajs/core/math';
@@ -16,6 +19,7 @@ import { mapRange } from '@tweakpane/core';
 import { applyFilter, Filter } from '@igrajs/core/art/style';
 import { d } from '@igrajs/core/defaults';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
+import '@core/extensions';
 
 /**
  * Represents a layer in an animation, which can be either an image or a video,
@@ -101,7 +105,6 @@ export class Layer {
     d2.restore();
   }
 
-  // TODO: Improve performance by calculating everything uphand
   private applyPOV?(
     context: RenderContext,
     width: number,
@@ -160,8 +163,7 @@ export class Layer {
     const effects = {} as any;
 
     if (scale) d2.scale(1 + (value * scale) / 10, 1 + (value * scale) / 10);
-    if (rotate)
-      d2.rotate(Angle.degToRad(value.mapRange(0, 1, -10, 10) * rotate));
+    if (rotate) d2.rotate(Angle.degToRad(value.map(0, 1, -10, 10) * rotate));
     if (opacity) d2.globalAlpha = value * opacity;
     if (translateX || translateY)
       d2.translate(

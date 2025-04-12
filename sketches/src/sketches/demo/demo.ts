@@ -54,15 +54,8 @@ sketch(
     };
   },
   {
-    plugins: { audio: AudioAnalysisPlugin },
-    pane: {
-      // expanded: true,
-      subPanes: {
-        equations: {
-          // expanded: true,
-          include: ['equations'],
-        },
-      },
+    plugins: {
+      audio: AudioAnalysisPlugin,
     },
   },
 );

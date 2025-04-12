@@ -4,7 +4,6 @@ import {
   drawMask,
   BodySegmenter,
 } from '@tensorflow-models/body-segmentation';
-import { TSRenderer } from '../TSRenderer.js';
 import { defaults } from '@core/defaults.js';
 import { RGBA } from '@core/art/style/color/index.js';
 import { BodySegmentationOptions } from './BodySegmentation.options.js';
@@ -13,13 +12,14 @@ import '@tensorflow/tfjs-backend-webgl';
 import '@mediapipe/selfie_segmentation';
 import { Segmentation } from '@tensorflow-models/pose-detection/dist/shared/calculators/interfaces/common_interfaces.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
+import { Renderer } from '@igrajs/core/types/class/Renderer.js';
 
 // if (typeof ImageData == 'undefined') {
 //   // @ts-ignore
 //   global.ImageData = require('canvas').ImageData;
 // }
 
-export class BodySegmentation extends TSRenderer {
+export class BodySegmentation extends Renderer {
   //#region Constructor
   constructor(video: VideoResourceInstance, options?: BodySegmentationOptions) {
     super(defaults(options, BodySegmentationOptions), video);

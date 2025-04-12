@@ -8,7 +8,7 @@ export type Observer = {
     right: Keypoint;
   };
   nose: Keypoint;
-  // TODO: Add more body parts
+  // LOW: Add more body parts
   score: number;
   // Calculated values
   distance: number;

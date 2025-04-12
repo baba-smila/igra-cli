@@ -3,12 +3,12 @@ import { defaults } from '@core/defaults.js';
 import { Subject } from 'rxjs';
 import { AudioMapping, AudioMappingOptions } from '../mapping/index.js';
 import { AudioResourceInstance } from '@core/resources/index.js';
-import { contrastArray } from '@core/extensions/index.js';
 import _ from 'lodash';
 import { ReplaceValues } from '@core/types/utils.js';
 import { analyze } from 'web-audio-beat-detector';
 import { HasIndex } from '@core/types/index.js';
 import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
+import '@core/extensions/index.js';
 
 export type AudioAnalyserRegions = {
   all?: number;
@@ -311,12 +311,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
       const { contrastIntensity } = this.options.advanced;
       if (contrastIntensity) {
-        this.frequency.data = contrastArray(
-          this.frequency.data,
-          contrastIntensity,
-        );
-
-        this.waveformData = contrastArray(this.waveformData, contrastIntensity);
+        this.frequency.data = this.frequency.data.contrast(contrastIntensity);
+        this.waveformData = this.waveformData.contrast(contrastIntensity);
       }
 
       // Separate the frequency data into the various freqeuncies

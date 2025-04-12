@@ -16,7 +16,7 @@ const settings: ThreeSettings = {
   name: 'Three',
   scale: 0.7,
 };
-// TODO: Add React & Three Fiber support
+
 sketch(
   settings,
   async ({ audio, width, height, attach: include }) => {

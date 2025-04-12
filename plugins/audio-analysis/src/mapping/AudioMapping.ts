@@ -1,7 +1,7 @@
 import { shuffleObject } from '@core/object.js';
 import { AudioAnalyser } from '../analyser/index.js';
 import _ from 'lodash';
-import { indexArrayToArray } from '@core/extensions/index.js';
+import { indexArrayToArray } from '@core/array.js';
 import { HasIndex } from '@core/types/index.js';
 import { AudioMappingOptions } from './AudioMapping.options.js';
 

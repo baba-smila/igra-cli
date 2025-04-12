@@ -13,9 +13,9 @@
     "bundle": "./bundle.sh",
     "build:all": "tsx .sh/recursiveNpm.ts run build",
     "clean:all": "tsx .sh/recursiveNpm.ts run clean",
-    "install:all": "npm i & tsx .sh/recursiveNpm.ts install",
-    "remove:all": "npkill -y -D && rimraf -g ./**/dist",
-    "reinstall:all": "npm i & npm run remove:all && npm run install:all",
+    "install:all": "npm i && tsx .sh/recursiveNpm.ts install",
+    "remove:all": "npm i && npkill -y -D && rimraf -g ./**/dist",
+    "reinstall:all": "npm i && npm run remove:all && npm run install:all",
     "lint": "eslint \"**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "eslint --fix \"**/*.{js,jsx,ts,tsx}\"",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,css,md}\" --config ./.prettierrc.json"

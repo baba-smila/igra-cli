@@ -1,5 +1,5 @@
 import { SacredLineOptions, SacredPetalOptions } from './Sacred.types.js';
-import { alternateArrays, zipArrays } from '@igrajs/core/extensions/index.js';
+import { alternateArrays, zipArrays } from '@igrajs/core/array.js';
 import { applyStrokeStyle } from '@igrajs/core/art/style';
 import '@igrajs/core/extensions/index.js';
 import { Sacred } from './Sacred';

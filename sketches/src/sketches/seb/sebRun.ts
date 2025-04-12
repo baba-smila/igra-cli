@@ -62,11 +62,11 @@ export function seb(settings: AnimationSettings) {
           const camWidth = cameraSettings.width;
           const camHeight = camWidth * (camera.height / camera.width);
           d2.drawImage(
-            camera.element.manipulate((d2, canvas) => {
+            camera.element.manipulate((self, d2, canvas) => {
               // Mirror the video onto the canvas
               d2.translate(canvas.width, 0);
               d2.scale(-1, 1);
-              d2.drawImage(this, 0, 0, canvas.width, canvas.height);
+              d2.drawImage(self, 0, 0, canvas.width, canvas.height);
             }),
             width - camWidth - position[0],
             position[1],

@@ -37,7 +37,6 @@ export async function loadCore(output: CLIInput) {
     }
   } else {
     try {
-      // CONSIDER: Installed Igra CLI working in the development environment
       return CLICommands;
     } catch (error) {
       throw new Error(ERRORS.IGRA_NOT_FOUND, { cause: error });

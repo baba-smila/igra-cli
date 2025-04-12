@@ -4,11 +4,11 @@ import {
   createDetector,
 } from '@tensorflow-models/pose-detection';
 import { defaults } from '@core/defaults.js';
-import { TSRenderer } from '../TSRenderer.js';
 import { PoseDetectionOptions } from './PoseDetection.options.js';
 import { VideoResourceInstance } from '@core/resources/index.js';
+import { Renderer } from '@igrajs/core/types/class/Renderer.js';
 
-export class PoseDetection extends TSRenderer {
+export class PoseDetection extends Renderer {
   //#region Constructor
   constructor(video: VideoResourceInstance, options?: PoseDetectionOptions) {
     super(defaults(options, PoseDetectionOptions), video);
@@ -27,7 +27,15 @@ export class PoseDetection extends TSRenderer {
   async init() {
     super.init();
 
-    const { model, modelConfig } = this.options;
+    let { model, modelConfig } = this.options;
+    modelConfig = {
+      ...modelConfig,
+      ...(model == 'MoveNet'
+        ? modelConfig.moveNet
+        : model == 'PoseNet'
+          ? modelConfig.poseNet
+          : modelConfig.blazePose),
+    };
 
     this.detector = await createDetector(model, modelConfig);
     // this.renderer = new SkeletonRenderer(

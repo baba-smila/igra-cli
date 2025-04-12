@@ -169,12 +169,5 @@ sketch(
       'sacred.petalOptions*.nodes',
       'sacred.petalOptions*.radius',
     ],
-    pane: {
-      subPanes: {
-        sacred: {
-          include: ['sacred.equations'],
-        },
-      },
-    },
   },
 );

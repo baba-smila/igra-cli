@@ -1,5 +1,5 @@
 import '@tensorflow/tfjs-core';
-// import * as tf from '@tensorflow/tfjs';
+import * as tf from '@tensorflow/tfjs';
 import { BodySegmentation } from './bodySegmentation/BodySegmentation.js';
 import { PoseDetection } from './poseDetection/PoseDetection.js';
 import { defaults } from '@core/defaults.js';
@@ -13,6 +13,7 @@ import {
   BodyRecognitionOptions,
   BodyRecognitionPOVOptions,
 } from './BodyRecognition.options.js';
+import { _global } from '@igrajs/core/internal/state.js';
 
 // LOW: Split frontend and backend body recognition or improve frontend performance
 //#region Quick creation
@@ -53,6 +54,14 @@ export class BodyRecognition implements PluginAPI, Disposable {
   //#region Init
   async init() {
     const { segmentation, poseDetection } = this.options;
+
+    if (_global.tfInitialized) return this;
+    _global.tfInitialized = true;
+
+    const { backend } = this.options;
+
+    await tf.setBackend(backend);
+    await tf.ready();
 
     if (segmentation.enable) {
       this.segmentation = await new BodySegmentation(
@@ -140,7 +149,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
   }
   //#endregion
 
-  //#region POV (x, y)
+  //#region POV (x, y, z)
   private _currentPov: Vector;
   pov(
     width?: number, // Display width - used for perspective normalization
@@ -165,24 +174,26 @@ export class BodyRecognition implements PluginAPI, Disposable {
     const observers = this.getObservers();
 
     // Calculate the perspective based on the noses
-    if (!observers?.length) {
-      if (autoCenter) pov = new Vector(width / 2, height / 2);
-      else return this._currentPov;
-    } else {
+    if (observers?.length) {
       switch (strategy) {
         case 'average':
-          const noses = observers.map((c) => c.nose);
-          pov = new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
+          pov = byAverage();
           break;
         case 'middleObserver':
-          const middleObserver = observers.find((observer) => observer.middle);
-          pov = new Vector(middleObserver.nose.x, middleObserver.nose.y);
+          pov = byMiddleObserver();
+          if (!pov) pov = byAverage();
           break;
         case 'firstObserver':
-          const firstObserver = observers.find((observer) => observer.first);
-          pov = new Vector(firstObserver.nose.x, firstObserver.nose.y);
+          pov = byFirstObserver();
+          if (!pov) pov = byMiddleObserver();
+          if (!pov) pov = byAverage();
           break;
       }
+    }
+
+    if (!pov) {
+      if (autoCenter) pov = new Vector(width / 2, height / 2);
+      else return this._currentPov;
     }
 
     pov.x = Math.max(0, Math.min(pov.x, video.width));
@@ -204,6 +215,24 @@ export class BodyRecognition implements PluginAPI, Disposable {
     this._currentPov = pov;
 
     return pov;
+
+    function byFirstObserver() {
+      const firstObserver = observers.find((observer) => observer.first);
+      if (!firstObserver) return null;
+      return new Vector(firstObserver.nose.x, firstObserver.nose.y);
+    }
+
+    function byMiddleObserver() {
+      const middleObserver = observers.find((observer) => observer.middle);
+      if (!middleObserver) return null;
+      return new Vector(middleObserver.nose.x, middleObserver.nose.y);
+    }
+
+    function byAverage() {
+      const noses = observers.map((c) => c.nose);
+      if (!noses?.length) return null;
+      return new Vector(_.meanBy(noses, 'x'), _.meanBy(noses, 'y'));
+    }
   }
   //#endregion
 
@@ -218,23 +247,40 @@ export class BodyRecognition implements PluginAPI, Disposable {
     const observers = this.getObservers();
 
     // Calculate the distance based on the noses
-    if (!observers?.length) return null;
-
-    switch (strategy) {
-      case 'average':
-        distance = _.meanBy(observers, 'distance');
-        break;
-      case 'middleObserver':
-        const middleObserver = observers.find((observer) => observer.middle);
-        distance = middleObserver.distance;
-        break;
-      case 'firstObserver':
-        const firstObserver = observers.find((observer) => observer.first);
-        distance = firstObserver.distance;
-        break;
+    if (observers?.length) {
+      switch (strategy) {
+        case 'average':
+          distance = byAverage();
+          break;
+        case 'middleObserver':
+          distance = byMiddleObserver();
+          if (!distance) distance = byAverage();
+          break;
+        case 'firstObserver':
+          distance = byFirstObserver();
+          if (!distance) distance = byMiddleObserver();
+          if (!distance) distance = byAverage();
+          break;
+      }
     }
 
     return distance;
+
+    function byAverage() {
+      return _.meanBy(observers, 'distance');
+    }
+
+    function byMiddleObserver() {
+      const middleObserver = observers.find((observer) => observer.middle);
+      if (!middleObserver) return null;
+      return middleObserver.distance;
+    }
+
+    function byFirstObserver() {
+      const firstObserver = observers.find((observer) => observer.first);
+      if (!firstObserver) return null;
+      return firstObserver.distance;
+    }
   }
   //#endregion
 

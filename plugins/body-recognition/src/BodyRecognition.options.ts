@@ -1,17 +1,19 @@
-import { PoseDetectionOptions } from './poseDetection/index.js';
-import { TSBackend, TSRendererOptions } from './TSRenderer.js';
+import {
+  PoseDetectionOptions,
+  PoseDetectionOptionsPaths,
+} from './poseDetection/index.js';
 import { BodySegmentationOptions } from './bodySegmentation/index.js';
 import { d } from '@core/defaults.js';
 import { PluginOptions } from '@core/internal/types/plugins/index.js';
 import { LerpEasing, LerpOptions } from '@core/math/lerp.js';
 import { SketchPathOptions } from '@core/types/sketch/SketchPathOptions.js';
 
-export type BodyRecognitionOptions = PluginOptions &
-  TSRendererOptions & {
-    segmentation?: BodySegmentationOptions;
-    poseDetection?: PoseDetectionOptions;
-    pov?: BodyRecognitionPOVOptions;
-  };
+export type BodyRecognitionOptions = PluginOptions & {
+  backend?: 'webgl' | 'webgpu' | 'cpu';
+  segmentation?: BodySegmentationOptions;
+  poseDetection?: PoseDetectionOptions;
+  pov?: BodyRecognitionPOVOptions;
+};
 
 export type BodyRecognitionPOVOptions = {
   strategy?: 'firstObserver' | 'middleObserver' | 'average'; // First to enter the camera, middle observer or average of all
@@ -20,7 +22,6 @@ export type BodyRecognitionPOVOptions = {
   autoCenter?: boolean; // Back to center when no observers
 };
 
-// TODO: BodyRecognition bindings
 export const BodyRecognitionOptions: BodyRecognitionOptions = {
   ...d(PluginOptions),
   enable: true,
@@ -41,7 +42,7 @@ export const BodyRecognitionOptionsPaths: SketchPathOptions<BodyRecognitionOptio
         options: null,
       },
       backend: {
-        options: TSBackend.toObject(),
+        options: ['webgl', 'webgpu', 'cpu'].toObject(),
       },
       pov: {
         strategy: {
@@ -58,6 +59,7 @@ export const BodyRecognitionOptionsPaths: SketchPathOptions<BodyRecognitionOptio
           },
         },
       },
+      poseDetection: PoseDetectionOptionsPaths.bindings,
     },
   };
 
