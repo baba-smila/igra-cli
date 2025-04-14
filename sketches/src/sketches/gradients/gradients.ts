@@ -3,9 +3,9 @@ import '@igrajs/core/art/equations';
 import { Grid } from '@igrajs/core/art/grid';
 import { ColorString } from '@igrajs/core/art/style';
 import { objectFromKeys } from '@igrajs/core/object';
-import { mapRange } from '@tweakpane/core';
 import { Gradient } from '@igrajs/core/art/style/color';
 import { WaveEffect } from '@igrajs/core/art/effects/WaveEffect';
+import { Angle } from '@core/math';
 
 const gradients: Record<string, Record<number, ColorString>> = {
   a: {
@@ -88,7 +88,7 @@ sketch(
       d2.save();
       d2.translate(width / 2, height / 2);
       d2.scale(settings.scale, settings.scale);
-      d2.rotateByDeg(settings.angle);
+      d2.rotate(Angle.degToRad(settings.angle));
       d2.translate(-width / 2, -height / 2);
 
       grid.draw(({ cellWidth, cellHeight, col, row, cols, rows }) => {
@@ -109,9 +109,7 @@ sketch(
         if (invert) grad = grad.invert();
 
         d2.fillStyle = grad
-          .mapOffsets((offset) =>
-            Math.min(1, offset * mapRange(diff, 0, 1, 0.5, 2)),
-          )
+          .mapOffsets((offset) => Math.min(1, offset * diff.map(0, 1, 0.5, 2)))
           .canvasGradient({ height: cellHeight });
         d2.fillRect(0, 0, cellWidth, cellHeight);
         d2.restore();

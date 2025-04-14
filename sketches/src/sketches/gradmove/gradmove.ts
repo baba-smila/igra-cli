@@ -1,6 +1,5 @@
 import { sketch } from '@igrajs/core';
 import { ImageResource } from '@igrajs/core/resources/image';
-import { mapRange } from '@tweakpane/core';
 
 sketch(
   {
@@ -28,7 +27,7 @@ sketch(
   ({ resources: { lines, waves }, width, height }) => {
     return ({ d2, frame, totalFrames }) => {
       const range = [0, width + waves.width];
-      const move = mapRange(frame, 0, totalFrames, range[0], range[1]);
+      const move = frame.map(0, totalFrames, range[0], range[1]);
 
       d2.drawImage(waves.element, width - move, 0, width, height);
       d2.drawImage(lines.element, 0, 0, width, height);

@@ -15,7 +15,6 @@ import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { Angle } from '@igrajs/core/math';
 import { Vector } from '@igrajs/core/math/Vector';
 import { AnimationSettings } from './AnimationSettings';
-import { mapRange } from '@tweakpane/core';
 import { applyFilter, Filter } from '@igrajs/core/art/style';
 import { d } from '@igrajs/core/defaults';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
@@ -126,8 +125,8 @@ export class Layer {
       y: (height / 2) * (range / 100) * layerFactor,
     };
     let offset = new Vector(
-      axis.x ? -mapRange(pov.x, 0, width / 2, 0, offsetRange.x) : 0,
-      axis.y ? -mapRange(pov.y, 0, height / 2, 0, offsetRange.y) : 0,
+      axis.x ? -pov.x.map(0, width / 2, 0, offsetRange.x) : 0,
+      axis.y ? -pov.y.map(0, height / 2, 0, offsetRange.y) : 0,
     );
     //////
 

@@ -2,7 +2,6 @@ import { BodyDrawing, BodyDrawingOptions } from '@/drawing/BodyDrawing';
 import { compose, Composition } from '@igrajs/core/art/composition';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import '@igrajs/core/art/equations';
-import { mapRange } from '@tweakpane/core';
 import { SketchSettings } from '@igrajs/core/types/sketch';
 import { sketch } from '@igrajs/core/runtime';
 import { SketchProps } from '@igrajs/core/runtime/types';
@@ -98,7 +97,7 @@ function ascii(props: SketchProps<Settings>) {
       const g = pixels[pixelIndex + 1];
       const b = pixels[pixelIndex + 2];
       const avg = (r + g + b) / 3;
-      const charIndex = Math.floor(mapRange(r, 0, 255, 0, chars.length - 1));
+      const charIndex = Math.floor(r.map(0, 255, 0, chars.length - 1));
       const char = chars.charAt(charIndex);
 
       if (avg == 0) continue;
