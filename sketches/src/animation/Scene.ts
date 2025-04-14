@@ -6,6 +6,7 @@ import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 import { Vector, LerpEasing } from '@igrajs/core/math';
+import { Canvas } from '@core/types/Canvas';
 
 export class Scene {
   constructor(
@@ -36,24 +37,51 @@ export class Scene {
     duration?: number;
     easing?: LerpEasing;
   };
-  private _started? = false;
+
+  async init?(context: SketchContext) {
+    for (const layer of this.layers) {
+      await layer.init(context);
+    }
+  }
 
   render?(
-    context: RenderContext<HTMLCanvasElement | OffscreenCanvas>,
+    context: RenderContext,
     time: number,
     audio: AudioAnalyser,
     pov: Vector,
   ) {
-    if (!this.isActive(time)) return;
+    if (!this.isVisible(time)) return;
 
+    const { d2 } = context;
+    d2.save();
+    this.applyTransition(context, time);
     this.layers.forEach((layer) => layer.render(context, audio, pov));
+    d2.restore();
   }
 
+  applyTransition?(context: RenderContext, time: number) {
+    if (!this.transition) return;
+
+    // const { d2 } = context;
+    // const { type, duration, easing } = this.transition;
+    // const progress = (time - this.startTime) / duration;
+
+    // if (type === 'fade') {
+    //   d2.globalAlpha = easing(progress);
+    // } else if (type === 'slide') {
+    //   const offset = easing(progress) * context.canvas.width;
+    //   d2.translate(offset, 0);
+    // }
+  }
+
+  private _started? = false;
   start?() {
     if (this._started) return;
     this._started = true;
 
-    this.layers.forEach((layer) => layer.start());
+    try {
+      this.layers.forEach((layer) => layer.start());
+    } catch {}
   }
 
   stop?() {
@@ -62,17 +90,8 @@ export class Scene {
     this.layers.forEach((layer) => layer.stop());
   }
 
-  isActive?(time: number) {
-    return (
-      (!this.startTime || this.startTime >= time) &&
-      (!this.endTime || this.endTime <= time)
-    );
-  }
-
-  async createResources?(context: SketchContext) {
-    for (const layer of this.layers) {
-      await layer.createResources(context);
-    }
+  isVisible?(time: number) {
+    return this.startTime <= time && this.endTime >= time;
   }
 }
 

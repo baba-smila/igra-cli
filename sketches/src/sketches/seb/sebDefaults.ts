@@ -23,7 +23,6 @@ const settings: AnimationSettings = {
   resources: {
     camera: {
       fps: detectFps,
-      device: 'Life',
     },
     audio: {
       enable: false,

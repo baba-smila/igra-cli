@@ -22,7 +22,6 @@ export const One: Scene = {
       name: 'Deer',
       scale: 0.5,
       position: 'center',
-      pov: false,
       videoOptions: {
         playbackRate: 10,
       },

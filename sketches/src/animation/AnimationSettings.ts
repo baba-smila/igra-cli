@@ -16,6 +16,7 @@ export type AnimationSettings = SketchSettings<
     audio: AudioResource;
   }
 > & {
+  scenes?: Scene[];
   pov?: {
     enable?: boolean;
     mirror?: boolean;
@@ -35,7 +36,6 @@ export type AnimationSettings = SketchSettings<
     position?: [number, number];
   };
   beat?: CursorOptions;
-  scenes?: Scene[];
 };
 
 type CursorOptions = {
@@ -54,7 +54,7 @@ export const AnimationSettings: AnimationSettings = {
     mirror: true,
     axis: {
       x: true,
-      y: false,
+      y: true,
       z: false,
     },
     cursor: {

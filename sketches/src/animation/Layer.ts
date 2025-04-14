@@ -125,8 +125,12 @@ export class Layer {
       y: (height / 2) * (range / 100) * layerFactor,
     };
     let offset = new Vector(
-      axis.x ? -pov.x.map(0, width / 2, 0, offsetRange.x) : 0,
-      axis.y ? -pov.y.map(0, height / 2, 0, offsetRange.y) : 0,
+      axis.x
+        ? -pov.x.map(-(width / 2), width / 2, -offsetRange.x, offsetRange.x)
+        : 0,
+      axis.y
+        ? -pov.y.map(-(width / 2), height / 2, -offsetRange.y, offsetRange.y)
+        : 0,
     );
     //////
 
@@ -242,7 +246,11 @@ export class Layer {
     ];
   }
 
-  async createResources?(context: SketchContext) {
+  async init?(context: SketchContext) {
+    await this.createResource(context);
+  }
+
+  async createResource?(context: SketchContext) {
     const { runtime } = context;
 
     if (this.type === 'video') {
