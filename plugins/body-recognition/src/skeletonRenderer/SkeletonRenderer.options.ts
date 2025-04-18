@@ -2,8 +2,8 @@ import {
   ColorParam,
   randomColor,
   randomColors,
-} from '@core/art/style/color/index.js';
-import { RendererOptions } from '@core/types/class/Renderer.js';
+} from '@igrajs/core/art/style/color/index.js';
+import { RendererOptions } from '@igrajs/core/types/class/Renderer.js';
 
 export type SkeletonDrawerOptions = RendererOptions & {
   render3D?: boolean;

@@ -1,5 +1,5 @@
 import { BodyRecognition } from './BodyRecognition.js';
-import { SketchContext } from '@core/runtime/index.js';
+import { SketchContext } from '@igrajs/core/runtime/index.js';
 import {
   BodyRecognitionOptions,
   BodyRecognitionOptionsPaths,
@@ -7,8 +7,8 @@ import {
 import {
   VideoResource,
   VideoResourceInstance,
-} from '@core/resources/video/index.js';
-import { Plugin } from '@core/internal/types/plugins/index.js';
+} from '@igrajs/core/resources/video/index.js';
+import { Plugin } from '@igrajs/core/internal/types/plugins/index.js';
 
 export class BodyRecognitionPlugin extends Plugin<
   BodyRecognition,

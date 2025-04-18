@@ -20,12 +20,6 @@
       "@/*": [
         "./*"
       ],
-      "@core": [
-        "../../core/src"
-      ],
-      "@core/*": [
-        "../../core/src/*"
-      ],
       "@igrajs/core": [
         "../../core/src"
       ],

@@ -1,14 +1,14 @@
 import { AudioAnalyserOptions } from './AudioAnalyser.options.js';
-import { defaults } from '@core/defaults.js';
+import { defaults } from '@igrajs/core/defaults.js';
 import { Subject } from 'rxjs';
 import { AudioMapping, AudioMappingOptions } from '../mapping/index.js';
-import { AudioResourceInstance } from '@core/resources/index.js';
+import { AudioResourceInstance } from '@igrajs/core/resources/index.js';
 import _ from 'lodash';
-import { ReplaceValues } from '@core/types/utils.js';
+import { ReplaceValues } from '@igrajs/core/types/utils.js';
 import { analyze } from 'web-audio-beat-detector';
-import { HasIndex } from '@core/types/index.js';
-import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
-import '@core/extensions/index.js';
+import { HasIndex } from '@igrajs/core/types/index.js';
+import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
+import '@igrajs/core/extensions/index.js';
 
 export type AudioAnalyserRegions = {
   all?: number;

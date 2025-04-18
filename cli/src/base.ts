@@ -1,4 +1,4 @@
-import { IgraConfig } from '@core/config/IgraConfig.js';
+import { IgraConfig } from '@igrajs/core/config/IgraConfig.js';
 import { Args, Command, Flags } from '@oclif/core';
 import { CommandError, ParserOutput } from '@oclif/core/interfaces';
 

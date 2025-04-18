@@ -4,8 +4,8 @@ import {
   applyStrokeStyle,
   Style,
   StrokeStyle,
-} from '@core/art/style/index.js';
-import { RenderContext } from '@core/types/class/RenderContext.js';
+} from '@igrajs/core/art/style/index.js';
+import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
 import { BEGIN_KIND } from 'p5';
 
 export class AudioDraw {

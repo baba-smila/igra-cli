@@ -1,5 +1,5 @@
 import { AudioResource, VideoResource } from '@igrajs/core/resources';
-import { SketchSettings } from '@igrajs/core/types';
+import { Axis, SketchSettings } from '@igrajs/core/types';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { Scene, SceneDefaults } from './Scene';
@@ -20,11 +20,7 @@ export type AnimationSettings = SketchSettings<
   pov?: {
     enable?: boolean;
     mirror?: boolean;
-    axis?: {
-      x?: boolean;
-      y?: boolean;
-      z?: boolean;
-    };
+    axis?: Axis;
     render?: boolean;
     cursor?: CursorOptions;
     range?: number;
@@ -52,11 +48,7 @@ export const AnimationSettings: AnimationSettings = {
     range: 10,
     distance: 100, // CM
     mirror: true,
-    axis: {
-      x: true,
-      y: true,
-      z: false,
-    },
+    axis: 'x',
     cursor: {
       render: false,
       size: 5,

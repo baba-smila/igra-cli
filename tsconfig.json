@@ -3,10 +3,10 @@
   "extends": "./tsconfig.build.json",
   "compilerOptions": {
     "paths": {
-      "@core": [
+      "@igrajs/core": [
         "../../core/src"
       ],
-      "@core/*": [
+      "@igrajs/core/*": [
         "../../core/src/*"
       ],
       "@igrajs/body-recognition": [

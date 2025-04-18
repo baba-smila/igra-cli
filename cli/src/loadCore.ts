@@ -1,11 +1,11 @@
-import { PACKAGE } from '@core/const.js';
-import { ERRORS } from '@core/execute/errors.js';
-import { findClosest, ifExists } from '@core/file.js';
-import { addDirToNodePath } from '@core/execute/module.js';
-import { isIgraDev } from '@core/execute/dev.js';
+import { PACKAGE } from '@igrajs/core/const.js';
+import { ERRORS } from '@igrajs/core/execute/errors.js';
+import { findClosest, ifExists } from '@igrajs/core/file.js';
+import { addDirToNodePath } from '@igrajs/core/execute/module.js';
+import { isIgraDev } from '@igrajs/core/execute/dev.js';
 import { ParserOutput as CLIInput } from '@oclif/core/interfaces';
 import path from 'path';
-import CLICommands from '@core/execute/cli.js';
+import CLICommands from '@igrajs/core/execute/cli.js';
 
 export async function loadCore(output: CLIInput) {
   let projectRoot =

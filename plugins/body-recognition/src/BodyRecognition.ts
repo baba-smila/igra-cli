@@ -2,13 +2,13 @@ import '@tensorflow/tfjs-core';
 import * as tf from '@tensorflow/tfjs';
 import { BodySegmentation } from './bodySegmentation/BodySegmentation.js';
 import { PoseDetection } from './poseDetection/PoseDetection.js';
-import { defaults } from '@core/defaults.js';
+import { defaults } from '@igrajs/core/defaults.js';
 import { Observer } from './BodyRecognition.types.js';
 import _ from 'lodash';
-import { PluginAPI } from '@core/internal/types/plugins/Plugin.js';
-import { VideoResourceInstance } from '@core/resources/index.js';
-import { Vector } from '@core/math/Vector.js';
-import { Disposable } from '@core/types/Disposable.js';
+import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
+import { VideoResourceInstance } from '@igrajs/core/resources/index.js';
+import { Vector } from '@igrajs/core/math/Vector.js';
+import { Disposable } from '@igrajs/core/types/Disposable.js';
 import {
   BodyRecognitionOptions,
   BodyRecognitionPOVOptions,

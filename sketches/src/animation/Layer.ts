@@ -18,7 +18,7 @@ import { AnimationSettings } from './AnimationSettings';
 import { applyFilter, Filter } from '@igrajs/core/art/style';
 import { d } from '@igrajs/core/defaults';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
-import '@core/extensions';
+import '@igrajs/core/extensions';
 
 /**
  * Represents a layer in an animation, which can be either an image or a video,
@@ -125,10 +125,10 @@ export class Layer {
       y: (height / 2) * (range / 100) * layerFactor,
     };
     let offset = new Vector(
-      axis.x
+      axis.includes('x')
         ? -pov.x.map(-(width / 2), width / 2, -offsetRange.x, offsetRange.x)
         : 0,
-      axis.y
+      axis.includes('y')
         ? -pov.y.map(-(width / 2), height / 2, -offsetRange.y, offsetRange.y)
         : 0,
     );
@@ -141,10 +141,10 @@ export class Layer {
     };
 
     // Distance
-    if (axis.z) {
+    if (axis.includes('z')) {
       const factor = (1 - pov.z / distance) / 10;
-
-      d2.scale(1 + factor, 1 + factor);
+      scale.x *= 1 + factor;
+      scale.y *= 1 + factor;
     }
 
     if (mirror) offset.x = -offset.x;

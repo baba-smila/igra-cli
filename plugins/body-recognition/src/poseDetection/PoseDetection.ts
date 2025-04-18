@@ -3,9 +3,9 @@ import {
   PoseDetector,
   createDetector,
 } from '@tensorflow-models/pose-detection';
-import { defaults } from '@core/defaults.js';
+import { defaults } from '@igrajs/core/defaults.js';
 import { PoseDetectionOptions } from './PoseDetection.options.js';
-import { VideoResourceInstance } from '@core/resources/index.js';
+import { VideoResourceInstance } from '@igrajs/core/resources/index.js';
 import { Renderer } from '@igrajs/core/types/class/Renderer.js';
 
 export class PoseDetection extends Renderer {
@@ -31,10 +31,10 @@ export class PoseDetection extends Renderer {
     modelConfig = {
       ...modelConfig,
       ...(model == 'MoveNet'
-        ? modelConfig.moveNet
+        ? modelConfig.MoveNet
         : model == 'PoseNet'
-          ? modelConfig.poseNet
-          : modelConfig.blazePose),
+          ? modelConfig.PoseNet
+          : modelConfig.BlazePose),
     };
 
     this.detector = await createDetector(model, modelConfig);

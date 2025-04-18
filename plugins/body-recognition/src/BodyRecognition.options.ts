@@ -3,10 +3,10 @@ import {
   PoseDetectionOptionsPaths,
 } from './poseDetection/index.js';
 import { BodySegmentationOptions } from './bodySegmentation/index.js';
-import { d } from '@core/defaults.js';
-import { PluginOptions } from '@core/internal/types/plugins/index.js';
-import { LerpEasing, LerpOptions } from '@core/math/lerp.js';
-import { SketchPathOptions } from '@core/types/sketch/SketchPathOptions.js';
+import { d } from '@igrajs/core/defaults.js';
+import { PluginOptions } from '@igrajs/core/internal/types/plugins/index.js';
+import { LerpEasing, LerpOptions } from '@igrajs/core/math/lerp.js';
+import { SketchPaths } from '@igrajs/core/types/sketch/SketchPaths.js';
 
 export type BodyRecognitionOptions = PluginOptions & {
   backend?: 'webgl' | 'webgpu' | 'cpu';
@@ -33,10 +33,9 @@ export const BodyRecognitionOptions: BodyRecognitionOptions = {
   },
 };
 
-export const BodyRecognitionOptionsPaths: SketchPathOptions<BodyRecognitionOptions> =
+export const BodyRecognitionOptionsPaths: SketchPaths<BodyRecognitionOptions> =
   {
-    breaking: '*',
-    live: ['pov*', 'segmentation.style*'],
+    breaking: ['*', '!pov*', '!segmentation.style*'],
     bindings: {
       resource: {
         options: null,

@@ -6,9 +6,9 @@
 // } from '@tensorflow-models/pose-detection';
 // // import { Points, ScatterGL } from 'scatter-gl.js';
 // import { SkeletonDrawerOptions } from './SkeletonRenderer.options.js';
-// import { defaults } from '@core/defaults.js';
-// import { Renderer } from '@core/types/class/Renderer.js';
-// import { VideoResourceInstance } from '@core/resources/index.js';
+// import { defaults } from '@igrajs/core/defaults.js';
+// import { Renderer } from '@igrajs/core/types/class/Renderer.js';
+// import { VideoResourceInstance } from '@igrajs/core/resources/index.js';
 
 // // LOW: Improve or replace skeleton renderer
 // export class SkeletonRenderer extends Renderer {

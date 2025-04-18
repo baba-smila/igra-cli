@@ -1,5 +1,5 @@
 import { SkeletonDrawerOptions } from '../skeletonRenderer/SkeletonRenderer.options.js';
-import { d } from '@core/defaults.js';
+import { d } from '@igrajs/core/defaults.js';
 import {
   PoseNetArchitecture,
   PoseNetOutputStride,
@@ -7,7 +7,7 @@ import {
 } from '@tensorflow-models/pose-detection/dist/posenet/types.js';
 import { io } from '@tensorflow/tfjs';
 import { TrackerConfig } from '@tensorflow-models/pose-detection/dist/calculators/interfaces/config_interfaces.js';
-import { SketchPathOptions } from '@igrajs/core/types/sketch/SketchPathOptions.js';
+import { SketchPaths } from '@igrajs/core/types/sketch/SketchPaths.js';
 import { objectFromKeys } from '@igrajs/core/object.js';
 import { RendererOptions } from '@igrajs/core/types/class/Renderer.js';
 import {
@@ -34,9 +34,9 @@ export interface PoseDetectionModelConfig {
   solutionPath?: string;
   modelUrl?: string | io.IOHandler;
   enableSmoothing?: boolean;
-  moveNet?: PoseDetectionMoveNetModelConfig;
-  poseNet?: PoseDetectionPoseNetModelConfig;
-  blazePose?: PoseDetectionBlazePoseModelConfig;
+  MoveNet?: PoseDetectionMoveNetModelConfig;
+  PoseNet?: PoseDetectionPoseNetModelConfig;
+  BlazePose?: PoseDetectionBlazePoseModelConfig;
 }
 
 export type PoseDetectionBlazePoseModelConfig = {
@@ -57,7 +57,7 @@ export type PoseDetectionMoveNetModelConfig = {
     | 'MultiPose.Lightning'
     | 'SinglePose.Thunder';
   enableTracking?: boolean;
-  trackerType?: TrackerType;
+  trackerType?: 'boundingBox' | 'keypoint';
   trackerConfig?: TrackerConfig;
   minPoseScore?: number;
   multiPoseMaxDimension?: number;
@@ -79,10 +79,10 @@ export const PoseDetectionOptions: PoseDetectionOptions = {
   fps: 24,
   model: SupportedModels.MoveNet,
   modelConfig: {
-    moveNet: {
+    MoveNet: {
       modelType: 'SinglePose.Lightning',
       enableTracking: true,
-      trackerType: TrackerType.BoundingBox,
+      trackerType: 'boundingBox',
       minPoseScore: 0.5,
       multiPoseMaxDimension: 512,
       trackerConfig: {
@@ -97,7 +97,7 @@ export const PoseDetectionOptions: PoseDetectionOptions = {
         },
       },
     },
-    blazePose: {
+    BlazePose: {
       modelType: 'full',
       runtime: 'mediapipe',
       maxContinuousChecks: 5,
@@ -106,7 +106,7 @@ export const PoseDetectionOptions: PoseDetectionOptions = {
       enableSegmentation: false,
       smoothSegmentation: false,
     },
-    poseNet: {
+    PoseNet: {
       architecture: 'MobileNetV1',
       outputStride: 16,
       multiplier: 0.75,
@@ -120,39 +120,38 @@ export const PoseDetectionOptions: PoseDetectionOptions = {
   rendererOptions: d(SkeletonDrawerOptions),
 };
 
-export const PoseDetectionOptionsPaths: SketchPathOptions<PoseDetectionOptions> =
-  {
-    bindings: {
-      model: {
-        options: objectFromKeys(SupportedModels),
+export const PoseDetectionOptionsPaths: SketchPaths<PoseDetectionOptions> = {
+  bindings: {
+    model: {
+      options: objectFromKeys(SupportedModels),
+    },
+    modelConfig: {
+      moveNet: {
+        modelType: {
+          options: [
+            'SinglePose.Lightning',
+            'SinglePose.Thunder',
+            'MultiPose.Lightning',
+          ].toObject(),
+        },
+        trackerType: {
+          options: objectFromKeys(TrackerType),
+        },
       },
-      modelConfig: {
-        moveNet: {
-          modelType: {
-            options: [
-              'SinglePose.Lightning',
-              'SinglePose.Thunder',
-              'MultiPose.Lightning',
-            ].toObject(),
-          },
-          trackerType: {
-            options: objectFromKeys(TrackerType),
-          },
+      poseNet: {
+        architecture: {
+          options: ['MobileNetV1', 'ResNet50'].toObject(),
         },
-        poseNet: {
-          architecture: {
-            options: ['MobileNetV1', 'ResNet50'].toObject(),
-          },
+      },
+      blazePose: {
+        modelType: {
+          options: ['full', 'heavy', 'lite'].toObject(),
         },
-        blazePose: {
-          modelType: {
-            options: ['full', 'heavy', 'lite'].toObject(),
-          },
-          runtime: {
-            options: ['mediapipe', 'tfjs'].toObject(),
-          },
+        runtime: {
+          options: ['mediapipe', 'tfjs'].toObject(),
         },
       },
     },
-  };
+  },
+};
 //#endregion

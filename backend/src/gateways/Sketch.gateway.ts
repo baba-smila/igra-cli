@@ -11,14 +11,14 @@ import {
   SketchSettingsUpdate,
   SketchPreset,
   AllSketchPresets,
-} from '@core/types/sketch/index.js';
+} from '@igrajs/core/types/sketch/index.js';
 import { SketchPresetsService } from '../services/SketchPresets.service.js';
 import { SocketGatewayBase } from './SocketGatewayBase.js';
 import { Inject, Logger } from '@nestjs/common';
 import {
   SketchNamespaces,
   SketchGatewayEvents,
-} from '@core/internal/socket/contracts/Sketch.contract.js';
+} from '@igrajs/core/internal/socket/contracts/Sketch.contract.js';
 import { SocketSubscribe, SocketData } from './decorators/index.js';
 import { SketchSettingsService } from '../services/Sketch.service.js';
 

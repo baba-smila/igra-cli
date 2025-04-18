@@ -4,10 +4,9 @@ import {
   AudioMappingOptions,
   AudioMappingStrategy,
 } from './mapping/index.js';
-import { AudioResourceOptions } from '@core/resources/audio/index.js';
-import { d } from '@core/defaults.js';
-import { PluginOptions } from '@core/internal/types/plugins/index.js';
-import { SketchPathOptions } from '@core/types/sketch/SketchPathOptions.js';
+import { d } from '@igrajs/core/defaults.js';
+import { PluginOptions } from '@igrajs/core/internal/types/plugins/index.js';
+import { SketchPaths } from '@igrajs/core/types/sketch/SketchPaths.js';
 
 export type AudioAnalysisOptions = PluginOptions &
   AudioAnalyserOptions & {
@@ -19,7 +18,7 @@ export const AudioAnalysisOptions: AudioAnalysisOptions = {
   mapping: d(AudioMappingOptions),
 };
 
-export const AudioAnalysisPluginOptionsPaths: SketchPathOptions<AudioAnalysisOptions> =
+export const AudioAnalysisPluginOptionsPaths: SketchPaths<AudioAnalysisOptions> =
   {
     bindings: {
       resource: {

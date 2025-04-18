@@ -3,7 +3,7 @@ import {
   MediaPipeSelfieSegmentationMediaPipeModelConfig,
   MediaPipeSelfieSegmentationTfjsModelConfig,
 } from '@tensorflow-models/body-segmentation';
-import { ColorParam } from '@core/art/style/color/index.js';
+import { ColorParam } from '@igrajs/core/art/style/color/index.js';
 import { RendererOptions } from '@igrajs/core/types/class/Renderer.js';
 
 export type BodySegmentationOptions = RendererOptions & {

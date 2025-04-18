@@ -5,7 +5,7 @@ import { ColorString } from '@igrajs/core/art/style';
 import { objectFromKeys } from '@igrajs/core/object';
 import { Gradient } from '@igrajs/core/art/style/color';
 import { WaveEffect } from '@igrajs/core/art/effects/WaveEffect';
-import { Angle } from '@core/math';
+import { Angle } from '@igrajs/core/math';
 
 const gradients: Record<string, Record<number, ColorString>> = {
   a: {

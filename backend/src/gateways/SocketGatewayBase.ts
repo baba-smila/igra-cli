@@ -1,5 +1,5 @@
 import { WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import { Path, PathType } from '@core/types/utils.js';
+import { Path, PathType } from '@igrajs/core/types/utils.js';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway()

@@ -1,12 +1,12 @@
 import {
   SketchPreset,
   AllSketchPresets,
-} from '@core/types/sketch/SketchPreset.js';
+} from '@igrajs/core/types/sketch/SketchPreset.js';
 import path from 'path';
 import fs from 'fs/promises';
-import { readJsonFile, writeJsonFile } from '@core/json.js';
+import { readJsonFile, writeJsonFile } from '@igrajs/core/json.js';
 import { Injectable } from '@nestjs/common';
-import { deleteFile, readDirs } from '@core/file.js';
+import { deleteFile, readDirs } from '@igrajs/core/file.js';
 
 const PRESETS_DIR = '../presets';
 

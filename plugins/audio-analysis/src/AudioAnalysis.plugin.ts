@@ -1,13 +1,13 @@
 import { AudioAnalyser } from './analyser/index.js';
-import { Plugin } from '@core/internal/types/plugins/index.js';
+import { Plugin } from '@igrajs/core/internal/types/plugins/index.js';
 import { AudioMappingMode, AudioMappingStrategy } from './mapping/index.js';
 import { AudioAnalysisOptions } from './AudioAnalysis.options.js';
 import {
   AudioResource,
   AudioResourceInstance,
-} from '@core/resources/audio/index.js';
-import { SketchContext } from '@core/index.js';
-import { SketchPathOptions } from '@core/types/sketch/SketchPathOptions.js';
+} from '@igrajs/core/resources/audio/index.js';
+import { SketchContext } from '@igrajs/core/index.js';
+import { SketchPaths } from '@igrajs/core/types/sketch/SketchPaths.js';
 
 export class AudioAnalysisPlugin extends Plugin<
   AudioAnalyser,
@@ -18,7 +18,7 @@ export class AudioAnalysisPlugin extends Plugin<
 
   defaults = AudioAnalysisOptions;
 
-  paths: SketchPathOptions<AudioAnalysisOptions> = {
+  paths: SketchPaths<AudioAnalysisOptions> = {
     bindings: {
       resource: {
         options: null,

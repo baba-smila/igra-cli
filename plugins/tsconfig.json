@@ -8,12 +8,6 @@
       "@igrajs/core/*": [
         "../../../core/src/*"
       ],
-      "@core": [
-        "../../../core/src"
-      ],
-      "@core/*": [
-        "../../../core/src/*"
-      ],
     },
   }
 }

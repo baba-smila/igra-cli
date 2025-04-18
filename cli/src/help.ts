@@ -1,5 +1,5 @@
 import { Help } from '@oclif/core';
-import { banner } from '@core/internal/banner.js';
+import { banner } from '@igrajs/core/internal/banner.js';
 
 export default class CustomHelp extends Help {
   async showHelp(args: string[]) {

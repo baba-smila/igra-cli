@@ -1,8 +1,8 @@
 // import { AudioAnalyser } from '@igrajs/audio-analysis/analyser';
-// import { Grid, Line } from '@core/types/class';
-// import { ColorParam, colorMapRange } from '@core/color';
+// import { Grid, Line } from '@igrajs/core/types/class';
+// import { ColorParam, colorMapRange } from '@igrajs/core/color';
 // import { math, random } from 'canvas-sketch-util';
-// import { RenderContext } from '@core/context';
+// import { RenderContext } from '@igrajs/core/context';
 
 // export const noisyGridDefaultOptions: NoisyGridOptions = {
 //   cols: 100,

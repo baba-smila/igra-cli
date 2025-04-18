@@ -6,7 +6,7 @@ import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 import { Vector, LerpEasing } from '@igrajs/core/math';
-import { Canvas } from '@core/types/Canvas';
+import { Canvas } from '@igrajs/core/types/Canvas';
 
 export class Scene {
   constructor(

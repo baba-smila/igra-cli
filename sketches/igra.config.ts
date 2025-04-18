@@ -1,4 +1,4 @@
-import { defineConfig } from '@core/config';
+import { defineConfig } from '@igrajs/core/config';
 
 export default defineConfig({
   main: 'seb/first',
