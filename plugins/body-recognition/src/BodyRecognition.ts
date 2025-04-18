@@ -211,7 +211,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
 
     pov.z = this.distance;
 
-    if (lerp) pov = this._currentPov.lerp(pov, lerp.percent, lerp.easing);
+    if (lerp) pov = this._currentPov.lerp(pov, lerp.time, lerp.easing);
 
     this._currentPov = pov;
 

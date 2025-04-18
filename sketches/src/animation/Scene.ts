@@ -5,7 +5,7 @@ import { SketchContext } from '@igrajs/core';
 import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
-import { Vector, LerpEasing } from '@igrajs/core/math';
+import { Vector, LerpEasing, lerp } from '@igrajs/core/math';
 import { Canvas } from '@igrajs/core/types/Canvas';
 
 export class Scene {
@@ -21,6 +21,9 @@ export class Scene {
     this.layers = this.layers.map((layer, index) => {
       return new Layer(animation, this, index, layer);
     });
+    const { scenes } = this.animation;
+    this.prevScene = scenes[index == 0 ? scenes.length - 1 : index - 1] || this;
+    this.nextScene = scenes[index == scenes.length - 1 ? 0 : index + 1] || this;
   }
 
   name?: string;
@@ -29,14 +32,19 @@ export class Scene {
   layers: Layer[];
   pov?: boolean;
   mirror?: boolean;
-  startTime?: number;
-  endTime?: number;
+  times?: {
+    start?: number;
+    end?: number;
+    transition?: number;
+  };
   duration?: number;
   transition?: {
     type: 'fade' | 'slide';
     duration?: number;
     easing?: LerpEasing;
   };
+  prevScene?: Scene;
+  nextScene?: Scene;
 
   async init?(context: SketchContext) {
     for (const layer of this.layers) {
@@ -62,16 +70,9 @@ export class Scene {
   applyTransition?(context: RenderContext, time: number) {
     if (!this.transition) return;
 
-    // const { d2 } = context;
-    // const { type, duration, easing } = this.transition;
-    // const progress = (time - this.startTime) / duration;
-
-    // if (type === 'fade') {
-    //   d2.globalAlpha = easing(progress);
-    // } else if (type === 'slide') {
-    //   const offset = easing(progress) * context.canvas.width;
-    //   d2.translate(offset, 0);
-    // }
+    const { d2 } = context;
+    const {} = this.transition;
+    const { start, end, transition } = this.times;
   }
 
   private _started? = false;
@@ -91,7 +92,14 @@ export class Scene {
   }
 
   isVisible?(time: number) {
-    return this.startTime <= time && this.endTime >= time;
+    let { start, end, transition } = this.times;
+    const { duration } = this.animation;
+
+    start = start - transition;
+
+    if (start < 0 && time >= end) return time >= duration + start;
+
+    return time >= start && time <= end;
   }
 }
 

@@ -39,7 +39,7 @@ const settings: AnimationSettings = {
       enable: true,
       pov: {
         lerp: {
-          percent: 10,
+          time: 0.1,
           easing: 'linear',
         },
         relativeToCenter: true,

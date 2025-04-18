@@ -13,6 +13,7 @@ export class Animation {
     );
   }
 
+  duration: number;
   scenes: Scene[];
   baseUrl: string;
 
@@ -21,36 +22,32 @@ export class Animation {
       await scene.init(context);
     }
 
-    const duration = context.props.duration;
+    this.duration = context.props.duration;
     let time = 0;
     let prevScene: Scene = this.scenes[this.scenes.length - 1];
     let defaultDuration: number;
 
     // Set the default duration of the scenes
-    if (duration) defaultDuration = duration / this.scenes.length;
+    if (this.duration) defaultDuration = this.duration / this.scenes.length;
 
     for (let index = 0; index < this.scenes.length; index++) {
       const scene = this.scenes[index];
 
-      if (!scene.duration) scene.duration = defaultDuration;
+      if (!scene.duration && defaultDuration) scene.duration = defaultDuration;
 
-      // Set the duration of the scene
-      // If the scene has a transition, offset the start time by half the duration of the transition
-      // and the end time by half the duration of the transition of the previous scene
-      scene.startTime =
-        time - (scene.transition ? scene.transition.duration / 2 : 0);
-      scene.endTime =
-        time +
-        scene.duration +
-        (prevScene?.transition?.duration
-          ? prevScene.transition.duration / 2
-          : 0);
+      scene.times = {
+        transition: time - (scene.transition?.duration ?? 0),
+        start: time,
+        end: time + scene.duration,
+      };
       time += scene.duration;
       prevScene = scene;
 
       // In case the scene had its own duration, set the default duration to the remaining time
       // divided by the number of scenes left
-      defaultDuration = (duration - time) / (this.scenes.length - index - 1);
+      if (this.duration)
+        defaultDuration =
+          (this.duration - time) / (this.scenes.length - index - 1);
     }
   }
 

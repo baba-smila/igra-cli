@@ -47,16 +47,6 @@ export const BodyRecognitionOptionsPaths: SketchPaths<BodyRecognitionOptions> =
         strategy: {
           options: ['firstObserver', 'middleObserver', 'average'].toObject(),
         },
-        lerp: {
-          percent: {
-            step: 1,
-            min: 0,
-            max: 100,
-          },
-          easing: {
-            options: LerpEasing.toObject(),
-          },
-        },
       },
       poseDetection: PoseDetectionOptionsPaths.bindings,
     },
