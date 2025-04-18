@@ -55,13 +55,14 @@ export class BodyRecognition implements PluginAPI, Disposable {
   async init() {
     const { segmentation, poseDetection } = this.options;
 
-    if (_global.tfInitialized) return this;
-    _global.tfInitialized = true;
+    if (!_global.tfInitialized) {
+      const { backend } = this.options;
 
-    const { backend } = this.options;
+      await tf.setBackend(backend);
+      await tf.ready();
 
-    await tf.setBackend(backend);
-    await tf.ready();
+      _global.tfInitialized = true;
+    }
 
     if (segmentation.enable) {
       this.segmentation = await new BodySegmentation(

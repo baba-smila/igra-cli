@@ -37,6 +37,10 @@ export class PoseDetection extends Renderer {
           : modelConfig.BlazePose),
     };
 
+    delete modelConfig.MoveNet;
+    delete modelConfig.PoseNet;
+    delete modelConfig.BlazePose;
+
     this.detector = await createDetector(model, modelConfig);
     // this.renderer = new SkeletonRenderer(
     //   model,
