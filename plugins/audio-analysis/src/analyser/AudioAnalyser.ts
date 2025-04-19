@@ -33,6 +33,8 @@ export type AudioAnalyserBeat = {
   double?: boolean | number;
   quadruple?: boolean | number;
   octuple?: boolean | number;
+  kick?: boolean | number;
+  snare?: boolean | number;
 };
 
 export type AudioAnalyserMetrics = AudioAnalyserRegions &
@@ -77,7 +79,6 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   private _interval: any;
   private _bufferResetInterval: any;
-  private _bpmInterval: any;
   private _sixteenthCount: number = 0;
   private _disposeResource: () => void;
   buffer: AudioBuffer;
@@ -103,7 +104,6 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   };
   onUpdated: Subject<void> = new Subject();
 
-  volume: number = 0;
   metrics: AudioAnalyserMetrics = {
     volume: 0,
     bpm: null,
@@ -125,7 +125,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this._disposeResource?.();
     clearInterval(this._interval);
     clearInterval(this._bufferResetInterval);
-    clearInterval(this._bpmInterval);
+    clearTimeout(this._beatTimeout);
   }
 
   async init() {
@@ -140,6 +140,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this._interval = setInterval(async () => {
       await this.update();
     }, this.options.interval);
+
+    this.beat();
   }
 
   private initBufferAnalysis() {
@@ -182,33 +184,37 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     });
   }
 
-  private _sixteenthLength = 0;
   async analyseBuffer() {
     try {
       this.metrics.bpm = Math.round(await analyze(this.buffer));
-      clearInterval(this._bpmInterval);
+    } catch {}
+  }
+
+  private _beatTimeout: any;
+  private beat() {
+    if (this.metrics.bpm) {
       const quarterLength = 60000 / this.metrics.bpm;
       const sixteenthLength = quarterLength / 4;
-      this._bpmInterval = setInterval(async () => {
-        this._sixteenthCount += 1;
-        if (this._sixteenthCount % 2 == 0) this.metrics.eighth = 1;
-        else this.metrics.eighth = 0;
-        if (this._sixteenthCount % 4 == 0) this.metrics.quarter = 1;
-        else this.metrics.quarter = 0;
-        if (this._sixteenthCount % 8 == 0) this.metrics.half = 1;
-        else this.metrics.half = 0;
-        if (this._sixteenthCount % 16 == 0) this.metrics.whole = 1;
-        else this.metrics.whole = 0;
-        if (this._sixteenthCount % 32 == 0) this.metrics.double = 1;
-        else this.metrics.double = 0;
-        if (this._sixteenthCount % 64 == 0) this.metrics.quadruple = 1;
-        else this.metrics.quadruple = 0;
-        if (this._sixteenthCount == 64) {
-          this.metrics.octuple = 1;
-          this._sixteenthCount = 0;
-        } else this.metrics.octuple = 0;
-      }, sixteenthLength);
-    } catch {}
+      this._sixteenthCount += 1;
+      if (this._sixteenthCount % 2 == 0) this.metrics.eighth = 1;
+      else this.metrics.eighth = 0;
+      if (this._sixteenthCount % 4 == 0) this.metrics.quarter = 1;
+      else this.metrics.quarter = 0;
+      if (this._sixteenthCount % 8 == 0) this.metrics.half = 1;
+      else this.metrics.half = 0;
+      if (this._sixteenthCount % 16 == 0) this.metrics.whole = 1;
+      else this.metrics.whole = 0;
+      if (this._sixteenthCount % 32 == 0) this.metrics.double = 1;
+      else this.metrics.double = 0;
+      if (this._sixteenthCount % 64 == 0) this.metrics.quadruple = 1;
+      else this.metrics.quadruple = 0;
+      if (this._sixteenthCount == 64) {
+        this.metrics.octuple = 1;
+        this._sixteenthCount = 0;
+      } else this.metrics.octuple = 0;
+
+      this._beatTimeout = setTimeout(() => this.beat(), sixteenthLength);
+    } else this._beatTimeout = setTimeout(() => this.beat(), 500);
   }
 
   private initializeFrequencies() {
@@ -307,21 +313,13 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       this.calculateRegionVolumes();
 
       // Calculate the general volume
-      this.volume = this.metrics.volume = this._calculateVolume();
+      this.metrics.volume = this._calculateVolume();
 
-      const { contrastIntensity } = this.options.advanced;
-      if (contrastIntensity) {
-        this.frequency.data = this.frequency.data.contrast(contrastIntensity);
-        this.waveformData = this.waveformData.contrast(contrastIntensity);
-      }
+      // this.contrast();
 
-      // Separate the frequency data into the various freqeuncies
-      this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
-        const frequency =
-          (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
-        acc[Math.floor(frequency)] = vol;
-        return acc;
-      }, {});
+      this.calculateFrequencies();
+
+      this.drumDetection();
 
       return this.frequency.data;
     } catch (E) {
@@ -329,6 +327,32 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     }
   }
 
+  private contrast() {
+    // LOW: Finish audio contrast algorithm
+    const { contrastIntensity } = this.options.advanced;
+    if (contrastIntensity) {
+      this.frequency.data = this.frequency.data.contrast(contrastIntensity);
+      this.waveformData = this.waveformData.contrast(contrastIntensity);
+    }
+  }
+
+  private calculateFrequencies() {
+    this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
+      const frequency =
+        (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
+      acc[Math.floor(frequency)] = vol;
+      return acc;
+    }, {});
+  }
+
+  private drumDetection() {
+    this.metrics.kick = Math.round(this.getFrequencyVolume(60, 200));
+    this.metrics.snare =
+      Math.round(this.getFrequencyVolume(800, 2500)) ||
+      Math.round(this.getFrequencyVolume(3000, 6000));
+  }
+
+  //#region Volume calculations
   private calculateRegionVolumes() {
     for (let [region, [start, end]] of Object.entries(regionRanges)) {
       start = Math.floor((start / 100) * this.binCount);
@@ -348,19 +372,33 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       return Math.sqrt(sum / frequencies.length);
     } else return _.mean(frequencies);
   }
+  //#endregion
 
-  getFrequencyVolume(frequency: number) {
-    const frequencies = Object.keys(this.frequency.volume).map((f) =>
-      parseInt(f),
+  //#region Get Frequency Volume
+  private _closestFreqCache: { [key: number]: number } = {};
+  getFrequencyVolume(frequency: number): number;
+  getFrequencyVolume(start: number, end: number): number;
+  getFrequencyVolume(start: number, end?: number) {
+    start = this._closestFreqCache[start] ??= this.frequency.list.reduce(
+      (prev, curr) =>
+        Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
     );
 
-    const closestFrequency = frequencies.reduce((prev, curr) =>
-      Math.abs(curr - frequency) < Math.abs(prev - frequency) ? curr : prev,
+    if (!end) return this.frequency.volume[start];
+
+    end = this._closestFreqCache[end] ??= this.frequency.list.reduce(
+      (prev, curr) =>
+        Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
     );
 
-    return this.frequency.volume[closestFrequency];
+    const startIndex = this.frequency.list.indexOf(start);
+    const endIndex = this.frequency.list.indexOf(end);
+
+    return this._calculateVolume(startIndex, endIndex);
   }
+  //#endregion
 
+  //#region Update
   private _updating: boolean = false;
   async update() {
     if (this._updating) return;
@@ -377,6 +415,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       this._updating = false;
     }
   }
+  //#endregion
 
   //#region Mapping
   map(length: number, options?: AudioMappingOptions): AudioMapping;

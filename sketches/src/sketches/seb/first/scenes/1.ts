@@ -3,6 +3,10 @@ import { Scene } from '@/animation/Scene';
 export const One: Scene = {
   name: 'Deer',
   pov: true,
+  transition: {
+    fade: true,
+    duration: 2,
+  },
   layers: [
     {
       // Layer 0

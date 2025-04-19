@@ -4,6 +4,7 @@ import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { Vector } from '@igrajs/core/math/Vector';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
+import { RGBA } from '@igrajs/core/art/style';
 
 export class Animation {
   constructor(public settings: AnimationSettings) {
@@ -11,8 +12,10 @@ export class Animation {
     this.scenes = settings.scenes.map(
       (scene, index) => new Scene(this, index, scene),
     );
+    this.background = RGBA.resolve(settings.background);
   }
 
+  background: RGBA;
   duration: number;
   scenes: Scene[];
   baseUrl: string;
@@ -36,7 +39,6 @@ export class Animation {
       if (!scene.duration && defaultDuration) scene.duration = defaultDuration;
 
       scene.times = {
-        transition: time - (scene.transition?.duration ?? 0),
         start: time,
         end: time + scene.duration,
       };
@@ -65,13 +67,29 @@ export class Animation {
     pov?: Vector,
   ) {
     this.sceneControl(time);
-
-    this.visibleScenes(time).forEach((scene) => {
-      scene.render(context, time, audio, pov);
-    });
+    this.currentScene(time).render(context, time, audio, pov);
+    this.nextScene(time).render(context, time, audio, pov);
   }
 
-  visibleScenes(time?: number) {
-    return this.scenes.filter((scene) => scene.isVisible(time));
+  currentScene(time?: number) {
+    return this.scenes.find(
+      (scene) => time >= scene.times.start && time <= scene.times.end,
+    );
+  }
+
+  nextScene(time?: number) {
+    const currentScene = this.currentScene(time);
+    if (!currentScene) return;
+
+    const index = this.scenes.indexOf(currentScene);
+    return this.scenes[index + 1] || this.scenes[0];
+  }
+
+  previousScene(time?: number) {
+    const currentScene = this.currentScene(time);
+    if (!currentScene) return;
+
+    const index = this.scenes.indexOf(currentScene);
+    return this.scenes[index - 1] || this.scenes[this.scenes.length - 1];
   }
 }

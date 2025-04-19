@@ -1,6 +1,10 @@
 import { Scene } from '@/animation/Scene';
 
 export const Two: Scene = {
+  transition: {
+    fade: true,
+    duration: 2,
+  },
   layers: [
     {
       // Layer 0

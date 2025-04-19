@@ -25,7 +25,7 @@ const settings: AnimationSettings = {
       fps: detectFps,
     },
     audio: {
-      enable: false,
+      enable: true,
       source: 'file',
       mute: false,
       url: '/assets/audio/time.mp3',
@@ -33,7 +33,7 @@ const settings: AnimationSettings = {
   },
   plugins: {
     audio: {
-      enable: false,
+      enable: true,
     },
     body: {
       enable: true,

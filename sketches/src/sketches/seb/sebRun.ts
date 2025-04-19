@@ -53,8 +53,9 @@ export function seb(settings: AnimationSettings) {
 
         if (beat?.render && audio) {
           d2.fillStyle = RGBA.resolve(beat?.color)?.string;
-          if (audio.metrics.half) d2.fillRect(20, 20, beat.size, beat.size);
-          if (audio.metrics.whole) d2.fillRect(70, 20, beat.size, beat.size);
+          if (audio.metrics.quarter) d2.fillRect(20, 20, beat.size, beat.size);
+          if (audio.metrics.half) d2.fillRect(70, 20, beat.size, beat.size);
+          if (audio.metrics.whole) d2.fillRect(120, 20, beat.size, beat.size);
         }
 
         if (cameraSettings?.render) {

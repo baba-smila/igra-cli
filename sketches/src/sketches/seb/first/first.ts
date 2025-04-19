@@ -15,7 +15,7 @@ import { Two } from './scenes/2';
 
 const settings: AnimationSettings = {
   name: 'First',
-  scenes: [One],
+  scenes: [One, Two],
   animation: {
     duration: 10,
   },
