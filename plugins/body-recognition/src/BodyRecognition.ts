@@ -83,6 +83,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
   //#endregion
 
   //#region Observers
+  private _firstObserverId: number;
   getObservers() {
     this.validatePoseDetection();
 
@@ -132,6 +133,8 @@ export class BodyRecognition implements PluginAPI, Disposable {
       return observer;
     });
 
+    if (observers.length == 1) this._firstObserverId = observers[0].id;
+
     const sortByPosition = observers.sort((a, b) => {
       if (a.nose.x < b.nose.x) return -1;
       if (a.nose.x > b.nose.x) return 1;
@@ -143,7 +146,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
       observer.ltrPosition = position++;
       observer.middle =
         observer.ltrPosition === Math.floor(observers.length / 2);
-      observer.first = observers.every((o) => o.id >= observer.id);
+      observer.first = observer.id === this._firstObserverId;
     }
 
     return observers;
@@ -152,7 +155,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
 
   //#region POV (x, y, z)
   private _currentPov: Vector;
-  pov(
+  getPOV(
     width?: number, // Display width - used for perspective normalization
     height?: number, // Display height - used for perspective normalization
     options?: BodyRecognitionPOVOptions,
@@ -209,7 +212,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
     if (relativeToCenter)
       pov = new Vector(pov.x - width / 2, pov.y - height / 2);
 
-    pov.z = this.distance;
+    pov.z = this.getDistance();
 
     if (lerp) pov = this._currentPov.lerp(pov, lerp.time, lerp.easing);
 
@@ -238,7 +241,7 @@ export class BodyRecognition implements PluginAPI, Disposable {
   //#endregion
 
   //#region Distance
-  get distance() {
+  getDistance() {
     const { strategy = 'first' } = this.options.pov;
 
     // Default distance

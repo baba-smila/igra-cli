@@ -23,7 +23,7 @@
   "scripts": {
     "build": "npm run clean && tsc && tsc-alias",
     "clean": "rimraf dist",
-    "reinstall": "npkill -y -D && npm install"
+    "reinstall": "rimraf node_modules && npm install"
   },
   "dependencies": {
     "@martinstark/throttle-ts": "^1.3.0",

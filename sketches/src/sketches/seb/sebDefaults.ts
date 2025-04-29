@@ -1,52 +1,42 @@
-import { AnimationSettings } from '@/animation/AnimationSettings';
+import { AnimationSettings } from '@/animation/Animation.types';
 import { defaults } from '@igrajs/core/defaults';
 
-const detectFps = 10;
+const detectionFps = 10;
+const animationFps = 24;
+const audioResponse = true;
 const settings: AnimationSettings = {
+  scenes: [],
+  baseUrl: 'assets/animation/seb',
   background: '#000000',
-  pov: {
-    enable: true,
-    render: false,
-    cursor: {
-      render: false,
-      size: 5,
-      color: 'white',
-    },
+  transition: {
+    fade: true,
+    duration: 2,
   },
-  beat: {
-    render: true,
-    color: 'rgba(255, 255, 255, 0.5)',
-  },
-  camera: {
-    // render: true,
+  animation: {
+    fps: animationFps,
   },
   resources: {
     camera: {
-      fps: detectFps,
+      fps: detectionFps,
     },
     audio: {
-      enable: true,
+      enable: audioResponse,
       source: 'file',
-      mute: false,
-      url: '/assets/audio/time.mp3',
+      url: 'assets/audio/time.mp3',
     },
   },
   plugins: {
     audio: {
-      enable: true,
+      enable: audioResponse,
     },
     body: {
       enable: true,
       pov: {
-        lerp: {
-          time: 0.1,
-          easing: 'linear',
-        },
         relativeToCenter: true,
       },
       poseDetection: {
         enable: true,
-        fps: detectFps,
+        fps: detectionFps,
       },
     },
   },

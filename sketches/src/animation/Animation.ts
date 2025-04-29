@@ -1,18 +1,21 @@
 import { SketchContext } from '@igrajs/core';
 import { Scene } from './Scene';
-import { AnimationSettings } from './AnimationSettings';
+import { AnimationOptions } from './Animation.types';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { Vector } from '@igrajs/core/math/Vector';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 import { RGBA } from '@igrajs/core/art/style';
+import { defaults } from '@igrajs/core/defaults';
 
 export class Animation {
-  constructor(public settings: AnimationSettings) {
-    this.baseUrl = `/assets/animation/${settings.name}`;
-    this.scenes = settings.scenes.map(
+  constructor(public options: AnimationOptions) {
+    defaults(options, AnimationOptions);
+
+    this.baseUrl = this.options.baseUrl;
+    this.scenes = options.scenes.map(
       (scene, index) => new Scene(this, index, scene),
     );
-    this.background = RGBA.resolve(settings.background);
+    this.background = RGBA.resolve(options.background);
   }
 
   background: RGBA;
@@ -21,35 +24,40 @@ export class Animation {
   baseUrl: string;
 
   async init(context: SketchContext) {
-    for (const scene of this.scenes) {
-      await scene.init(context);
-    }
+    const waitAll = this.scenes.map((scene) => scene.init(context));
+
+    await Promise.all(waitAll);
 
     this.duration = context.props.duration;
     let time = 0;
-    let prevScene: Scene = this.scenes[this.scenes.length - 1];
     let defaultDuration: number;
 
+    const scenesWithDuration = this.scenes.filter(
+      (scene) => scene.options.duration,
+    );
+    const usedDuration = scenesWithDuration.reduce(
+      (acc, scene) => acc + scene.options.duration,
+      0,
+    );
     // Set the default duration of the scenes
-    if (this.duration) defaultDuration = this.duration / this.scenes.length;
+    if (this.duration)
+      defaultDuration =
+        (this.duration - usedDuration) /
+        (this.scenes.length - scenesWithDuration.length);
 
     for (let index = 0; index < this.scenes.length; index++) {
       const scene = this.scenes[index];
 
-      if (!scene.duration && defaultDuration) scene.duration = defaultDuration;
+      let duration = scene.options.duration;
+      if (!duration && defaultDuration) duration = defaultDuration;
 
-      scene.times = {
-        start: time,
-        end: time + scene.duration,
-      };
-      time += scene.duration;
-      prevScene = scene;
+      if (!duration)
+        throw new Error('No duration set for scene or globally for animation');
 
-      // In case the scene had its own duration, set the default duration to the remaining time
-      // divided by the number of scenes left
-      if (this.duration)
-        defaultDuration =
-          (this.duration - time) / (this.scenes.length - index - 1);
+      scene.startTime = time;
+      scene.endTime = time + duration;
+      scene.duration = duration;
+      time += duration;
     }
   }
 
@@ -67,29 +75,15 @@ export class Animation {
     pov?: Vector,
   ) {
     this.sceneControl(time);
-    this.currentScene(time).render(context, time, audio, pov);
-    this.nextScene(time).render(context, time, audio, pov);
+
+    const currentScene = this.getCurrentScene(time);
+    currentScene.render(context, time, audio, pov);
+    currentScene.nextScene.render(context, time, audio, pov);
   }
 
-  currentScene(time?: number) {
+  getCurrentScene(time?: number) {
     return this.scenes.find(
-      (scene) => time >= scene.times.start && time <= scene.times.end,
+      (scene) => time >= scene.startTime && time <= scene.endTime,
     );
-  }
-
-  nextScene(time?: number) {
-    const currentScene = this.currentScene(time);
-    if (!currentScene) return;
-
-    const index = this.scenes.indexOf(currentScene);
-    return this.scenes[index + 1] || this.scenes[0];
-  }
-
-  previousScene(time?: number) {
-    const currentScene = this.currentScene(time);
-    if (!currentScene) return;
-
-    const index = this.scenes.indexOf(currentScene);
-    return this.scenes[index - 1] || this.scenes[this.scenes.length - 1];
   }
 }

@@ -5,8 +5,10 @@
   "main": "index.js",
   "scripts": {
     "clean": "rimraf dist",
-    "dev": "tsx ../cli/bin/dev.js dev",
-    "run": "tsx ../cli/bin/run.js dev"
+    "dev": "tsx ./dev.ts",
+    "cli:dev": "tsx ../cli/bin/dev.js dev",
+    "cli:run": "tsx ../cli/bin/run.js dev",
+    "reinstall": "rimraf node_modules && npm install"
   },
   "keywords": [],
   "author": "",
@@ -71,6 +73,7 @@
     "lodash": "^4.17.21",
     "p5": "^1.11.2",
     "parse-svg-path": "^0.1.2",
+    "pixi.js": "^8.9.1",
     "prismjs": "^1.29.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

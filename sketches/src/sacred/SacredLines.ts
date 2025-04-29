@@ -19,7 +19,7 @@ export class SacredLines {
     lineOptions: SacredLineOptions,
     petalOptions: SacredPetalOptions,
   ) {
-    const { p } = context;
+    const { p5: p } = context;
     const { style, strategy, neighbours, externalCircles, enable, zero } =
       lineOptions;
 
@@ -251,7 +251,7 @@ export class SacredLines {
     circular: boolean,
     additionalOffset = 0,
   ) {
-    const { p } = context;
+    const { p5: p } = context;
     const { radius } = petalOptions;
     const { vertex } = lineOptions;
     const vertexFunc = vertex === 'curved' ? 'curveVertex' : 'vertex';
@@ -321,7 +321,7 @@ export class SacredLines {
     baseOffset: number,
     additionalOffset: number,
   ) {
-    const { p } = context;
+    const { p5: p } = context;
     const petalOffset = petal.getOffset();
     baseOffset = petal.isMain ? 0 : baseOffset;
 

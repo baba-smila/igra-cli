@@ -1,9 +1,14 @@
-import { AnimationSettings } from '@/animation/AnimationSettings';
+import { AnimationSettings } from '@/animation/Animation.types';
 import { defaults } from '@igrajs/core/defaults';
 import { SebDefaults } from '../sebDefaults';
 import { seb } from '../sebRun';
-import { One } from './scenes/1';
-import { Two } from './scenes/2';
+import { DeerScene } from '../scenes/Deer';
+import { CityFaceScene } from '../scenes/CityFace';
+import { LosingTheHeadsScene } from '../scenes/LosingTheHeads';
+import { JaguarWomanScene } from '../scenes/JaguarWoman';
+import { NoSleepScene } from '../scenes/NoSleep';
+import { KissSpaceScene } from '../scenes/KissSpace';
+import { SpaceFaceScene } from '../scenes/SpaceFace';
 
 // TODO: Animation
 // Scene transition
@@ -15,9 +20,17 @@ import { Two } from './scenes/2';
 
 const settings: AnimationSettings = {
   name: 'First',
-  scenes: [One, Two],
+  scenes: [
+    DeerScene,
+    CityFaceScene,
+    LosingTheHeadsScene,
+    JaguarWomanScene,
+    NoSleepScene,
+    KissSpaceScene,
+    SpaceFaceScene,
+  ],
   animation: {
-    duration: 10,
+    duration: 150,
   },
 };
 

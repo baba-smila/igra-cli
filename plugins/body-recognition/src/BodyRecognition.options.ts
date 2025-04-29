@@ -7,6 +7,7 @@ import { d } from '@igrajs/core/defaults.js';
 import { PluginOptions } from '@igrajs/core/internal/types/plugins/index.js';
 import { LerpEasing, LerpOptions } from '@igrajs/core/math/lerp.js';
 import { SketchPaths } from '@igrajs/core/types/sketch/SketchPaths.js';
+import { toObject } from '@igrajs/core/array.js';
 
 export type BodyRecognitionOptions = PluginOptions & {
   backend?: 'webgl' | 'webgpu' | 'cpu';
@@ -30,6 +31,10 @@ export const BodyRecognitionOptions: BodyRecognitionOptions = {
   poseDetection: d(PoseDetectionOptions),
   pov: {
     strategy: 'firstObserver',
+    lerp: {
+      time: 0.1,
+      easing: 'linear',
+    },
   },
 };
 
@@ -41,11 +46,11 @@ export const BodyRecognitionOptionsPaths: SketchPaths<BodyRecognitionOptions> =
         options: null,
       },
       backend: {
-        options: ['webgl', 'webgpu', 'cpu'].toObject(),
+        options: toObject(['webgl', 'webgpu', 'cpu']),
       },
       pov: {
         strategy: {
-          options: ['firstObserver', 'middleObserver', 'average'].toObject(),
+          options: toObject(['firstObserver', 'middleObserver', 'average']),
         },
       },
       poseDetection: PoseDetectionOptionsPaths.bindings,

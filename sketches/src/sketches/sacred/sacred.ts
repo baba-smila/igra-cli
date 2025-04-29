@@ -10,6 +10,7 @@ import { BodyDrawing } from '../../drawing/BodyDrawing';
 import { compose } from '@igrajs/core/art/composition';
 import { getSacredType, SacredTypes } from '../../sacred/registry';
 import { AudioResource, VideoResource } from '@igrajs/core/resources';
+import { toObject } from '@igrajs/core/array';
 
 const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
 
@@ -153,13 +154,13 @@ sketch(
       sacred: {
         expanded: true,
         type: {
-          options: SacredTypes.toObject(),
+          options: toObject(SacredTypes),
         },
         group: {
-          options: ['circle', 'node'].toObject(),
+          options: toObject(['circle', 'node']),
         },
         'effects.audio': {
-          options: AudioMappingStrategy.toObject(),
+          options: toObject(AudioMappingStrategy),
         },
       },
     },

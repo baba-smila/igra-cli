@@ -1,7 +1,7 @@
 import { shuffleObject } from '@igrajs/core/object.js';
 import { AudioAnalyser } from '../analyser/index.js';
 import _ from 'lodash';
-import { indexArrayToArray } from '@igrajs/core/array.js';
+import { distinct, indexArrayToArray } from '@igrajs/core/array.js';
 import { HasIndex } from '@igrajs/core/types/index.js';
 import { AudioMappingOptions } from './AudioMapping.options.js';
 
@@ -95,7 +95,7 @@ export class AudioMapping {
     array: T[],
     { groupProperty, reverseGroups, reverse }: AudioMappingOptions,
   ) {
-    let groups = array.map((v) => v[groupProperty]).distinct() as number[];
+    let groups = distinct(array.map((v) => v[groupProperty])) as number[];
     groups = reverseGroups ? groups.reverse() : groups;
 
     const rearranged = groups.reduce((acc, group) => {

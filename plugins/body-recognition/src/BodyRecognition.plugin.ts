@@ -9,6 +9,7 @@ import {
   VideoResourceInstance,
 } from '@igrajs/core/resources/video/index.js';
 import { Plugin } from '@igrajs/core/internal/types/plugins/index.js';
+import { toObject } from '@igrajs/core/array.js';
 
 export class BodyRecognitionPlugin extends Plugin<
   BodyRecognition,
@@ -20,9 +21,9 @@ export class BodyRecognitionPlugin extends Plugin<
   resourceType = VideoResource;
 
   async init(context: SketchContext) {
-    this.paths.bindings.resource.options = context.runtime
-      .getResourceNames(VideoResource)
-      .toObject();
+    this.paths.bindings.resource.options = toObject(
+      context.runtime.getResourceNames(VideoResource),
+    );
   }
 
   async createInstance(context: SketchContext) {

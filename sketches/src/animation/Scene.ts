@@ -1,61 +1,55 @@
-import { d } from '@igrajs/core/defaults';
-import { Layer, LayerDefaults } from './Layer';
+import { defaults } from '@igrajs/core/defaults';
+import { Layer } from './Layer';
 import { Animation } from './Animation';
 import { SketchContext } from '@igrajs/core';
-import { AnimationSettings } from './AnimationSettings';
 import { AudioAnalyser } from '@igrajs/audio-analysis';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
-import { Vector, LerpEasing, lerp } from '@igrajs/core/math';
+import { Vector, lerp } from '@igrajs/core/math';
+import { SceneOptions } from './Scene.types';
+import { Container, Graphics } from 'pixi.js';
 
 export class Scene {
   constructor(
     public animation?: Animation,
     public index?: number,
-    values?: Scene,
+    public options?: SceneOptions,
   ) {
-    Object.assign(this, values);
+    defaults(options, SceneOptions);
 
-    this.settings = this.animation?.settings;
-    this.baseUrl = `${animation.baseUrl}/${index + 1}`;
-    this.layers = this.layers.map((layer, index) => {
-      return new Layer(animation, this, index, layer);
+    this.baseUrl = `${animation.baseUrl}/${options.name}`;
+    this.layers = options.layers.map((layerOptions, index) => {
+      return new Layer(animation, this, index, layerOptions);
     });
-    const { scenes } = this.animation;
-    // this.prevScene = scenes[index == 0 ? scenes.length - 1 : index - 1] || this;
-    // this.nextScene = scenes[index == scenes.length - 1 ? 0 : index + 1] || this;
   }
 
-  name?: string;
-  settings?: AnimationSettings;
-  baseUrl?: string;
   layers: Layer[];
-  pov?: boolean;
-  mirror?: boolean;
-  times?: {
-    start?: number;
-    end?: number;
-  };
-  duration?: number;
-  transition?: {
-    fade?: boolean;
-    slide?: 'left' | 'right' | 'up' | 'down';
-    zoom?: 'in' | 'out';
-    duration?: number;
-    easing?: LerpEasing;
-  };
-  // prevScene?: Scene;
-  // nextScene?: Scene;
-  context?: RenderContext;
+  baseUrl: string;
+  startTime: number;
+  endTime: number;
+  duration: number;
+  previousScene: Scene;
+  nextScene: Scene;
+  context: RenderContext;
 
-  async init?(context: SketchContext) {
-    this.context = RenderContext.createOffscreen(context.width, context.height);
+  async init(context: SketchContext) {
+    const { scenes } = this.animation;
+    this.previousScene = scenes[this.index - 1] || scenes[scenes.length - 1];
+    this.nextScene = scenes[this.index + 1] || scenes[0];
 
-    for (const layer of this.layers) {
-      await layer.init(context);
-    }
+    this.context = RenderContext.createOffscreen(
+      context.width,
+      context.height,
+      {
+        // gl: true,
+      },
+    );
+
+    const waitAll = this.layers.map((layer) => layer.init(context));
+
+    await Promise.all(waitAll);
   }
 
-  render?(
+  render(
     context: RenderContext,
     time: number,
     audio: AudioAnalyser,
@@ -63,35 +57,57 @@ export class Scene {
   ) {
     if (!this.isVisible(time)) return;
 
-    const { d2, canvas } = this.context;
+    const { d2, canvas, width, height } = context;
 
+    // const stage = new Container();
+
+    // if (this.animation.background) {
+    //   const background = new Graphics();
+
+    //   stage.addChild(background);
+    // }
+
+    // this.layers.forEach((layer) =>
+    //   layer.render(this.context, stage, audio, pov),
+    // );
+
+    // pixi.render(stage);
+
+    d2.save();
+    d2.clearRect(0, 0, width, height);
     if (this.animation.background) {
       d2.fillStyle = this.animation.background.string;
-      d2.fillRect(0, 0, context.width, context.height);
-    } else d2.clearRect(0, 0, context.width, context.height);
+      d2.fillRect(0, 0, width, height);
+    }
+    // this.applyTransition(context, time);
+    this.layers.forEach((layer) =>
+      layer.render(context, time, null, audio, pov),
+    );
+    d2.restore();
 
-    this.layers.forEach((layer) => layer.render(this.context, audio, pov));
-
-    context.d2.save();
-    this.applyTransition(context, time);
-    context.d2.drawImage(canvas, 0, 0);
-    context.d2.restore();
+    // context.d2.save();
+    // // this.applyTransition(context, time);
+    // context.d2.drawImage(canvas, 0, 0);
+    // context.d2.restore();
   }
 
-  applyTransition?(context: RenderContext, time: number) {
-    if (!this.transition) return;
+  applyTransition(context: RenderContext, time: number) {
+    const transition =
+      this.options.transition ?? this.animation.options.transition;
+
+    if (!transition || this.animation.scenes.length == 1) return;
 
     const { d2, width, height } = context;
-    const { duration, easing } = this.transition;
+    const { duration, easing } = this.options.transition;
     const beforeZero = -(this.animation.duration - time);
-    const start = this.times.start - duration;
+    const start = this.startTime - duration;
     const transTime = start < 0 ? duration + beforeZero : time - start;
 
     if (transTime < 0 || transTime > duration) return;
 
     const progress = transTime / duration;
 
-    const { fade, slide, zoom } = this.transition;
+    const { fade, slide, zoom } = this.options.transition;
     if (fade) d2.globalAlpha = lerp(0, 1, progress, easing);
     if (slide) {
       let target: Vector;
@@ -124,7 +140,7 @@ export class Scene {
   }
 
   private _started? = false;
-  start?() {
+  start() {
     if (this._started) return;
     this._started = true;
 
@@ -133,24 +149,17 @@ export class Scene {
     } catch {}
   }
 
-  stop?() {
+  stop() {
     this._started = false;
 
     this.layers.forEach((layer) => layer.stop());
   }
-  isVisible?(time: number) {
-    let { start, end } = this.times;
+  isVisible(time: number) {
     const { duration } = this.animation;
     const beforeZero = -(duration - time);
 
-    start = start - (this.transition?.duration ?? 0);
+    const start = this.startTime - (this.options.transition?.duration ?? 0);
 
-    return (time >= start && time <= end) || beforeZero >= start;
+    return (time >= start && time <= this.endTime) || beforeZero >= start;
   }
 }
-
-export const SceneDefaults: Scene = {
-  name: 'Scene',
-  layers: [d(LayerDefaults)],
-  pov: true,
-};

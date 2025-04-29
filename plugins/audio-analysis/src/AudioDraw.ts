@@ -22,7 +22,7 @@ export class AudioDraw {
       weight: 2,
     },
   ) {
-    const { p } = context;
+    const { p5: p } = context;
     const sliceWidth = width / audio.waveformData.length;
 
     applyStrokeStyle(context, style);
@@ -57,7 +57,7 @@ export class AudioDraw {
     maxHeight = null,
   ) {
     maxHeight = maxHeight || height;
-    const { p } = context;
+    const { p5: p } = context;
     const sliceWidth = width / audio.frequency.list.length;
 
     let spacing: number = 1;

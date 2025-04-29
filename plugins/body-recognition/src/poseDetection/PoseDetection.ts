@@ -1,12 +1,15 @@
 import {
+  MoveNetModelConfig,
   Pose,
   PoseDetector,
+  PosenetModelConfig,
   createDetector,
 } from '@tensorflow-models/pose-detection';
 import { defaults } from '@igrajs/core/defaults.js';
 import { PoseDetectionOptions } from './PoseDetection.options.js';
 import { VideoResourceInstance } from '@igrajs/core/resources/index.js';
 import { Renderer } from '@igrajs/core/types/class/Renderer.js';
+import { BlazePoseModelConfig } from '@tensorflow-models/pose-detection/dist/blazepose_mediapipe/types.js';
 
 export class PoseDetection extends Renderer {
   //#region Constructor
@@ -27,21 +30,10 @@ export class PoseDetection extends Renderer {
   async init() {
     super.init();
 
-    let { model, modelConfig } = this.options;
-    modelConfig = {
-      ...modelConfig,
-      ...(model == 'MoveNet'
-        ? modelConfig.MoveNet
-        : model == 'PoseNet'
-          ? modelConfig.PoseNet
-          : modelConfig.BlazePose),
-    };
-
-    delete modelConfig.MoveNet;
-    delete modelConfig.PoseNet;
-    delete modelConfig.BlazePose;
-
-    this.detector = await createDetector(model, modelConfig);
+    this.detector = await createDetector(
+      this.options.model,
+      this.getModelConfig(),
+    );
     // this.renderer = new SkeletonRenderer(
     //   model,
     //   this.video,
@@ -53,6 +45,38 @@ export class PoseDetection extends Renderer {
 
     return this;
   }
+
+  private getModelConfig() {
+    let { model, useModelUrl, MoveNet, BlazePose, PoseNet } = this.options;
+
+    switch (model) {
+      case 'MoveNet':
+        return {
+          ...MoveNet,
+          modelUrl: useModelUrl
+            ? MoveNet.modelUrl?.[MoveNet.modelType]
+            : undefined,
+        } as MoveNetModelConfig;
+      case 'PoseNet':
+        return {
+          ...PoseNet,
+          modelUrl: useModelUrl
+            ? PoseNet.modelUrl?.[PoseNet.architecture]
+            : undefined,
+        } as PosenetModelConfig;
+      case 'BlazePose':
+        return {
+          ...BlazePose,
+          detectorModelUrl: useModelUrl
+            ? BlazePose.detectorModelUrl?.[BlazePose.modelType]
+            : undefined,
+          landmarkModelUrl: useModelUrl
+            ? BlazePose.landmarkModelUrl?.[BlazePose.modelType]
+            : undefined,
+        } as BlazePoseModelConfig;
+    }
+  }
+
   //#endregion
 
   //#region Update

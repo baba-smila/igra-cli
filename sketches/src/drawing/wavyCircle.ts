@@ -1,7 +1,7 @@
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 
 export function wavyCircle(
-  { p }: RenderContext,
+  { p5: p }: RenderContext,
   width: number,
   height: number,
 ) {

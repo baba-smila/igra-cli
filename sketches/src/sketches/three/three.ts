@@ -19,9 +19,9 @@ const settings: ThreeSettings = {
 
 sketch(
   settings,
-  async ({ audio, width, height, attach: include }) => {
-    const three = include(THREE);
-    const tone = include(Tone);
+  async ({ audio, width, height, attach }) => {
+    const three = await attach.three(THREE);
+    const tone = await attach.tone(Tone);
     const { scale } = settings;
 
     const scene = new Scene();

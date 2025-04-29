@@ -23,7 +23,7 @@
   "scripts": {
     "build": "npm run clean && tsc -b && tsc-alias",
     "clean": "rimraf dist",
-    "reinstall": "npkill -y -D && npm install"
+    "reinstall": "rimraf node_modules && npm install"
   },
   "dependencies": {
     "@andreekeberg/imagedata": "^1.0.2",

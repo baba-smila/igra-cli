@@ -67,8 +67,8 @@ const settings: Settings = {
 
 sketch(
   settings,
-  async ({ context, body, attach: include }) => {
-    const tone = include(Tone);
+  async ({ context, body, attach }) => {
+    const tone = await attach.tone(Tone);
     let bodyDrawing = new BodyDrawing(context, body, settings.drawBody);
     // FIX: Tone.js is not working
     // const autoFilter = new AutoFilter({

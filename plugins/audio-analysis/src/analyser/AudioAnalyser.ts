@@ -9,6 +9,7 @@ import { analyze } from 'web-audio-beat-detector';
 import { HasIndex } from '@igrajs/core/types/index.js';
 import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
 import '@igrajs/core/extensions/index.js';
+import { contrast } from '@igrajs/core/array.js';
 
 export type AudioAnalyserRegions = {
   all?: number;
@@ -25,6 +26,11 @@ export type AudioAnalyserRegions = {
   hiHi: number;
 };
 
+export type AudioAnalyserDrums = {
+  kick: boolean | number;
+  snare: boolean | number;
+};
+
 export type AudioAnalyserBeat = {
   eighth?: boolean | number;
   quarter?: boolean | number;
@@ -33,12 +39,11 @@ export type AudioAnalyserBeat = {
   double?: boolean | number;
   quadruple?: boolean | number;
   octuple?: boolean | number;
-  kick?: boolean | number;
-  snare?: boolean | number;
 };
 
 export type AudioAnalyserMetrics = AudioAnalyserRegions &
-  AudioAnalyserBeat & {
+  AudioAnalyserBeat &
+  AudioAnalyserDrums & {
     // Main volume
     volume?: number;
     bpm?: number;
@@ -60,6 +65,14 @@ const regionRanges: ReplaceValues<AudioAnalyserRegions, [number, number]> = {
   high: [60, 100],
   loHi: [60, 75],
   hiHi: [75, 100],
+};
+
+const drumRanges: ReplaceValues<AudioAnalyserDrums, [number, number][]> = {
+  kick: [[60, 200]],
+  snare: [
+    [800, 2500],
+    [3000, 6000],
+  ],
 };
 
 export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
@@ -118,6 +131,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     hiMid: 0,
     loHi: 0,
     hiHi: 0,
+    kick: 0,
+    snare: 0,
   };
 
   async dispose() {
@@ -310,14 +325,14 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       this.frequency.data = Array.from(frequencyData).map((val) => val / 255);
 
       // Calculate the volume for each region of frequencies
-      this.calculateRegionVolumes();
+      this.regionVolumes();
 
       // Calculate the general volume
       this.metrics.volume = this._calculateVolume();
 
       // this.contrast();
 
-      this.calculateFrequencies();
+      this.determineFrequencies();
 
       this.drumDetection();
 
@@ -331,12 +346,12 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     // LOW: Finish audio contrast algorithm
     const { contrastIntensity } = this.options.advanced;
     if (contrastIntensity) {
-      this.frequency.data = this.frequency.data.contrast(contrastIntensity);
-      this.waveformData = this.waveformData.contrast(contrastIntensity);
+      this.frequency.data = contrast(this.frequency.data, contrastIntensity);
+      this.waveformData = contrast(this.waveformData, contrastIntensity);
     }
   }
 
-  private calculateFrequencies() {
+  private determineFrequencies() {
     this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
       const frequency =
         (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
@@ -346,14 +361,15 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   }
 
   private drumDetection() {
-    this.metrics.kick = Math.round(this.getFrequencyVolume(60, 200));
-    this.metrics.snare =
-      Math.round(this.getFrequencyVolume(800, 2500)) ||
-      Math.round(this.getFrequencyVolume(3000, 6000));
+    for (let [drum, ranges] of Object.entries(drumRanges)) {
+      for (let range of ranges) {
+        this.metrics[drum] = this.getFrequencyVolume(range[0], range[1]);
+      }
+    }
   }
 
   //#region Volume calculations
-  private calculateRegionVolumes() {
+  private regionVolumes() {
     for (let [region, [start, end]] of Object.entries(regionRanges)) {
       start = Math.floor((start / 100) * this.binCount);
       end = Math.floor((end / 100) * this.binCount);
@@ -410,7 +426,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       if (waveform) this.updateWaveform();
       if (frequency) this.updateFrequency();
 
-      this.onUpdated.next();
+      // this.onUpdated.next();
     } finally {
       this._updating = false;
     }

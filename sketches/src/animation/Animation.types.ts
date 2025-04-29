@@ -2,9 +2,10 @@ import { AudioResource, VideoResource } from '@igrajs/core/resources';
 import { Axis, SketchSettings } from '@igrajs/core/types';
 import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { Scene, SceneDefaults } from './Scene';
 import { d } from '@igrajs/core/defaults';
 import { ColorParam } from '@igrajs/core/art/style';
+import { SceneOptions } from './Scene.types';
+import { LerpEasing } from '@igrajs/core/math';
 
 export type AnimationSettings = SketchSettings<
   {
@@ -15,16 +16,33 @@ export type AnimationSettings = SketchSettings<
     camera: VideoResource;
     audio: AudioResource;
   }
-> & {
-  scenes?: Scene[];
-  pov?: {
-    enable?: boolean;
-    mirror?: boolean;
-    axis?: Axis;
+> &
+  AnimationOptions;
+
+export type POVOptions = {
+  enable?: boolean;
+  mirror?: boolean;
+  axis?: Axis;
+  range?: number;
+  distance?: number;
+};
+
+export type TransitionOptions = {
+  fade?: boolean;
+  slide?: 'left' | 'right' | 'up' | 'down';
+  zoom?: 'in' | 'out';
+  duration?: number;
+  easing?: LerpEasing;
+};
+
+export type AnimationOptions = {
+  scenes: SceneOptions[];
+  transition?: TransitionOptions;
+  baseUrl?: string;
+  background?: ColorParam;
+  pov?: POVOptions & {
     render?: boolean;
     cursor?: CursorOptions;
-    range?: number;
-    distance?: number;
   };
   camera?: {
     render?: boolean;
@@ -34,19 +52,14 @@ export type AnimationSettings = SketchSettings<
   beat?: CursorOptions;
 };
 
-type CursorOptions = {
-  render?: boolean;
-  size?: number;
-  color?: ColorParam;
-};
-
-export const AnimationSettings: AnimationSettings = {
-  name: 'Animation',
-  background: '#000000',
+export const AnimationOptions: AnimationOptions = {
+  scenes: [d(SceneOptions)],
+  baseUrl: 'assets/animation',
   pov: {
     enable: true,
+    render: false,
     range: 10,
-    distance: 100, // CM
+    distance: 200, // CM
     mirror: true,
     axis: 'x',
     cursor: {
@@ -65,5 +78,16 @@ export const AnimationSettings: AnimationSettings = {
     size: 30,
     color: 'rgba(255, 255, 255, 0.5)',
   },
-  scenes: [d(SceneDefaults)],
+};
+
+type CursorOptions = {
+  render?: boolean;
+  size?: number;
+  color?: ColorParam;
+};
+
+export const AnimationSettings: AnimationSettings = {
+  name: 'Animation',
+  background: '#000000',
+  ...d(AnimationOptions),
 };

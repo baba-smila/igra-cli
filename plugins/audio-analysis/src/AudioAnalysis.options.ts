@@ -1,3 +1,4 @@
+import { toObject } from '@igrajs/core/array.js';
 import { AudioAnalyserOptions } from './analyser/index.js';
 import {
   AudioMappingMode,
@@ -25,7 +26,7 @@ export const AudioAnalysisPluginOptionsPaths: SketchPaths<AudioAnalysisOptions> 
         options: null,
       },
       binCount: {
-        options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
+        options: toObject([32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]),
       },
       interval: {
         max: 1000,
@@ -66,10 +67,10 @@ export const AudioAnalysisPluginOptionsPaths: SketchPaths<AudioAnalysisOptions> 
       },
       mapping: {
         mode: {
-          options: AudioMappingMode.toObject(),
+          options: toObject(AudioMappingMode),
         },
         strategy: {
-          options: AudioMappingStrategy.toObject(),
+          options: toObject(AudioMappingStrategy),
         },
       },
     },

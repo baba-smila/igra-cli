@@ -62,7 +62,7 @@ sketch(
     let bodyDrawing = new BodyDrawing(context, body, settings?.drawBody);
 
     return (props) => {
-      const { context, d2, p, time } = props;
+      const { context, d2, p5: p, time } = props;
       if (time % 5 < 0.1) d2.clearRect(0, 0, width, height);
 
       compose(

@@ -20,7 +20,7 @@ $ npm install -g @igrajs/cli
 $ igra COMMAND
 running command...
 $ igra (--version)
-@igrajs/cli/1.3.7 linux-x64 node-v20.18.0
+@igrajs/cli/1.3.7 linux-x64 node-v20.9.0
 $ igra --help [COMMAND]
 USAGE
   $ igra COMMAND
@@ -49,6 +49,7 @@ FLAGS
   -c, --config=<value>       Path to config file (default: igra.config.{ts,js,json})
   -h, --help                 Show CLI help.
   -l, --logLevel=<value>     Log level (default: all)
+  -p, --project=<value>      Path to project folder (default: current folder)
       --backendPort=<value>  Port for the backend server (default: 13373)
       --base=<value>         Public base path (default: /)
       --host=<value>         Host to run on (default: localhost)
@@ -107,6 +108,7 @@ FLAGS
   -c, --config=<value>       Path to config file (default: igra.config.{ts,js,json})
   -h, --help                 Show CLI help.
   -l, --logLevel=<value>     Log level (default: all)
+  -p, --project=<value>      Path to project folder (default: current folder)
       --backendPort=<value>  Port for the backend server (default: 13373)
       --base=<value>         Public base path (default: /)
       --host=<value>         Host to run on (default: localhost)

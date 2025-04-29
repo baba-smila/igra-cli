@@ -8,6 +8,7 @@ import {
 } from '@igrajs/core/resources/audio/index.js';
 import { SketchContext } from '@igrajs/core/index.js';
 import { SketchPaths } from '@igrajs/core/types/sketch/SketchPaths.js';
+import { toObject } from '@igrajs/core/array.js';
 
 export class AudioAnalysisPlugin extends Plugin<
   AudioAnalyser,
@@ -24,7 +25,7 @@ export class AudioAnalysisPlugin extends Plugin<
         options: null,
       },
       binCount: {
-        options: [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192].toObject(),
+        options: toObject([32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]),
       },
       interval: {
         max: 1000,
@@ -65,19 +66,19 @@ export class AudioAnalysisPlugin extends Plugin<
       },
       mapping: {
         mode: {
-          options: AudioMappingMode.toObject(),
+          options: toObject(AudioMappingMode),
         },
         strategy: {
-          options: AudioMappingStrategy.toObject(),
+          options: toObject(AudioMappingStrategy),
         },
       },
     },
   };
 
   async init(context: SketchContext) {
-    this.paths.bindings.resource.options = context.runtime
-      .getResourceNames(AudioResource)
-      .toObject();
+    this.paths.bindings.resource.options = toObject(
+      context.runtime.getResourceNames(AudioResource),
+    );
   }
 
   async createInstance(context: SketchContext) {

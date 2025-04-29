@@ -1,4 +1,4 @@
-import { AnimationSettings } from '@/animation/AnimationSettings';
+import { AnimationSettings } from '@/animation/Animation.types';
 import { sketch } from '@igrajs/core';
 import { RGBA } from '@igrajs/core/art/style';
 import { VideoResource, AudioResource } from '@igrajs/core/resources';
@@ -19,14 +19,16 @@ export function seb(settings: AnimationSettings) {
       body,
       audio,
       resources: { camera },
+      attach,
     }) => {
+      // await attach.pixi();
       const { pov: povSettings, beat, camera: cameraSettings } = settings;
       const animation = new Animation(settings);
 
       await animation.init(sketchContext);
 
       return ({ time }) => {
-        const pov = body?.pov(width, height);
+        const pov = body?.getPOV(width, height);
 
         animation.render(context, time, audio, pov);
 
