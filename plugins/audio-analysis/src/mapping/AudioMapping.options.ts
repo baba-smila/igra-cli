@@ -8,7 +8,7 @@ export const AudioMappingStrategy: AudioMappingStrategy[] = [
 ];
 
 export type AudioMappingOptions = {
-  strategy: AudioMappingStrategy;
+  strategy?: AudioMappingStrategy;
   mode?: AudioMappingMode;
   reverse?: boolean;
   reverseGroups?: boolean;

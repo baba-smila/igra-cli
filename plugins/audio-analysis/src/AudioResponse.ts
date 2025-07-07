@@ -33,7 +33,7 @@ export function applyAudioResponse(
 
   if (scale) d2.scale(1 + (value * scale) / 10, 1 + (value * scale) / 10);
   if (rotate) d2.rotate(Angle.degToRad(value.map(0, 1, -10, 10) * rotate));
-  if (opacity) d2.globalAlpha = value * opacity;
+  if (opacity) d2.globalAlpha = 1 - value * opacity;
   if (translateX || translateY)
     d2.translate(
       translateX ? value * translateX : 0,

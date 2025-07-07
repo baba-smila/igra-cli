@@ -9,6 +9,7 @@ import { JaguarWomanScene } from '../scenes/JaguarWoman';
 import { NoSleepScene } from '../scenes/NoSleep';
 import { KissSpaceScene } from '../scenes/KissSpace';
 import { SpaceFaceScene } from '../scenes/SpaceFace';
+import { DotScene } from '../scenes/Dot';
 
 // TODO: Animation
 // Scene transition
@@ -21,16 +22,17 @@ import { SpaceFaceScene } from '../scenes/SpaceFace';
 const settings: AnimationSettings = {
   name: 'First',
   scenes: [
-    DeerScene,
-    CityFaceScene,
-    LosingTheHeadsScene,
-    JaguarWomanScene,
-    NoSleepScene,
-    KissSpaceScene,
-    SpaceFaceScene,
+    DotScene,
+    // DeerScene,
+    // CityFaceScene,
+    // LosingTheHeadsScene,
+    // JaguarWomanScene,
+    // NoSleepScene,
+    // KissSpaceScene,
+    // SpaceFaceScene,
   ],
   animation: {
-    duration: 150,
+    // duration: 150,
   },
 };
 

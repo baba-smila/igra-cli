@@ -20,6 +20,7 @@ export class AudioAnalysisPlugin extends Plugin<
   defaults = AudioAnalysisOptions;
 
   paths: SketchPaths<AudioAnalysisOptions> = {
+    breaking: '*',
     bindings: {
       resource: {
         options: null,

@@ -66,7 +66,7 @@ export class AudioMapping {
 
     options = _.merge(options, AudioMappingOptions);
 
-    values = values.slice(10, values.length - 10); // Remove the first and last 10 frequencies
+    // values = values.slice(10, values.length - 10); // Remove the first and last 10 frequencies
 
     switch (options.strategy) {
       case 'group':
@@ -78,6 +78,7 @@ export class AudioMapping {
           analyser.frequency.list,
           options.reverse,
         );
+        break;
       case 'shuffle':
         map = shuffleObject(
           indexArrayToArray(array, analyser.frequency.list, false),

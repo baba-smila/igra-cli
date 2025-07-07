@@ -17,25 +17,30 @@ const settings: AnimationSettings = {
   },
   resources: {
     camera: {
+      enable: false,
       fps: detectionFps,
+      device: 1,
     },
     audio: {
       enable: audioResponse,
-      source: 'file',
+      source: 'microphone',
       url: 'assets/audio/time.mp3',
     },
   },
   plugins: {
     audio: {
       enable: audioResponse,
+      advanced: {
+        contrastIntensity: 0.8,
+      },
     },
     body: {
-      enable: true,
+      enable: false,
       pov: {
         relativeToCenter: true,
       },
       poseDetection: {
-        enable: true,
+        enable: false,
         fps: detectionFps,
       },
     },

@@ -155,6 +155,8 @@ export class Scene {
     this.layers.forEach((layer) => layer.stop());
   }
   isVisible(time: number) {
+    if (!this.startTime && !this.endTime) return true;
+
     const { duration } = this.animation;
     const beforeZero = -(duration - time);
 

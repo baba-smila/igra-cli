@@ -28,7 +28,8 @@ export class Animation {
 
     await Promise.all(waitAll);
 
-    this.duration = context.props.duration;
+    this.duration =
+      context.props.duration == Infinity ? null : context.props.duration;
     let time = 0;
     let defaultDuration: number;
 
@@ -51,8 +52,7 @@ export class Animation {
       let duration = scene.options.duration;
       if (!duration && defaultDuration) duration = defaultDuration;
 
-      if (!duration)
-        throw new Error('No duration set for scene or globally for animation');
+      if (!duration) continue;
 
       scene.startTime = time;
       scene.endTime = time + duration;
@@ -78,12 +78,14 @@ export class Animation {
 
     const currentScene = this.getCurrentScene(time);
     currentScene.render(context, time, audio, pov);
-    currentScene.nextScene.render(context, time, audio, pov);
+    currentScene.nextScene?.render(context, time, audio, pov);
   }
 
   getCurrentScene(time?: number) {
     return this.scenes.find(
-      (scene) => time >= scene.startTime && time <= scene.endTime,
+      (scene) =>
+        (!scene.startTime && !scene.endTime) ||
+        (time >= scene.startTime && time <= scene.endTime),
     );
   }
 }

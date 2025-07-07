@@ -29,6 +29,9 @@ export type AudioAnalyserRegions = {
 export type AudioAnalyserDrums = {
   kick: boolean | number;
   snare: boolean | number;
+  guitarLow: boolean | number;
+  guitarMid: boolean | number;
+  guitarHigh: boolean | number;
 };
 
 export type AudioAnalyserBeat = {
@@ -73,6 +76,9 @@ const drumRanges: ReplaceValues<AudioAnalyserDrums, [number, number][]> = {
     [800, 2500],
     [3000, 6000],
   ],
+  guitarLow: [[0, 150]],
+  guitarMid: [[200, 300]],
+  guitarHigh: [[500, 100]],
 };
 
 export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
@@ -330,7 +336,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       // Calculate the general volume
       this.metrics.volume = this._calculateVolume();
 
-      // this.contrast();
+      this.contrast();
 
       this.determineFrequencies();
 

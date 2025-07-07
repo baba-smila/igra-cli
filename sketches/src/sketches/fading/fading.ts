@@ -2,7 +2,7 @@ import { BodyDrawing, BodyDrawingOptions } from '@/drawing/BodyDrawing';
 import { compose, Composition } from '@igrajs/core/art/composition';
 import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
 import { SketchSettings } from '@igrajs/core/types/sketch';
-import '@igrajs/core/art/equations';
+// import '@igrajs/core/art/equations';
 import { d } from '@igrajs/core/defaults';
 import { sketch } from '@igrajs/core';
 import { AudioResource, VideoResource } from '@igrajs/core/resources';

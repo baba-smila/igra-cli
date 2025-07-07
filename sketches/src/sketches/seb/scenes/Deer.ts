@@ -24,7 +24,7 @@ export const DeerScene: SceneOptions = {
       audioResponse: {
         enable: true,
         by: 'high',
-        translateY: -50,
+        translateY: -100,
       },
     },
     {
@@ -46,7 +46,7 @@ export const DeerScene: SceneOptions = {
       audioResponse: {
         enable: true,
         by: 'high',
-        translateY: 50,
+        translateY: 100,
       },
     },
   ],
