@@ -117,10 +117,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     data: number[];
     volume: { [frequency: number]: number };
   } = {
-    list: [],
-    data: [],
-    volume: {},
-  };
+      list: [],
+      data: [],
+      volume: {},
+    };
   onUpdated: Subject<void> = new Subject();
 
   metrics: AudioAnalyserMetrics = {
@@ -139,6 +139,9 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     hiHi: 0,
     kick: 0,
     snare: 0,
+    guitarLow: 0,
+    guitarMid: 0,
+    guitarHigh: 0,
   };
 
   async dispose() {
@@ -208,7 +211,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   async analyseBuffer() {
     try {
       this.metrics.bpm = Math.round(await analyze(this.buffer));
-    } catch {}
+    } catch { }
   }
 
   private _beatTimeout: any;
@@ -256,10 +259,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private createAnalyserNode() {
     const { binCount } = this.options;
     const {
-      minFrequency,
-      maxFrequency,
-      minDecibel,
-      maxDecibel,
+      frequency,
+      decibel,
       smoothingTimeConstant,
     } = this.options.advanced;
 
@@ -270,27 +271,27 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
     analyserNode.smoothingTimeConstant = smoothingTimeConstant;
     analyserNode.fftSize = binCount * 2;
-    analyserNode.minDecibels = minDecibel;
-    analyserNode.maxDecibels = maxDecibel;
+    analyserNode.minDecibels = decibel.min;
+    analyserNode.maxDecibels = decibel.max;
 
     let audioNode: AudioNode = analyserNode;
-    if (minFrequency || maxFrequency) {
-      if (minFrequency) {
+    if (frequency.min || frequency.max) {
+      if (frequency.min) {
         var highpass = this.audioContext.createBiquadFilter();
 
         highpass.type = 'highpass';
-        highpass.frequency.value = minFrequency;
+        highpass.frequency.value = frequency.min;
         highpass.connect(audioNode);
 
         audioNode = highpass;
       }
 
-      if (maxFrequency) {
+      if (frequency.max) {
         var lowpass = this.audioContext.createBiquadFilter();
 
         lowpass.type = 'lowpass';
         lowpass.frequency.value = Math.min(
-          maxFrequency,
+          frequency.max,
           this.audioContext.sampleRate / 2,
         );
         lowpass.connect(audioNode);
@@ -316,7 +317,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       this.waveformData = Array.from(waveform).map((val) => val / 255);
 
       return this.waveformData;
-    } catch {}
+    } catch { }
   }
 
   private updateFrequency() {
@@ -385,14 +386,20 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   }
 
   private _calculateVolume(start: number = 0, end: number = this.binCount) {
+    const { volume: { threshold, algorithm } } = this.options.advanced;
     const frequencies = this.frequency.data.slice(start, end);
+    let volume: number;
 
-    if (this.options.advanced.volumeAlgorithm == 'amplitude') {
+    if (algorithm == 'amplitude') {
       let sum = 0;
       for (const amplitude of frequencies) sum += amplitude * amplitude;
 
-      return Math.sqrt(sum / frequencies.length);
-    } else return _.mean(frequencies);
+      volume = Math.sqrt(sum / frequencies.length);
+    } else volume = _.mean(frequencies);
+
+    if (threshold && volume < threshold) return 0;
+
+    return volume;
   }
   //#endregion
 

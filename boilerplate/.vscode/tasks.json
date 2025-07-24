@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "delay",
+      "type": "shell",
+      "command": "sleep",
+      "args": [
+        "5"
+      ],
+      "presentation": {
+        "close": true,
+        "revealProblems": "onProblem",
+        "reveal": "silent"
+      },
+      "group": {
+        "kind": "none",
+        "isDefault": false
+      },
+      "problemMatcher": []
+    }
+  ]
+}

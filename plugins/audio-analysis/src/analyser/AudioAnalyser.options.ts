@@ -7,13 +7,20 @@ export type AudioAnalyserOptions = PluginOptions & {
   detectBPMInterval?: number;
   binCount?: number;
   advanced?: {
+    decibel?: {
+      min?: number;
+      max?: number;
+    };
+    frequency?: {
+      min: number;
+      max?: number;
+    };
+    volume?: {
+      algorithm?: 'amplitude' | 'average';
+      threshold?: number;
+    };
     smoothingTimeConstant?: number;
-    minDecibel?: number;
-    maxDecibel?: number;
-    minFrequency?: number;
-    maxFrequency?: number;
     contrastIntensity?: number;
-    volumeAlgorithm?: 'amplitude' | 'average';
   };
 };
 
@@ -26,11 +33,18 @@ export const AudioAnalyserOptions: AudioAnalyserOptions = {
   binCount: 2048,
   advanced: {
     smoothingTimeConstant: 0.8,
-    minDecibel: -100,
-    maxDecibel: -30,
-    minFrequency: 0,
-    maxFrequency: 10000,
+    decibel: {
+      min: -100,
+      max: -30,
+    },
+    frequency: {
+      min: 0,
+      max: 10000,
+    },
     contrastIntensity: 0,
-    volumeAlgorithm: 'amplitude',
+    volume: {
+      algorithm: 'amplitude',
+      threshold: 0.05,
+    },
   },
 };

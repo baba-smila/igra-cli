@@ -5,9 +5,8 @@
   "main": "index.js",
   "scripts": {
     "clean": "rimraf dist",
-    "dev": "tsx ./dev.ts",
-    "cli:dev": "tsx ../cli/bin/dev.js dev",
-    "cli:run": "tsx ../cli/bin/run.js dev",
+    "dev": "igra dev",
+    "run": "igra run",
     "reinstall": "rimraf node_modules && npm install"
   },
   "keywords": [],

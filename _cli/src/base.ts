@@ -1,4 +1,4 @@
-import { IgraConfig } from '@igrajs/core/config/IgraConfig.js';
+import { InlineConfig } from '@igrajs/core/config/IgraConfig.js';
 import { Args, Command, Flags } from '@oclif/core';
 import { CommandError, ParserOutput } from '@oclif/core/interfaces';
 
@@ -38,13 +38,13 @@ export abstract class Base {
       description: 'Root directory (default: current folder)',
     }),
     port: Flags.string({
-      description: `Port to run on (default: ${IgraConfig.port})`,
+      description: `Port to run on (default: ${InlineConfig.port})`,
     }),
     strictPort: Flags.boolean({
       description: 'Exit if port is already in use (default: false)',
     }),
     backendPort: Flags.string({
-      description: `Port for the backend server (default: ${IgraConfig.backend.port})`,
+      description: `Port for the backend server (default: ${InlineConfig.backend.port})`,
     }),
     strictBackendPort: Flags.boolean({
       description: 'Exit if backend port is already in use (default: false)',

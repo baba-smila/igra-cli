@@ -2,17 +2,37 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Chrome",
+      "name": "chrome",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:1337",
-      "webRoot": "${workspaceFolder}/..",
       "sourceMaps": true,
       "preLaunchTask": "delay",
       "presentation": {
         "order": 4,
-        "group": "Frontend"
+        "group": "Frontend",
+        "hidden": true
       },
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/../**",
+        "!**/node_modules/**"
+      ],
+      "suppressMultipleSessionWarning": true
+    },
+    {
+      "name": "Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:1337",
+      "sourceMaps": true,
+      "presentation": {
+        "order": 4,
+        "group": "Frontend",
+      },
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/../**",
+        "!**/node_modules/**"
+      ],
       "suppressMultipleSessionWarning": true
     },
     {
@@ -31,14 +51,43 @@
       ],
       "suppressMultipleSessionWarning": true
     },
+    {
+      "name": "run",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run run",
+      "presentation": {
+        "hidden": true,
+        "group": "Frontend"
+      },
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/../**",
+        "!**/node_modules/**"
+      ],
+      "suppressMultipleSessionWarning": true
+    },
   ],
   "compounds": [
     {
-      "name": "Sketches",
+      "name": "Sketches (dev)",
       "configurations": [
         "backend",
         "dev",
-        "Chrome"
+        "chrome"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "order": 0,
+        "group": "Frontend"
+      }
+    },
+    {
+      "name": "Sketches (run)",
+      "configurations": [
+        "backend",
+        "dev",
+        "chrome"
       ],
       "stopAll": true,
       "presentation": {
