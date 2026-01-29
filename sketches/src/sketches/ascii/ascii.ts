@@ -1,6 +1,6 @@
 import { BodyDrawing, BodyDrawingOptions } from '@/drawing/BodyDrawing';
 import { compose, Composition } from '@igrajs/core/art/composition';
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { BodyRecognitionPlugin } from '@igrajs/body';
 import '@igrajs/core/math/equations';
 import { SketchSettings } from '@igrajs/core/types/sketch';
 import { sketch } from '@igrajs/core/runtime';

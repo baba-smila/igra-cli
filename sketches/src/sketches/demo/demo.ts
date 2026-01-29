@@ -1,6 +1,6 @@
 import { sketch } from '@igrajs/core';
 import { Grid, GridOptions } from '@igrajs/core/art/grid';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
 import {
   equations,
   EquationString,

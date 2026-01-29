@@ -1,7 +1,7 @@
 import { FruitOfLifeOptions } from './types.js';
 import { Sacred, SacredPetalSet } from '../Sacred';
-import { BodyRecognition } from '@igrajs/body-recognition';
-import { AudioAnalyser } from '@igrajs/audio-analysis';
+import { BodyRecognition } from '@igrajs/body';
+import { AudioAnalyser } from '@igrajs/audio';
 import { SacredPetal } from '../SacredPetal';
 import { Angle, Vector } from '@igrajs/core/math/index.js';
 

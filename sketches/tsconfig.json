@@ -26,17 +26,17 @@
       "@igrajs/core/*": [
         "../../core/src/*"
       ],
-      "@igrajs/body-recognition": [
-        "../../plugins/body-recognition/src"
+      "@igrajs/body": [
+        "../../body/src"
       ],
-      "@igrajs/body-recognition/*": [
-        "../../plugins/body-recognition/src/*"
+      "@igrajs/body/*": [
+        "../../body/src/*"
       ],
-      "@igrajs/audio-analysis": [
-        "../../plugins/audio-analysis/src"
+      "@igrajs/audio": [
+        "../../audio/src"
       ],
-      "@igrajs/audio-analysis/*": [
-        "../../plugins/audio-analysis/src/*"
+      "@igrajs/audio/*": [
+        "../../audio/src/*"
       ],
     },
   },

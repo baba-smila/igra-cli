@@ -3,6 +3,7 @@ dist
 presets
 settings
 packages
+sketches
 *.mov
 *.mp4
 *.avi

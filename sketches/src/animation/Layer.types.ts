@@ -1,7 +1,7 @@
 import {
   AudioAnalyserMetricsKeys,
   AudioResponse,
-} from '@igrajs/audio-analysis';
+} from '@igrajs/audio';
 import { Filter } from '@igrajs/core/art/style';
 import { d } from '@igrajs/core/defaults';
 import { Scale, VectorParam } from '@igrajs/core/math';

@@ -2,7 +2,7 @@
 // import '@igrajs/core/art/equations';
 // import { Canvg } from 'canvg';
 // import { SVGSettings } from './svg.settings';
-// import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+// import { AudioAnalysisPlugin } from '@igrajs/audio';
 // import parseSVGPath from 'parse-svg-path';
 // import serializeSVGPath from 'serialize-svg-path';
 // import { Angle } from '@igrajs/core/math';

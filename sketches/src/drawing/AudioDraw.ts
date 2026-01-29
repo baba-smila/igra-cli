@@ -1,4 +1,4 @@
-import { AudioAnalyser } from '@igrajs/audio-analysis';
+import { AudioAnalyser } from '@igrajs/audio';
 import { applyStyle, Style } from '@igrajs/core/art/style';
 import { BEGIN_KIND } from 'p5';
 import { applyStrokeStyle } from '@igrajs/core/art/style';

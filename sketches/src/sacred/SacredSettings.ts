@@ -1,8 +1,8 @@
 import { SacredOptions } from 'sacred/Sacred.types.js';
 import { BodyDrawingOptions } from 'drawing/BodyDrawing';
 import { Composition } from '@igrajs/core/art/composition';
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { BodyRecognitionPlugin } from '@igrajs/body';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
 import { d } from '@igrajs/core/defaults';
 import { SketchSettings } from '@igrajs/core/types/sketch';
 import { AudioResource, VideoResource } from '@igrajs/core/resources';

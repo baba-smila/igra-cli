@@ -1,7 +1,7 @@
 import { SketchContext } from '@igrajs/core';
 import { Scene } from './Scene';
 import { AnimationOptions } from './Animation.types';
-import { AudioAnalyser } from '@igrajs/audio-analysis';
+import { AudioAnalyser } from '@igrajs/audio';
 import { Vector } from '@igrajs/core/math/Vector';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 import { RGBA } from '@igrajs/core/art/style';

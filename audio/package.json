@@ -1,0 +1,36 @@
+{
+  "name": "@igrajs/audio",
+  "type": "module",
+  "description": "Igra is a creative coding framework designed for building interactive visuals and generative art with ease.",
+  "license": "MIT",
+  "author": {
+    "name": "Baba Smila",
+    "email": "b4b4sm1la@gmail.com",
+    "url": "https://github.com/baba-smila"
+  },
+  "repository": "https://github.com/baba-smila/igrajs",
+  "homepage": "https://github.com/baba-smila/igrajs",
+  "bugs": "https://github.com/baba-smila/igrajs/issues",
+  "keywords": [
+    "igra",
+    "creative coding",
+    "visual art",
+    "vj",
+    "projection mapping"
+  ],
+  "main": "dist/audio/src/index.js",
+  "types": "dist/audio/src/index.d.ts",
+  "scripts": {
+    "build": "npm run clean && tsc && tsc-alias",
+    "clean": "rimraf dist",
+    "reinstall": "rimraf node_modules && npm install"
+  },
+  "dependencies": {
+    "lodash": "^4.17.21",
+    "rxjs": "^7.8.1",
+    "web-audio-beat-detector": "^8.2.21"
+  },
+  "devDependencies": {
+    "tsc-alias": "^1.8.10"
+  }
+}

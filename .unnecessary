@@ -8,6 +8,4 @@ package-lock.json
 tsconfig*
 pack.sh
 nest-cli.json
-nodemon.json
-.mocharc.json
 bin/dev*

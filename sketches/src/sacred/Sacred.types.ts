@@ -1,7 +1,7 @@
 import { StrokeStyle, Style } from '@igrajs/core/art/style';
 import { Shape } from '@igrajs/core/art/shape';
 import { EquationString, DrawEquations } from '@igrajs/core/math/equations';
-import { AudioMappingOptions } from '@igrajs/audio-analysis';
+import { AudioMappingOptions } from '@igrajs/audio';
 import { d } from '@igrajs/core/defaults';
 import { SacredTypes } from './registry';
 import { Angle } from '@igrajs/core/math';

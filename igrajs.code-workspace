@@ -7,10 +7,13 @@
       "path": "./core"
     },
     {
-      "path": "./plugins"
+      "path": "./backend"
     },
     {
-      "path": "./backend"
+      "path": "./audio"
+    },
+    {
+      "path": "./body"
     },
     {
       "path": "./sketches"

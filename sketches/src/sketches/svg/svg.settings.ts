@@ -1,4 +1,4 @@
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
 import { SketchSettings } from '@igrajs/core/types/sketch';
 
 export type SVGSettings = SketchSettings<{ audio: AudioAnalysisPlugin }> & {

@@ -1,8 +1,8 @@
 import { sketch } from '@igrajs/core';
 import '@igrajs/core/art/equations';
 import { SketchSettings } from '@igrajs/core/types/sketch';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
+import { BodyRecognitionPlugin } from '@igrajs/body';
 
 type Settings = SketchSettings;
 

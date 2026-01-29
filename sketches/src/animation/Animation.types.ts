@@ -1,7 +1,7 @@
 import { AudioResource, VideoResource } from '@igrajs/core/resources';
 import { Axis, SketchSettings } from '@igrajs/core/types';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
+import { BodyRecognitionPlugin } from '@igrajs/body';
 import { d } from '@igrajs/core/defaults';
 import { ColorParam } from '@igrajs/core/art/style';
 import { SceneOptions } from './Scene.types';

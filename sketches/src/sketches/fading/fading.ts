@@ -1,12 +1,12 @@
 import { BodyDrawing, BodyDrawingOptions } from '@/drawing/BodyDrawing';
 import { compose, Composition } from '@igrajs/core/art/composition';
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+import { BodyRecognitionPlugin } from '@igrajs/body';
 import { SketchSettings } from '@igrajs/core/types/sketch';
 // import '@igrajs/core/art/equations';
 import { d } from '@igrajs/core/defaults';
 import { sketch } from '@igrajs/core';
 import { AudioResource, VideoResource } from '@igrajs/core/resources';
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
 import * as Tone from 'tone';
 import { WaveEffect } from '@igrajs/core/art/effects/WaveEffect';
 

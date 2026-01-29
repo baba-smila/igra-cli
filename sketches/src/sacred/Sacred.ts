@@ -1,6 +1,6 @@
 import { SacredPetal } from './SacredPetal';
-import { AudioAnalyser } from '@igrajs/audio-analysis';
-import { BodyRecognition } from '@igrajs/body-recognition';
+import { AudioAnalyser } from '@igrajs/audio';
+import { BodyRecognition } from '@igrajs/body';
 import { setIntervalAsync } from 'set-interval-async';
 import {
   SacredEquations,
@@ -9,7 +9,7 @@ import {
   SacredPetalOptions,
 } from './Sacred.types.js';
 import { defaults } from '@igrajs/core/defaults';
-import { AudioMapping } from '@igrajs/audio-analysis';
+import { AudioMapping } from '@igrajs/audio';
 import {
   equations,
   Equations,

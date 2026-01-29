@@ -1,7 +1,6 @@
 import { d } from '@igrajs/core/defaults';
-import { LerpEasing } from '@igrajs/core/math';
 import { LayerOptions } from './Layer.types';
-import { POVOptions } from './Animation.types';
+import { POVOptions, TransitionOptions } from './Animation.types';
 
 export type SceneOptions = {
   name: string;

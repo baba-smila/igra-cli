@@ -1,5 +1,5 @@
 // import { Grid } from '@igrajs/core/types/class';
-// import { BodyRecognition } from '@igrajs/body-recognition';
+// import { BodyRecognition } from '@igrajs/body';
 // import { BodyDrawing } from './body';
 
 // export function bodyGrid(

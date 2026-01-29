@@ -1,4 +1,4 @@
-import { AudioAnalysisPlugin } from '@igrajs/audio-analysis';
+import { AudioAnalysisPlugin } from '@igrajs/audio';
 import { sketch } from '@igrajs/core';
 import { Grid, GridOptions } from '@igrajs/core/art/grid';
 import { drawShape, Shape } from '@igrajs/core/art/shape';

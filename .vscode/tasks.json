@@ -11,8 +11,8 @@
         "Watch cli",
         "Watch core",
         "Watch backend",
-        "Watch body-recognition",
-        "Watch audio-analysis",
+        "Watch body",
+        "Watch audio",
         "Watch sketches"
       ]
     },
@@ -72,9 +72,9 @@
       "isBackground": true
     },
     {
-      "label": "Watch body-recognition",
+      "label": "Watch body",
       "type": "shell",
-      "command": "tsc -w -p ./plugins/body-recognition",
+      "command": "tsc -w -p ./body",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -85,9 +85,9 @@
       "isBackground": true
     },
     {
-      "label": "Watch audio-analysis",
+      "label": "Watch audio",
       "type": "shell",
-      "command": "tsc -w -p ./plugins/audio-analysis",
+      "command": "tsc -w -p ./audio",
       "group": {
         "kind": "build",
         "isDefault": true

@@ -3,16 +3,44 @@ import { SacredSettings } from 'sacred/SacredSettings';
 import {
   AudioAnalysisPlugin,
   AudioMappingStrategy,
-} from '@igrajs/audio-analysis';
-import { BodyRecognitionPlugin } from '@igrajs/body-recognition';
+} from '@igrajs/audio';
+import { BodyRecognitionPlugin } from '@igrajs/body';
 import { sketch } from '@igrajs/core';
 import { BodyDrawing } from '../../drawing/BodyDrawing';
-import { compose } from '@igrajs/core/art/composition';
 import { getSacredType, SacredTypes } from '../../sacred/registry';
 import { AudioResource, VideoResource } from '@igrajs/core/resources';
 import { toObject } from '@igrajs/core/array';
 
-const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
+// const palette: ColorString[] = ['#f20686', '#FBFF0A', '#02e1bc', '#efefef'];
+// const pallete: ColorString[] = [
+//   '#ff0000',
+//   '#ff7f00',
+//   '#ffff00',
+//   '#00ff00',
+//   '#0000ff',
+//   '#4b0082',
+//   '#8b00ff',
+// ];
+// // Create a beautiful egyptian colors pallette
+// const palette: ColorString[] = [
+//   '#d32e2e',
+//   '#f57c00',
+//   '#fbc02d',
+//   '#388e3c',
+//   '#1976d2',
+//   '#7b1fa2',
+//   '#c2185b',
+// ];
+//Then one, fully arabic
+const palette: ColorString[] = [
+  // '#7f0000',
+  // '#bf360c',
+  // '#f57c00',
+  // '#ffb300',
+  // '#388e3c',
+  // '#1976d2',
+  '#4a148c',
+];
 
 export const settings: SacredSettings = {
   name: 'Sacred',
@@ -90,19 +118,17 @@ export const settings: SacredSettings = {
   resources: {
     audio: {
       enable: true,
-      source: 'file',
-      url: ASSETS.audio['time.mp3'],
+      source: 'microphone',
+      // url: ASSETS.audio['time.mp3'],
     },
   },
   plugins: {
     body: {
       enable: false,
-      // useServer: true,
-      backend: 'webgl',
       segmentation: {
-        enable: true,
-        render: true,
-        mask: true,
+        enable: false,
+        render: false,
+        mask: false,
         style: {
           foreground: 'rgba(255, 255, 255, 0)',
           background: 'rgba(0, 0, 0, 170)',
@@ -128,15 +154,18 @@ sketch(
 
       d2.save();
 
-      compose(
-        context,
-        settings.composition,
-        () => bodyDrawing?.draw(0, 0, width, height),
-        () => {
-          d2.translate(width / 2, height / 2);
-          sacred.draw(context);
-        },
-      );
+      d2.translate(width / 2, height / 2);
+      sacred.draw(context);
+
+      // compose(
+      //   context,
+      //   settings.composition,
+      //   () => bodyDrawing?.draw(0, 0, width, height),
+      //   () => {
+      //     d2.translate(width / 2, height / 2);
+      //     sacred.draw(context);
+      //   },
+      // );
 
       d2.restore();
     };

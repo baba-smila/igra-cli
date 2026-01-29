@@ -2,7 +2,7 @@ import { defaults } from '@igrajs/core/defaults';
 import { Layer } from './Layer';
 import { Animation } from './Animation';
 import { SketchContext } from '@igrajs/core';
-import { AudioAnalyser } from '@igrajs/audio-analysis';
+import { AudioAnalyser } from '@igrajs/audio';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 import { Vector, lerp } from '@igrajs/core/math';
 import { SceneOptions } from './Scene.types';

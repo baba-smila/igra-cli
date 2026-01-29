@@ -1,4 +1,4 @@
-import { BodyRecognition } from '@igrajs/body-recognition';
+import { BodyRecognition } from '@igrajs/body';
 import { defaults } from '@igrajs/core/defaults';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
 

@@ -7,7 +7,7 @@ import {
   ImageResourceInstance,
 } from '@igrajs/core/resources/image';
 import { Animation } from './Animation';
-import { applyAudioResponse, AudioAnalyser } from '@igrajs/audio-analysis';
+import { applyAudioResponse, AudioAnalyser } from '@igrajs/audio';
 import { Vector } from '@igrajs/core/math/Vector';
 import { defaults } from '@igrajs/core/defaults';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext';
