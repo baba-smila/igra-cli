@@ -117,10 +117,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     data: number[];
     volume: { [frequency: number]: number };
   } = {
-      list: [],
-      data: [],
-      volume: {},
-    };
+    list: [],
+    data: [],
+    volume: {},
+  };
   onUpdated: Subject<void> = new Subject();
 
   metrics: AudioAnalyserMetrics = {
@@ -197,9 +197,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
       fileReader.onloadend = () => {
         const arrayBuffer = fileReader.result;
-        const audioBuffer = this.audioContext.decodeAudioData(
-          arrayBuffer as ArrayBuffer,
-        );
+        const audioBuffer = this.audioContext.decodeAudioData(arrayBuffer as ArrayBuffer);
 
         resolve(audioBuffer);
       };
@@ -211,7 +209,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   async analyseBuffer() {
     try {
       this.metrics.bpm = Math.round(await analyze(this.buffer));
-    } catch { }
+    } catch {}
   }
 
   private _beatTimeout: any;
@@ -244,10 +242,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private initializeFrequencies() {
     this.frequency.list = new Array(this.binCount)
       .fill(0)
-      .map(
-        (_, i) =>
-          (i * this.audioContext.sampleRate) / this.analyserNode.fftSize,
-      );
+      .map((_, i) => (i * this.audioContext.sampleRate) / this.analyserNode.fftSize);
     // Initialize the frequency data with zeros
     this.frequency.data = new Array(this.binCount).fill(0);
     // Initialize the volume for each frequency
@@ -258,15 +253,9 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   private createAnalyserNode() {
     const { binCount } = this.options;
-    const {
-      frequency,
-      decibel,
-      smoothingTimeConstant,
-    } = this.options.advanced;
+    const { frequency, decibel, smoothingTimeConstant } = this.options.advanced;
 
-    const mediaSource = this.audioContext.createMediaStreamSource(
-      this.mediaStream,
-    );
+    const mediaSource = this.audioContext.createMediaStreamSource(this.mediaStream);
     const analyserNode = this.audioContext.createAnalyser();
 
     analyserNode.smoothingTimeConstant = smoothingTimeConstant;
@@ -277,7 +266,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     let audioNode: AudioNode = analyserNode;
     if (frequency.min || frequency.max) {
       if (frequency.min) {
-        var highpass = this.audioContext.createBiquadFilter();
+        let highpass = this.audioContext.createBiquadFilter();
 
         highpass.type = 'highpass';
         highpass.frequency.value = frequency.min;
@@ -287,13 +276,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       }
 
       if (frequency.max) {
-        var lowpass = this.audioContext.createBiquadFilter();
+        let lowpass = this.audioContext.createBiquadFilter();
 
         lowpass.type = 'lowpass';
-        lowpass.frequency.value = Math.min(
-          frequency.max,
-          this.audioContext.sampleRate / 2,
-        );
+        lowpass.frequency.value = Math.min(frequency.max, this.audioContext.sampleRate / 2);
         lowpass.connect(audioNode);
 
         audioNode = lowpass;
@@ -317,7 +303,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       this.waveformData = Array.from(waveform).map((val) => val / 255);
 
       return this.waveformData;
-    } catch { }
+    } catch {}
   }
 
   private updateFrequency() {
@@ -360,8 +346,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   private determineFrequencies() {
     this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
-      const frequency =
-        (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
+      const frequency = (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
       acc[Math.floor(frequency)] = vol;
       return acc;
     }, {});
@@ -386,7 +371,9 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   }
 
   private _calculateVolume(start: number = 0, end: number = this.binCount) {
-    const { volume: { threshold, algorithm } } = this.options.advanced;
+    const {
+      volume: { threshold, algorithm },
+    } = this.options.advanced;
     const frequencies = this.frequency.data.slice(start, end);
     let volume: number;
 
@@ -408,16 +395,14 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   getFrequencyVolume(frequency: number): number;
   getFrequencyVolume(start: number, end: number): number;
   getFrequencyVolume(start: number, end?: number) {
-    start = this._closestFreqCache[start] ??= this.frequency.list.reduce(
-      (prev, curr) =>
-        Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
+    start = this._closestFreqCache[start] ??= this.frequency.list.reduce((prev, curr) =>
+      Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
     );
 
     if (!end) return this.frequency.volume[start];
 
-    end = this._closestFreqCache[end] ??= this.frequency.list.reduce(
-      (prev, curr) =>
-        Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
+    end = this._closestFreqCache[end] ??= this.frequency.list.reduce((prev, curr) =>
+      Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
     );
 
     const startIndex = this.frequency.list.indexOf(start);
@@ -448,10 +433,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   //#region Mapping
   map(length: number, options?: AudioMappingOptions): AudioMapping;
-  map<T extends HasIndex>(
-    array: T[],
-    options?: AudioMappingOptions,
-  ): AudioMapping;
+  map<T extends HasIndex>(array: T[], options?: AudioMappingOptions): AudioMapping;
   map(array: [], options?: AudioMappingOptions): AudioMapping;
   map(arrayOrLength: any[] | number, options?: AudioMappingOptions) {
     const array = Array.isArray(arrayOrLength)

@@ -11,21 +11,24 @@
     "rebuild": "",
     "clean": "",
     "bundle": "./bundle.sh",
-    "all:build": "tsx .sh/recursiveNpm.ts run build",
-    "all:clean": "tsx .sh/recursiveNpm.ts run clean",
-    "all:install": "npm i && tsx .sh/recursiveNpm.ts install",
+    "all:build": "recursive-npm run build",
+    "all:rebuild": "recursive-npm run rebuild",
+    "all:clean": "recursive-npm run clean",
+    "all:install": "recursive-npm install",
     "all:remove": "rimraf -g ./**/dist ./**/node_modules ./**/package-lock.json",
-    "all:reinstall": "npm run remove:all && npm run install:all",
-    "lint": "eslint \"**/*.{js,jsx,ts,tsx}\"",
-    "lint:fix": "eslint --fix \"**/*.{js,jsx,ts,tsx}\"",
-    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,css,md}\" --config ./.prettierrc.json"
+    "all:reinstall": "npm run all:remove && npm run all:install",
+    "all:lint": "eslint .",
+    "all:lint:fix": "eslint . --fix",
+    "all:format": "prettier . --write"
   },
   "devDependencies": {
-    "@types/lodash": "^4.17.7",
-    "@types/shelljs": "^0.8.15",
-    "npkill": "^0.12.2",
+    "@eslint/js": "^9.39.2",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.8.1",
+    "recursive-npm": "^0.1.0",
     "rimraf": "^6.0.1",
-    "shelljs": "^0.8.5",
-    "tsx": "^4.19.2"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.54.0"
   }
 }

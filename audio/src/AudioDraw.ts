@@ -1,12 +1,6 @@
 import { AudioAnalyser } from './analyser/index.js';
-import {
-  applyStyle,
-  applyStrokeStyle,
-  Style,
-  StrokeStyle,
-} from '@igrajs/core/art/style/index.js';
+import { applyStyle, applyStrokeStyle, Style, StrokeStyle } from '@igrajs/core/art/style/index.js';
 import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
-import { BEGIN_KIND } from 'p5';
 
 export class AudioDraw {
   waveform(
@@ -16,7 +10,7 @@ export class AudioDraw {
     y: number,
     width: number,
     height: number,
-    kind?: BEGIN_KIND,
+    kind?: number,
     style: StrokeStyle = {
       color: 'White',
       weight: 2,
@@ -41,9 +35,7 @@ export class AudioDraw {
     audio: AudioAnalyser,
     width: number,
     height: number,
-    style:
-      | AudioSpectrumStyle
-      | ((freq: number, volume: number) => AudioSpectrumStyle) = {
+    style: AudioSpectrumStyle | ((freq: number, volume: number) => AudioSpectrumStyle) = {
       enable: true,
       color: 'White',
       stroke: {
@@ -69,7 +61,7 @@ export class AudioDraw {
     const styleFn = typeof style == 'function' ? style : null;
     let x = 0;
 
-    for (let freq of audio.frequency.list) {
+    for (const freq of audio.frequency.list) {
       const volume = audio.frequency.volume[freq];
       const barHeight = volume * maxHeight;
 
@@ -81,8 +73,7 @@ export class AudioDraw {
 
       p.rect(x, height - barHeight, sliceWidth - spacing, barHeight);
 
-      if (barHeight > 0 && drawLabels)
-        p.text(`${freq}hz`, x, height - barHeight);
+      if (barHeight > 0 && drawLabels) p.text(`${freq}hz`, x, height - barHeight);
 
       x += sliceWidth + spacing;
     }

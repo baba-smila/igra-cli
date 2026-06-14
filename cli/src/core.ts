@@ -8,21 +8,17 @@ import CLICommands, { CLIInput } from '@igrajs/core/execute/cli.js';
 import chalk from 'chalk';
 
 export async function loadCore(output: CLIInput) {
-  let projectRoot =
-    (output.flags?.project && path.resolve(output.flags?.project)) ||
-    process.cwd();
+  let projectRoot = (output.flags?.project && path.resolve(output.flags?.project)) || process.cwd();
   const projectPackageJson = findClosest(projectRoot, 'package.json');
   projectRoot = projectPackageJson && path.dirname(projectPackageJson[0]);
   if (!projectRoot) throw new Error(STRINGS.NOT_A_PROJECT);
 
   const isDev = await isIgraDev(projectRoot);
-  if (isDev) {
-    console.log(chalk.underline('\nIGRA DEVELOPMENT ENVIRONMENT\n'));
-  }
+
+  if (isDev) console.log(chalk.underline('\nIGRA DEVELOPMENT ENVIRONMENT\n'));
 
   if (!isDev || output?.flags?.noDev) {
-    const projectModules =
-      projectRoot && ifExists(path.resolve(projectRoot, 'node_modules'));
+    const projectModules = projectRoot && ifExists(path.resolve(projectRoot, 'node_modules'));
 
     if (!projectModules) throw new Error(STRINGS.NODE_MODULES_NOT_FOUND);
 

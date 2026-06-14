@@ -7,14 +7,14 @@ declare global {
 
 // TODO: Backend plugins
 async function bootstrap() {
-  // loadPluginProviders();
+  // loadPluginProviders();ּ
 
   const { AppModule } = await import('./module.js');
 
   const app = await NestFactory.create(AppModule, {
     cors: true,
   });
-  await app.listen(1337);
+  await app.listen(13373);
 }
 
 bootstrap();

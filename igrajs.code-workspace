@@ -1,33 +1,30 @@
 {
   "folders": [
     {
-      "path": "./cli"
+      "path": "./cli",
     },
     {
-      "path": "./core"
+      "path": "./core",
     },
     {
-      "path": "./backend"
+      "path": "./backend",
     },
     {
-      "path": "./audio"
+      "path": "./audio",
     },
     {
-      "path": "./body"
+      "path": "./body",
     },
     {
-      "path": "./sketches"
+      "path": "./sketches",
     },
     {
-      "path": "./boilerplate"
-    },
-    {
-      "path": "./packages"
+      "path": "./boilerplate",
     },
     {
       "name": "_root",
-      "path": "."
-    }
+      "path": ".",
+    },
   ],
   "settings": {
     "git.ignoreLimitWarning": true,
@@ -169,7 +166,7 @@
 //     }
 //   ]
 // },
-// For WebGPU: 
+// For WebGPU:
 // "runtimeArgs": [
 //   "--enable-unsafe-webgpu",
 //   "--enable-features=Vulkan"

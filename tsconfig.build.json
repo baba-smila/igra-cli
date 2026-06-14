@@ -13,16 +13,12 @@
     "experimentalDecorators": true,
     "strictNullChecks": false,
     "resolveJsonModule": true,
+    "preserveSymlinks": true,
     "allowJs": true,
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "allowSyntheticDefaultImports": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "outDir": "dist",
-    "baseUrl": "src",
+    "baseUrl": "src"
   },
-  "exclude": [
-    "dist"
-  ]
+  "exclude": ["dist"]
 }

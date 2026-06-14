@@ -57,7 +57,7 @@ function runNpmCommand(dir: string) {
   };
 }
 
-var exitCode = getPackageJsonLocations(process.cwd())
+let exitCode = getPackageJsonLocations(process.cwd())
   .map(runNpmCommand)
   .reduce(function (code, result) {
     return result.exitCode > code ? result.exitCode : code;

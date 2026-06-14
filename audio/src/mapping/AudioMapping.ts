@@ -16,8 +16,7 @@ export class AudioMapping {
   }
 
   validate(audio: AudioAnalyser, array: any[], options: AudioMappingOptions) {
-    if (this.analyser != audio || !_.isEqual(options, this.options))
-      return false;
+    if (this.analyser != audio || !_.isEqual(options, this.options)) return false;
 
     return array.length === this.length;
   }
@@ -26,8 +25,7 @@ export class AudioMapping {
     const indexes = this.map[index];
 
     if (this.options.firstFrequencyOnly) {
-      if (this.options.mode === 'waveform')
-        return this.analyser.waveformData[indexes[0]];
+      if (this.options.mode === 'waveform') return this.analyser.waveformData[indexes[0]];
       else return this.analyser.frequency.data[indexes[0]];
     } else {
       if (this.options.mode === 'waveform')
@@ -36,26 +34,14 @@ export class AudioMapping {
     }
   }
 
-  static map(
-    analyser: AudioAnalyser,
-    length: number,
-    options: AudioMappingOptions,
-  ): AudioMapping;
+  static map(analyser: AudioAnalyser, length: number, options: AudioMappingOptions): AudioMapping;
   static map<T extends HasIndex>(
     analyser: AudioAnalyser,
     array: T[],
     options: AudioMappingOptions,
   ): AudioMapping;
-  static map(
-    analyser: AudioAnalyser,
-    array: [],
-    options: AudioMappingOptions,
-  ): AudioMapping;
-  static map(
-    analyser: AudioAnalyser,
-    arrayOrLength: any[] | number,
-    options: AudioMappingOptions,
-  ) {
+  static map(analyser: AudioAnalyser, array: [], options: AudioMappingOptions): AudioMapping;
+  static map(analyser: AudioAnalyser, arrayOrLength: any[] | number, options: AudioMappingOptions) {
     const array = Array.isArray(arrayOrLength)
       ? arrayOrLength
       : Array.from({ length: arrayOrLength }, (_, i) => ({ index: i }));
@@ -73,16 +59,10 @@ export class AudioMapping {
         map = AudioMapping.mapByGroup(analyser, array, options);
         break;
       case 'normal':
-        map = indexArrayToArray(
-          array,
-          analyser.frequency.list,
-          options.reverse,
-        );
+        map = indexArrayToArray(array, analyser.frequency.list, options.reverse);
         break;
       case 'shuffle':
-        map = shuffleObject(
-          indexArrayToArray(array, analyser.frequency.list, false),
-        );
+        map = shuffleObject(indexArrayToArray(array, analyser.frequency.list, false));
         break;
       default:
         throw new Error('Invalid mapping strategy');
@@ -105,11 +85,6 @@ export class AudioMapping {
       return acc;
     }, []);
 
-    return indexArrayToArray(
-      rearranged,
-      analyser.frequency.list,
-      reverse,
-      true,
-    );
+    return indexArrayToArray(rearranged, analyser.frequency.list, reverse, true);
   }
 }

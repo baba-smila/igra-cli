@@ -1,18 +1,17 @@
-import { CLIInput } from "@igrajs/core/execute/cli.js";
-
+import { CLIInput } from '@igrajs/core/execute/cli.js';
 
 export function createCLIInput(...args: any[]): CLIInput {
-    const options = args.splice(-1)[0] || {};
+  const options = args.splice(-1)[0] || {};
 
-    delete options['--'];
+  delete options['--'];
 
-    return {
-        flags: options,
-        args: cleanArray(args),
-    };
+  return {
+    flags: options,
+    args: cleanArray(args),
+  };
 }
 
 // Clean any null or undefined values from an array
 function cleanArray(arr: any[]): any[] {
-    return arr.filter(item => item !== null && item !== undefined);
+  return arr.filter((item) => item !== null && item !== undefined);
 }

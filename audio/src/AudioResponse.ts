@@ -1,8 +1,5 @@
 import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
-import {
-  AudioAnalyser,
-  AudioAnalyserMetricsKeys,
-} from './analyser/AudioAnalyser.js';
+import { AudioAnalyser, AudioAnalyserMetricsKeys } from './analyser/AudioAnalyser.js';
 import { Angle } from '@igrajs/core/math/Angle.js';
 
 export type AudioResponse = {
@@ -24,8 +21,7 @@ export function applyAudioResponse(
   if (!options?.enable || !audio) return null;
 
   const { d2 } = context;
-  const { by, invert, scale, rotate, opacity, translateX, translateY } =
-    options;
+  const { by, invert, scale, rotate, opacity, translateX, translateY } = options;
 
   let value = audio.metrics[by] as number;
 
@@ -35,8 +31,5 @@ export function applyAudioResponse(
   if (rotate) d2.rotate(Angle.degToRad(value.map(0, 1, -10, 10) * rotate));
   if (opacity) d2.globalAlpha = 1 - value * opacity;
   if (translateX || translateY)
-    d2.translate(
-      translateX ? value * translateX : 0,
-      translateY ? value * translateY : 0,
-    );
+    d2.translate(translateX ? value * translateX : 0, translateY ? value * translateY : 0);
 }

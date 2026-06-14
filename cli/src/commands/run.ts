@@ -1,6 +1,6 @@
 import { InlineConfig } from '@igrajs/core/config/Config.js';
 import { CAC } from 'cac';
-import { loadCore } from '../loadCore.js';
+import { loadCore } from '../core.js';
 import { createCLIInput } from '../common.js';
 
 /**
@@ -28,16 +28,14 @@ export function createRunCommand(cli: CAC, command: string, desc: string) {
         First sketch loaded will be used as the main sketch in the index of the server
         `,
     )
-    .option(
-      '-p, --project <path>',
-      'Path to project folder (default: current folder)',
-      { default: '.', type: [String] },
-    )
-    .option(
-      '-c, --config <path>',
-      'Path to config file (default: igra.config.{ts,js,json})',
-      { default: 'igra.config.js', type: [String] },
-    )
+    .option('-p, --project <path>', 'Path to project folder (default: current folder)', {
+      default: '.',
+      type: [String],
+    })
+    .option('-c, --config <path>', 'Path to config file (default: igra.config.{ts,js,json})', {
+      default: 'igra.config.js',
+      type: [String],
+    })
     .option('-l, --logLevel <level>', 'Log level (default: all)', {
       default: 'all',
       type: [String],
@@ -59,11 +57,10 @@ export function createRunCommand(cli: CAC, command: string, desc: string) {
       default: false,
       type: [Boolean],
     })
-    .option(
-      '--strictBackendPort',
-      'Exit if backend port is already in use (default: false)',
-      { default: false, type: [Boolean] },
-    )
+    .option('--strictBackendPort', 'Exit if backend port is already in use (default: false)', {
+      default: false,
+      type: [Boolean],
+    })
     .option('--host <host>', 'Host to run on (default: localhost)', {
       default: 'localhost',
       type: [String],

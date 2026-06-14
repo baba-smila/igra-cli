@@ -6,7 +6,11 @@ import path from 'path';
 import fs from 'fs/promises';
 import { readJsonFile, writeJsonFile } from '@igrajs/core/json.js';
 import { Injectable } from '@nestjs/common';
-import { deleteFile, readDirs, replaceIllegalFileChars } from '@igrajs/core/file.js';
+import {
+  deleteFile,
+  readDirs,
+  replaceIllegalFileChars,
+} from '@igrajs/core/file.js';
 
 const PRESETS_DIR = '../presets';
 
