@@ -32,6 +32,7 @@
     "web-audio-beat-detector": "^8.2.34"
   },
   "devDependencies": {
-    "tsc-alias": "^1.8.16"
+    "tsc-alias": "^1.8.16",
+    "typescript": "^6.0.3"
   }
 }

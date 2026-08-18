@@ -93,3 +93,9 @@ The workspace is split across multiple folder roots for independent development:
 - `e:\igrajs\cli`, `e:\igrajs\core`, `e:\igrajs\backend`, etc. are separate VS Code workspace folders
 - Root-level tasks coordinate multiple folders via `dependsOn`
 - Each folder can be developed independently or as part of the monorepo
+
+## UI MCP Context
+
+For Blueprint + FlexLayout UI work, use this local MCP-ready context pack first:
+
+- `.github/mcp-blueprint-flexlayout.md`

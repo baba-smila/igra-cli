@@ -12,13 +12,20 @@
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "strictNullChecks": false,
+    "noImplicitAny": false,
     "resolveJsonModule": true,
     "preserveSymlinks": true,
     "allowJs": true,
     "allowSyntheticDefaultImports": true,
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "outDir": "dist",
-    "baseUrl": "src"
+    "ignoreDeprecations": "5.0"
   },
-  "exclude": ["dist"]
+  "exclude": [
+    "dist"
+  ]
 }

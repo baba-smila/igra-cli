@@ -1,6 +1,6 @@
 import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
 import { AudioAnalyser, AudioAnalyserMetricsKeys } from './analyser/AudioAnalyser.js';
-import { Angle } from '@igrajs/core/math/Angle.js';
+import { Angle } from '@igrajs/core/math/index.js';
 
 export type AudioResponse = {
   enable?: boolean;

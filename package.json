@@ -14,7 +14,7 @@
     "all:build": "recursive-npm run build",
     "all:rebuild": "recursive-npm run rebuild",
     "all:clean": "recursive-npm run clean",
-    "all:install": "recursive-npm install",
+    "all:install": "npm i && recursive-npm install",
     "all:remove": "rimraf -g ./**/dist ./**/node_modules ./**/package-lock.json",
     "all:reinstall": "npm run all:remove && npm run all:install",
     "all:lint": "eslint .",
@@ -28,7 +28,7 @@
     "prettier": "^3.8.1",
     "recursive-npm": "^0.1.0",
     "rimraf": "^6.0.1",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.54.0"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.0"
   }
 }
