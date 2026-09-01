@@ -20,7 +20,6 @@ export type AudioAnalyserOptions = PluginOptions & {
       threshold?: number;
     };
     smoothingTimeConstant?: number;
-    contrastIntensity?: number;
   };
 };
 
@@ -41,10 +40,9 @@ export const AudioAnalyserOptions: AudioAnalyserOptions = {
       min: 0,
       max: 10000,
     },
-    contrastIntensity: 0,
     volume: {
       algorithm: 'amplitude',
-      threshold: 0.05,
+      threshold: 0,
     },
   },
 };

@@ -294,10 +294,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private updateWaveform() {
     try {
       // Create a new Uint8Array to store the waveform data
-      const waveform: Uint8Array = new Uint8Array(this.binCount);
+      const waveform = new Uint8Array(new ArrayBuffer(this.binCount));
 
       // Get the waveform data
-      this.analyserNode.getByteTimeDomainData(waveform);
+      this.analyserNode.getByteTimeDomainData(waveform as Uint8Array<ArrayBuffer>);
 
       // convert this uint8 array to a normal array
       this.waveformData = Array.from(waveform).map((val) => val / 255);
@@ -309,10 +309,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private updateFrequency() {
     try {
       // Create a new Uint8Array to store the frequency data
-      const frequencyData: Uint8Array = new Uint8Array(this.binCount);
+      const frequencyData = new Uint8Array(new ArrayBuffer(this.binCount));
 
       // Get the frequency data
-      this.analyserNode.getByteFrequencyData(frequencyData);
+      this.analyserNode.getByteFrequencyData(frequencyData as Uint8Array<ArrayBuffer>);
 
       // convert this uint8 array to a normal array
       this.frequency.data = Array.from(frequencyData).map((val) => val / 255);
@@ -323,7 +323,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       // Calculate the general volume
       this.metrics.volume = this._calculateVolume();
 
-      this.contrast();
+      // this.contrast();
 
       this.determineFrequencies();
 
@@ -332,15 +332,6 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       return this.frequency.data;
     } catch (E) {
       console.error(E);
-    }
-  }
-
-  private contrast() {
-    // LOW: Finish audio contrast algorithm
-    const { contrastIntensity } = this.options.advanced;
-    if (contrastIntensity) {
-      this.frequency.data = contrast(this.frequency.data, contrastIntensity);
-      this.waveformData = contrast(this.waveformData, contrastIntensity);
     }
   }
 
