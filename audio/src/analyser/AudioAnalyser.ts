@@ -92,7 +92,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this._disposeResource = audio.dispose;
     this.options = defaults(options, AudioAnalyserOptions);
     this.mappingOptions = defaults(mappingOptions, AudioMappingOptions);
-    this.waveformData = new Array(this.fftSize).fill(0);
+    // fftSize/binCount are re-read from the actual AnalyserNode in init()
+    this.binCount = this.options.binCount;
+    this.fftSize = this.binCount * 2;
+    this.waveformData = new Array(this.binCount).fill(0);
     this.frequency.data = new Array(this.binCount).fill(0);
   }
 
@@ -100,6 +103,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private _bufferResetInterval: any;
   private _sixteenthCount: number = 0;
   private _disposeResource: () => void;
+  private _waveformBytes: Uint8Array<ArrayBuffer>;
+  private _frequencyBytes: Uint8Array<ArrayBuffer>;
   buffer: AudioBuffer;
   mediaStream: MediaStream; // Actual stream
   mediaRecorder: MediaRecorder; // For BPM Analysis
@@ -156,6 +161,11 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this.analyserNode = this.createAnalyserNode();
     this.fftSize = this.analyserNode.fftSize;
     this.binCount = this.analyserNode.frequencyBinCount;
+
+    // Preallocated once; reused every tick to avoid per-update GC churn
+    this._waveformBytes = new Uint8Array(this.binCount);
+    this._frequencyBytes = new Uint8Array(this.binCount);
+    this.waveformData = new Array(this.binCount).fill(0);
 
     this.initializeFrequencies(); // Determine the frequencies in HZ
     this.initBufferAnalysis(); // Initialize the buffer for the BPM analysis, etc
@@ -293,14 +303,11 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   private updateWaveform() {
     try {
-      // Create a new Uint8Array to store the waveform data
-      const waveform = new Uint8Array(new ArrayBuffer(this.binCount));
+      // Read into the preallocated buffer and normalize in place (0–1)
+      this.analyserNode.getByteTimeDomainData(this._waveformBytes);
 
-      // Get the waveform data
-      this.analyserNode.getByteTimeDomainData(waveform);
-
-      // convert this uint8 array to a normal array
-      this.waveformData = Array.from(waveform).map((val) => val / 255);
+      for (let i = 0; i < this._waveformBytes.length; i++)
+        this.waveformData[i] = this._waveformBytes[i] / 255;
 
       return this.waveformData;
     } catch {}
@@ -308,14 +315,11 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   private updateFrequency() {
     try {
-      // Create a new Uint8Array to store the frequency data
-      const frequencyData = new Uint8Array(new ArrayBuffer(this.binCount));
+      // Read into the preallocated buffer and normalize in place (0–1)
+      this.analyserNode.getByteFrequencyData(this._frequencyBytes);
 
-      // Get the frequency data
-      this.analyserNode.getByteFrequencyData(frequencyData);
-
-      // convert this uint8 array to a normal array
-      this.frequency.data = Array.from(frequencyData).map((val) => val / 255);
+      for (let i = 0; i < this._frequencyBytes.length; i++)
+        this.frequency.data[i] = this._frequencyBytes[i] / 255;
 
       // Calculate the volume for each region of frequencies
       this.regionVolumes();
@@ -337,11 +341,9 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
   private determineFrequencies() {
     // Keys must match frequency.list exactly — getFrequencyVolume and
-    // AudioDraw.spectrum read volume by list values.
-    this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
-      acc[this.frequency.list[i]] = vol;
-      return acc;
-    }, {});
+    // AudioDraw.spectrum read volume by list values. Updated in place.
+    for (let i = 0; i < this.frequency.data.length; i++)
+      this.frequency.volume[this.frequency.list[i]] = this.frequency.data[i];
   }
 
   private drumDetection() {
