@@ -10,6 +10,7 @@ import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
 import '@igrajs/core/extensions/index.js';
 import { contrast } from '@igrajs/core/array.js';
 import { createRealtimeBpmAnalyzer, type BpmAnalyzer } from 'realtime-bpm-analyzer';
+import { OnsetDetector, rms, spectralCentroid, spectralFlux } from './features.js';
 
 export type AudioAnalyserRegions = {
   all?: number;
@@ -26,13 +27,27 @@ export type AudioAnalyserRegions = {
   hiHi: number;
 };
 
-export type AudioAnalyserDrums = {
+/** Continuous band-energy metrics for common instrument frequency homes */
+export type AudioAnalyserInstrumentBands = {
   kick: boolean | number;
   snare: boolean | number;
-  guitarLow: boolean | number;
-  guitarMid: boolean | number;
-  guitarHigh: boolean | number;
+  hihat: boolean | number;
+  bass: boolean | number;
+  melody: boolean | number;
+  presence: boolean | number;
 };
+
+/** Onset flags: 1 on the tick where the band energy rises sharply (a hit) */
+export type AudioAnalyserInstrumentHits = {
+  kickHit: boolean | number;
+  snareHit: boolean | number;
+  hihatHit: boolean | number;
+};
+
+export type AudioAnalyserInstruments = AudioAnalyserInstrumentBands & AudioAnalyserInstrumentHits;
+
+/** @deprecated use AudioAnalyserInstruments */
+export type AudioAnalyserDrums = AudioAnalyserInstruments;
 
 export type AudioAnalyserBeat = {
   eighth?: boolean | number;
@@ -46,10 +61,18 @@ export type AudioAnalyserBeat = {
 
 export type AudioAnalyserMetrics = AudioAnalyserRegions &
   AudioAnalyserBeat &
-  AudioAnalyserDrums & {
+  AudioAnalyserInstruments & {
     // Main volume
     volume?: number;
     bpm?: number;
+    /** Spectral centroid normalized 0–1 across the analyzed band (brightness) */
+    centroid?: number;
+    /** Spectral centroid in Hz */
+    centroidHz?: number;
+    /** Mean positive spectral change since the previous tick (transient energy) */
+    flux?: number;
+    /** Time-domain RMS energy 0–1 */
+    rms?: number;
   };
 
 export type AudioAnalyserMetricsKeys = keyof AudioAnalyserMetrics;
@@ -70,15 +93,18 @@ const regionRanges: ReplaceValues<AudioAnalyserRegions, [number, number]> = {
   hiHi: [75, 100],
 };
 
-const drumRanges: ReplaceValues<AudioAnalyserDrums, [number, number][]> = {
-  kick: [[60, 200]],
+// Instrument band homes in Hz. Multi-band instruments (snare: body + crack)
+// report the loudest band.
+const instrumentRanges: ReplaceValues<AudioAnalyserInstrumentBands, [number, number][]> = {
+  kick: [[40, 120]],
   snare: [
-    [800, 2500],
-    [3000, 6000],
+    [150, 250],
+    [2000, 5000],
   ],
-  guitarLow: [[0, 150]],
-  guitarMid: [[200, 300]],
-  guitarHigh: [[500, 100]],
+  hihat: [[8000, 16000]],
+  bass: [[60, 250]],
+  melody: [[250, 2000]],
+  presence: [[2000, 6000]],
 };
 
 export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
@@ -107,6 +133,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   private _mediaSource: MediaStreamAudioSourceNode;
   private _offBpmReading?: () => void;
   private _bpmExact: number = null; // Unrounded tempo, used for the beat grid
+  private _prevFrequencyData: number[] = [];
+  private _onsets: { [band in keyof AudioAnalyserInstrumentHits]?: OnsetDetector } = {};
   mediaStream: MediaStream; // Actual stream
   analyserNode: AnalyserNode;
   bpmAnalyzer: BpmAnalyzer;
@@ -131,6 +159,10 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   metrics: AudioAnalyserMetrics = {
     volume: 0,
     bpm: null,
+    centroid: 0,
+    centroidHz: 0,
+    flux: 0,
+    rms: 0,
     low: 0,
     mid: 0,
     high: 0,
@@ -144,9 +176,13 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     hiHi: 0,
     kick: 0,
     snare: 0,
-    guitarLow: 0,
-    guitarMid: 0,
-    guitarHigh: 0,
+    hihat: 0,
+    bass: 0,
+    melody: 0,
+    presence: 0,
+    kickHit: 0,
+    snareHit: 0,
+    hihatHit: 0,
   };
 
   async dispose() {
@@ -166,6 +202,14 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this._waveformBytes = new Uint8Array(this.binCount);
     this._frequencyBytes = new Uint8Array(this.binCount);
     this.waveformData = new Array(this.binCount).fill(0);
+    this._prevFrequencyData = new Array(this.binCount).fill(0);
+
+    const onset = this.options.advanced.onset;
+    this._onsets = {
+      kickHit: new OnsetDetector(onset),
+      snareHit: new OnsetDetector(onset),
+      hihatHit: new OnsetDetector(onset),
+    };
 
     this.initializeFrequencies(); // Determine the frequencies in HZ
 
@@ -319,6 +363,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       for (let i = 0; i < this._waveformBytes.length; i++)
         this.waveformData[i] = this._waveformBytes[i] / 255;
 
+      this.metrics.rms = rms(this.waveformData);
+
       return this.waveformData;
     } catch {}
   }
@@ -341,12 +387,25 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
       this.determineFrequencies();
 
-      this.drumDetection();
+      this.updateSpectralFeatures();
+
+      this.instrumentDetection();
 
       return this.frequency.data;
     } catch (E) {
       console.error(E);
     }
+  }
+
+  private updateSpectralFeatures() {
+    const nyquist = this.audioContext.sampleRate / 2;
+
+    this.metrics.centroidHz = spectralCentroid(this.frequency.data, this.frequency.list);
+    this.metrics.centroid = nyquist > 0 ? this.metrics.centroidHz / nyquist : 0;
+    this.metrics.flux = spectralFlux(this.frequency.data, this._prevFrequencyData);
+
+    for (let i = 0; i < this.frequency.data.length; i++)
+      this._prevFrequencyData[i] = this.frequency.data[i];
   }
 
   private determineFrequencies() {
@@ -356,15 +415,25 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       this.frequency.volume[this.frequency.list[i]] = this.frequency.data[i];
   }
 
-  private drumDetection() {
-    for (let [drum, ranges] of Object.entries(drumRanges)) {
+  private instrumentDetection() {
+    const now = performance.now();
+
+    for (let [instrument, ranges] of Object.entries(instrumentRanges)) {
       // A hit in any band counts: take the loudest band instead of last-wins
       let volume = 0;
       for (let range of ranges) {
         volume = Math.max(volume, this.getFrequencyVolume(range[0], range[1]));
       }
-      this.metrics[drum] = volume;
+      this.metrics[instrument] = volume;
     }
+
+    this.metrics.kickHit = this._onsets.kickHit.update(this.metrics.kick as number, now) ? 1 : 0;
+    this.metrics.snareHit = this._onsets.snareHit.update(this.metrics.snare as number, now)
+      ? 1
+      : 0;
+    this.metrics.hihatHit = this._onsets.hihatHit.update(this.metrics.hihat as number, now)
+      ? 1
+      : 0;
   }
 
   //#region Volume calculations

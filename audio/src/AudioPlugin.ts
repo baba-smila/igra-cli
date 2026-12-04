@@ -54,6 +54,23 @@ export class AudioPlugin extends Plugin<AudioAnalyser, AudioAnalysisOptions> {
           max: 1,
           step: 0.01,
         },
+        onset: {
+          sensitivity: {
+            min: 0,
+            max: 5,
+            step: 0.1,
+          },
+          refractoryMs: {
+            min: 0,
+            max: 1000,
+            step: 10,
+          },
+          minEnergy: {
+            min: 0,
+            max: 1,
+            step: 0.01,
+          },
+        },
       },
       mapping: {
         mode: {

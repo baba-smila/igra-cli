@@ -1,4 +1,5 @@
 import { PluginOptions } from '@igrajs/core/internal/types/plugins/index.js';
+import { OnsetDetectorOptions } from './features.js';
 
 export type AudioAnalyserOptions = PluginOptions & {
   frequency?: boolean;
@@ -20,6 +21,8 @@ export type AudioAnalyserOptions = PluginOptions & {
       algorithm?: 'amplitude' | 'average';
       threshold?: number;
     };
+    /** Tuning for the per-instrument hit (onset) detectors */
+    onset?: OnsetDetectorOptions;
     smoothingTimeConstant?: number;
   };
 };
@@ -45,5 +48,6 @@ export const AudioAnalyserOptions: AudioAnalyserOptions = {
       algorithm: 'amplitude',
       threshold: 0,
     },
+    onset: { ...OnsetDetectorOptions },
   },
 };
