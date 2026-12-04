@@ -10,11 +10,16 @@ export class AudioMapping {
   constructor(
     private analyser: AudioAnalyser,
     private map: { [key: number]: number[] },
-    private length: number,
+    private array: any[],
     private options: AudioMappingOptions,
   ) {
     this.options = _.cloneDeep(options);
+    this.length = array.length;
+    this.binCount = analyser.binCount;
   }
+
+  private length: number;
+  private binCount: number;
 
   validate(audio: AudioAnalyser, array: any[], options: AudioMappingOptions) {
     if (this.analyser != audio || !_.isEqual(options, this.options)) return false;
@@ -22,8 +27,22 @@ export class AudioMapping {
     return array.length === this.length;
   }
 
+  // Rebuilds the bin assignment when the analyser's bin layout or the
+  // mapped array's length changed since the map was computed.
+  private revalidate() {
+    if (this.binCount === this.analyser.binCount && this.length === this.array.length) return;
+
+    this.map = AudioMapping.buildMap(this.analyser, this.array, this.options);
+    this.length = this.array.length;
+    this.binCount = this.analyser.binCount;
+  }
+
   volume(index: number) {
+    this.revalidate();
+
     const indexes = this.map[index];
+
+    if (!indexes?.length) return 0;
 
     if (this.options.firstFrequencyOnly) {
       if (this.options.mode === 'waveform') return this.analyser.waveformData[indexes[0]];
@@ -47,30 +66,29 @@ export class AudioMapping {
       ? arrayOrLength
       : Array.from({ length: arrayOrLength }, (_, i) => ({ index: i }));
 
-    let map: Record<number, number[]>;
-
-    let values = analyser.frequency.list;
-
     // Defaults fill gaps only — user options win, caller's object stays untouched
     options = d(AudioMappingOptions, options);
 
-    // values = values.slice(10, values.length - 10); // Remove the first and last 10 frequencies
+    const map = AudioMapping.buildMap(analyser, array, options);
 
+    return new AudioMapping(analyser, map, array, options);
+  }
+
+  private static buildMap(
+    analyser: AudioAnalyser,
+    array: any[],
+    options: AudioMappingOptions,
+  ): Record<number, number[]> {
     switch (options.strategy) {
       case 'group':
-        map = AudioMapping.mapByGroup(analyser, array, options);
-        break;
+        return AudioMapping.mapByGroup(analyser, array, options);
       case 'normal':
-        map = indexArrayToArray(array, analyser.frequency.list, options.reverse);
-        break;
+        return indexArrayToArray(array, analyser.frequency.list, options.reverse);
       case 'shuffle':
-        map = shuffleObject(indexArrayToArray(array, analyser.frequency.list, false));
-        break;
+        return shuffleObject(indexArrayToArray(array, analyser.frequency.list, false));
       default:
         throw new Error('Invalid mapping strategy');
     }
-
-    return new AudioMapping(analyser, map, array.length, options);
   }
 
   private static mapByGroup<T extends HasIndex>(
