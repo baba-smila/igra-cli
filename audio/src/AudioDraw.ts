@@ -24,7 +24,8 @@ export class AudioDraw {
     p.beginShape(kind ?? undefined);
     for (let i = 0; i < audio.waveformData.length; i++) {
       const px = x + i * sliceWidth;
-      const py = (audio.waveformData[i] / 255.0) * height;
+      // waveformData is already normalized to 0–1
+      const py = audio.waveformData[i] * height;
       p.vertex(px, py);
     }
     p.endShape();
