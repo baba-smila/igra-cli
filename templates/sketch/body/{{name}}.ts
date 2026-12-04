@@ -3,88 +3,46 @@ import { sketch } from '@igrajs/core';
 import { VideoResource } from '@igrajs/core/resources/video/index.js';
 import type { SketchSettings } from '@igrajs/core/types/sketch/index.js';
 
-interface BodySketchSettings extends SketchSettings<
-  { body: BodyRecognitionPlugin },
-  { camera: VideoResource }
-> {
-  pointSize: number;
-}
-
-const settings: BodySketchSettings = {
+// Settings type the body plugin and the camera resource it reads from.
+const settings: SketchSettings<{ body: BodyRecognitionPlugin }, { camera: VideoResource }> = {
   name: '{{name}}',
   animate: true,
-  background: '#071018',
-  pointSize: 5,
+  background: '#111',
   resources: {
-    camera: {
-      source: 'camera',
-      resolution: '640x480',
-      mute: true,
-    },
+    camera: { source: 'camera' },
   },
   plugins: {
-    body: {
-      resource: 'camera',
-      segmentation: { enable: false },
-      poseDetection: {
-        enable: true,
-        fps: 12,
-        mediapipeTasks: { modelType: 'lite', numPoses: 1 },
-      },
-    },
+    // Pose detection is off by default, so enable it to receive landmarks.
+    body: { resource: 'camera', poseDetection: { enable: true } },
   },
 };
 
+// width and height are canvas dimensions; d2 draws to the canvas; body provides pose landmarks.
 export default sketch(
   settings,
-  ({ width, height, d2, settings: sketchSettings, body }) => {
+  ({ width, height, d2, body }) => {
+    // This function runs once per frame; scaleX and scaleY map camera coordinates to the canvas.
     return () => {
-      if (!d2 || !body) {
-        throw new Error('The body plugin or 2D canvas context is unavailable.');
-      }
+      if (!d2 || !body) throw new Error('Body plugin or 2D canvas context is unavailable.');
 
-      d2.fillStyle = '#071018';
-      d2.fillRect(0, 0, width, height);
-      d2.fillStyle = '#d7f6ed';
-      d2.font = '14px monospace';
-      d2.textAlign = 'center';
-      d2.fillText('BODY / POSE LANDMARKS', width / 2, 32);
-
-      const observers = body.getObservers();
-      const videoWidth = body.video.width || 640;
-      const videoHeight = body.video.height || 480;
+      const videoWidth = body.video.width || width;
+      const videoHeight = body.video.height || height;
       const scaleX = width / videoWidth;
       const scaleY = height / videoHeight;
 
-      if (observers.length === 0) {
-        d2.fillStyle = '#91a5a8';
-        d2.font = '12px monospace';
-        d2.fillText('Allow camera access and step into view', width / 2, height / 2);
-        return;
-      }
-
+      d2.fillStyle = '#111';
+      d2.fillRect(0, 0, width, height);
       d2.fillStyle = '#48e4c2';
-      for (const observer of observers) {
+
+      for (const observer of body.getObservers()) {
         for (const keypoint of observer.keypoints) {
-          if ((keypoint.score ?? 1) < 0.35) continue;
           d2.beginPath();
-          d2.arc(
-            keypoint.x * scaleX,
-            keypoint.y * scaleY,
-            sketchSettings.pointSize,
-            0,
-            Math.PI * 2,
-          );
+          d2.arc(keypoint.x * scaleX, keypoint.y * scaleY, 4, 0, Math.PI * 2);
           d2.fill();
         }
       }
     };
   },
-  {
-    plugins: { body: BodyRecognitionPlugin },
-    resources: { camera: VideoResource },
-    bindings: {
-      pointSize: { min: 1, max: 14, step: 1 },
-    },
-  },
+  // Register the plugin and resource classes used by the settings above.
+  { plugins: { body: BodyRecognitionPlugin }, resources: { camera: VideoResource } },
 );

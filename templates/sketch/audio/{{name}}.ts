@@ -3,86 +3,36 @@ import { sketch } from '@igrajs/core';
 import { AudioResource } from '@igrajs/core/resources/audio/index.js';
 import type { SketchSettings } from '@igrajs/core/types/sketch/index.js';
 
-interface AudioSketchSettings extends SketchSettings<
-  { audio: AudioPlugin },
-  { audio: AudioResource }
-> {
-  sensitivity: number;
-}
-
-const settings: AudioSketchSettings = {
+// Settings type the audio plugin and the microphone resource used by it.
+const settings: SketchSettings<{ audio: AudioPlugin }, { audio: AudioResource }> = {
   name: '{{name}}',
   animate: true,
-  background: '#080814',
-  sensitivity: 1,
+  background: '#111',
   resources: {
-    audio: {
-      source: 'microphone',
-      sampleRate: 48000,
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-    },
+    audio: { source: 'microphone' },
   },
   plugins: {
-    audio: {
-      resource: 'audio',
-      interval: 33,
-      bpm: false,
-    },
+    audio: { resource: 'audio' },
   },
 };
 
+// width and height are canvas dimensions; d2 draws to the canvas; audio exposes microphone metrics.
 export default sketch(
   settings,
-  ({ width, height, d2, settings: sketchSettings, audio }) => {
+  ({ width, height, d2, audio }) => {
+    // This function runs once per frame; level is the current audio loudness (RMS).
     return () => {
-      if (!d2 || !audio) {
-        throw new Error('The audio plugin or 2D canvas context is unavailable.');
-      }
+      if (!d2 || !audio) throw new Error('Audio plugin or 2D canvas context is unavailable.');
 
-      const { low = 0, mid = 0, high = 0 } = audio.metrics;
-      const sensitivity = sketchSettings.sensitivity;
-      const levels = [low, mid, high].map((level) =>
-        Math.max(0, Math.min(1, Number(level) * sensitivity)),
-      );
+      const level = Number(audio.metrics.rms ?? 0);
 
-      d2.fillStyle = '#080814';
+      d2.fillStyle = '#111';
       d2.fillRect(0, 0, width, height);
-      d2.save();
-      d2.translate(width / 2, height / 2);
-      d2.lineWidth = 2;
-
-      levels.forEach((level, index) => {
-        const radius = Math.min(width, height) * (0.12 + level * 0.25);
-        d2.beginPath();
-        d2.arc(0, 0, radius + index * 24, 0, Math.PI * 2);
-        d2.strokeStyle = ['#ff4f87', '#8e7bff', '#45e0d0'][index];
-        d2.globalAlpha = 0.45 + level * 0.55;
-        d2.stroke();
-      });
-
-      d2.globalAlpha = 1;
       d2.fillStyle = '#fff';
-      d2.font = '14px monospace';
       d2.textAlign = 'center';
-      d2.fillText('AUDIO / MICROPHONE', 0, Math.min(height * 0.38, 220));
-      d2.fillStyle = '#a9a7c7';
-      d2.font = '12px monospace';
-      d2.fillText('Allow microphone access to drive the rings', 0, Math.min(height * 0.38, 244));
-      d2.fillText(
-        `LOW ${levels[0].toFixed(2)}  MID ${levels[1].toFixed(2)}  HIGH ${levels[2].toFixed(2)}`,
-        0,
-        height * 0.38,
-      );
-      d2.restore();
+      d2.fillText(`Audio level: ${level.toFixed(2)}`, width / 2, height / 2);
     };
   },
-  {
-    plugins: { audio: AudioPlugin },
-    resources: { audio: AudioResource },
-    bindings: {
-      sensitivity: { min: 0.1, max: 3, step: 0.1 },
-    },
-  },
+  // Register the plugin and resource classes used by the settings above.
+  { plugins: { audio: AudioPlugin }, resources: { audio: AudioResource } },
 );

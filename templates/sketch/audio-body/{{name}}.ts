@@ -5,118 +5,55 @@ import { AudioResource } from '@igrajs/core/resources/audio/index.js';
 import { VideoResource } from '@igrajs/core/resources/video/index.js';
 import type { SketchSettings } from '@igrajs/core/types/sketch/index.js';
 
-interface AudioBodySketchSettings extends SketchSettings<
+// Settings type both plugins and the microphone and camera resources they use.
+const settings: SketchSettings<
   { audio: AudioPlugin; body: BodyRecognitionPlugin },
   { audio: AudioResource; camera: VideoResource }
-> {
-  sensitivity: number;
-}
-
-const settings: AudioBodySketchSettings = {
+> = {
   name: '{{name}}',
   animate: true,
-  background: '#080814',
-  sensitivity: 1,
+  background: '#111',
   resources: {
-    audio: {
-      source: 'microphone',
-      sampleRate: 48000,
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-    },
-    camera: {
-      source: 'camera',
-      resolution: '640x480',
-      mute: true,
-    },
+    audio: { source: 'microphone' },
+    camera: { source: 'camera' },
   },
   plugins: {
-    audio: {
-      resource: 'audio',
-      interval: 33,
-      bpm: false,
-    },
-    body: {
-      resource: 'camera',
-      segmentation: { enable: false },
-      poseDetection: {
-        enable: true,
-        fps: 12,
-        mediapipeTasks: { modelType: 'lite', numPoses: 1 },
-      },
-    },
+    audio: { resource: 'audio' },
+    // Pose detection is off by default, so enable it to receive landmarks.
+    body: { resource: 'camera', poseDetection: { enable: true } },
   },
 };
 
+// width and height are canvas dimensions; d2 draws to the canvas; audio and body expose plugin data.
 export default sketch(
   settings,
-  ({ width, height, d2, settings: sketchSettings, audio, body }) => {
+  ({ width, height, d2, audio, body }) => {
+    // This function runs once per frame; level controls the size of each pose landmark.
     return () => {
-      if (!d2 || !audio || !body) {
-        throw new Error('A plugin or 2D canvas context is unavailable.');
-      }
+      if (!d2 || !audio || !body) throw new Error('A plugin or 2D canvas context is unavailable.');
 
-      const rms = Math.max(
-        0,
-        Math.min(1, Number(audio.metrics.rms ?? 0) * sketchSettings.sensitivity),
-      );
-
-      d2.fillStyle = '#080814';
-      d2.fillRect(0, 0, width, height);
-
-      const observers = body.getObservers();
-      const videoWidth = body.video.width || 640;
-      const videoHeight = body.video.height || 480;
+      const level = Number(audio.metrics.rms ?? 0);
+      const videoWidth = body.video.width || width;
+      const videoHeight = body.video.height || height;
       const scaleX = width / videoWidth;
       const scaleY = height / videoHeight;
-      const centerX = width / 2;
-      const centerY = height / 2;
 
-      d2.lineWidth = 2;
-      d2.strokeStyle = `rgba(111, 130, 255, ${0.35 + rms * 0.65})`;
-      d2.beginPath();
-      d2.arc(centerX, centerY, Math.min(width, height) * (0.1 + rms * 0.12), 0, Math.PI * 2);
-      d2.stroke();
+      d2.fillStyle = '#111';
+      d2.fillRect(0, 0, width, height);
+      d2.fillStyle = '#48e4c2';
 
-      d2.fillStyle = '#55e6cf';
-      for (const observer of observers) {
+      for (const observer of body.getObservers()) {
         for (const keypoint of observer.keypoints) {
-          if ((keypoint.score ?? 1) < 0.35) continue;
-          const x = keypoint.x * scaleX;
-          const y = keypoint.y * scaleY;
           d2.beginPath();
-          d2.arc(x, y, 3 + rms * 8, 0, Math.PI * 2);
+          d2.arc(keypoint.x * scaleX, keypoint.y * scaleY, 2 + level * 8, 0, Math.PI * 2);
           d2.fill();
         }
       }
-
-      d2.fillStyle = '#fff';
-      d2.font = '14px monospace';
-      d2.textAlign = 'center';
-      d2.fillText('AUDIO + BODY', centerX, 32);
-      d2.fillStyle = '#a9a7c7';
-      d2.font = '12px monospace';
-      d2.fillText(
-        observers.length
-          ? `RMS ${rms.toFixed(2)}`
-          : 'Allow microphone and camera access; step into view',
-        centerX,
-        height - 24,
-      );
     };
   },
+  // Register the plugin and resource classes used by the settings above.
   {
-    plugins: {
-      audio: AudioPlugin,
-      body: BodyRecognitionPlugin,
-    },
-    resources: {
-      audio: AudioResource,
-      camera: VideoResource,
-    },
-    bindings: {
-      sensitivity: { min: 0.1, max: 3, step: 0.1 },
-    },
+    plugins: { audio: AudioPlugin, body: BodyRecognitionPlugin },
+    resources: { audio: AudioResource, camera: VideoResource },
   },
 );
