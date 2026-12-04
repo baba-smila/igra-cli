@@ -3,6 +3,7 @@ import { AudioAnalyser } from '../analyser/index.js';
 import _ from 'lodash';
 import { distinct, indexArrayToArray } from '@igrajs/core/array.js';
 import { HasIndex } from '@igrajs/core/types/index.js';
+import { d } from '@igrajs/core/defaults.js';
 import { AudioMappingOptions } from './AudioMapping.options.js';
 
 export class AudioMapping {
@@ -50,7 +51,8 @@ export class AudioMapping {
 
     let values = analyser.frequency.list;
 
-    options = _.merge(options, AudioMappingOptions);
+    // Defaults fill gaps only — user options win, caller's object stays untouched
+    options = d(AudioMappingOptions, options);
 
     // values = values.slice(10, values.length - 10); // Remove the first and last 10 frequencies
 
