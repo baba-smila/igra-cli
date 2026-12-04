@@ -20,13 +20,11 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    
     "./*/index": "./src/*/index.ts",
     "./*.js": "./src/*.ts",
     "./*": "./src/*.ts"
   },
   "imports": {
-    
     "#*/index": "./src/*/index.ts",
     "#*.js": "./src/*.ts",
     "#*": "./src/*.ts"
@@ -45,7 +43,7 @@
   "dependencies": {
     "@igrajs/core": "workspace:*",
     "lodash": "^4.17.23",
-    "rxjs": "^7.8.2",
-    "web-audio-beat-detector": "^8.2.34"
+    "realtime-bpm-analyzer": "^6.3.1",
+    "rxjs": "^7.8.2"
   }
 }

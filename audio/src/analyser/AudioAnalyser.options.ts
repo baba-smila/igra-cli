@@ -3,8 +3,9 @@ import { PluginOptions } from '@igrajs/core/internal/types/plugins/index.js';
 export type AudioAnalyserOptions = PluginOptions & {
   frequency?: boolean;
   waveform?: boolean;
+  /** Enable realtime BPM detection (AudioWorklet-based) */
+  bpm?: boolean;
   interval?: number;
-  detectBPMInterval?: number;
   binCount?: number;
   advanced?: {
     decibel?: {
@@ -27,8 +28,8 @@ export const AudioAnalyserOptions: AudioAnalyserOptions = {
   ...PluginOptions,
   frequency: true,
   waveform: true,
+  bpm: true,
   interval: 50,
-  detectBPMInterval: 30000,
   binCount: 2048,
   advanced: {
     smoothingTimeConstant: 0.8,

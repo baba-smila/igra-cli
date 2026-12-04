@@ -5,11 +5,11 @@ import { AudioMapping, AudioMappingOptions } from '../mapping/index.js';
 import { AudioResourceInstance } from '@igrajs/core/resources/index.js';
 import _ from 'lodash';
 import { ReplaceValues } from '@igrajs/core/types/utils.js';
-import { analyze } from 'web-audio-beat-detector';
 import { HasIndex } from '@igrajs/core/types/index.js';
 import { PluginAPI } from '@igrajs/core/internal/types/plugins/Plugin.js';
 import '@igrajs/core/extensions/index.js';
 import { contrast } from '@igrajs/core/array.js';
+import { createRealtimeBpmAnalyzer, type BpmAnalyzer } from 'realtime-bpm-analyzer';
 
 export type AudioAnalyserRegions = {
   all?: number;
@@ -100,16 +100,16 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   }
 
   private _interval: any;
-  private _bufferResetInterval: any;
   private _sixteenthCount: number = 0;
   private _disposeResource: () => void;
   private _waveformBytes: Uint8Array<ArrayBuffer>;
   private _frequencyBytes: Uint8Array<ArrayBuffer>;
-  buffer: AudioBuffer;
+  private _mediaSource: MediaStreamAudioSourceNode;
+  private _offBpmReading?: () => void;
+  private _bpmExact: number = null; // Unrounded tempo, used for the beat grid
   mediaStream: MediaStream; // Actual stream
-  mediaRecorder: MediaRecorder; // For BPM Analysis
   analyserNode: AnalyserNode;
-  bpmAnalyser: any;
+  bpmAnalyzer: BpmAnalyzer;
   audioContext: AudioContext;
   options: AudioAnalyserOptions;
   mappingOptions: AudioMappingOptions;
@@ -150,11 +150,11 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   };
 
   async dispose() {
-    this.mediaRecorder.stop();
-    this._disposeResource?.();
+    this._offBpmReading?.();
+    this.bpmAnalyzer?.stop();
     clearInterval(this._interval);
-    clearInterval(this._bufferResetInterval);
     clearTimeout(this._beatTimeout);
+    this._disposeResource?.();
   }
 
   async init() {
@@ -168,7 +168,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this.waveformData = new Array(this.binCount).fill(0);
 
     this.initializeFrequencies(); // Determine the frequencies in HZ
-    this.initBufferAnalysis(); // Initialize the buffer for the BPM analysis, etc
+
+    if (this.options.bpm) await this.initBpmAnalysis();
 
     // Start the interval to update the analyser
     this._interval = setInterval(async () => {
@@ -178,48 +179,27 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     this.beat();
   }
 
-  private initBufferAnalysis() {
-    this.mediaRecorder = new MediaRecorder(this.mediaStream);
-    this.mediaRecorder.ondataavailable = async (e) => {
-      if (!e?.data?.size) return;
-
-      this.buffer = await this.convertBlobToAudioBuffer(e.data);
-      await this.analyseBuffer();
-    };
-
-    this._bufferResetInterval = setInterval(() => {
-      this.mediaRecorder.stop();
-      this.mediaRecorder.start();
-    }, this.options.detectBPMInterval);
-
-    this.mediaRecorder.start();
-
-    // First one is after 10 seconds - the rest, defined in the options
-    setTimeout(() => {
-      this.mediaRecorder.stop();
-      this.mediaRecorder.start();
-    }, 10000);
-  }
-
-  private async convertBlobToAudioBuffer(blob) {
-    return new Promise<AudioBuffer>((resolve) => {
-      let fileReader = new FileReader();
-
-      fileReader.onloadend = () => {
-        const arrayBuffer = fileReader.result;
-        const audioBuffer = this.audioContext.decodeAudioData(arrayBuffer as ArrayBuffer);
-
-        resolve(audioBuffer);
-      };
-
-      fileReader.readAsArrayBuffer(blob);
-    });
-  }
-
-  async analyseBuffer() {
+  private async initBpmAnalysis() {
     try {
-      this.metrics.bpm = Math.round(await analyze(this.buffer));
-    } catch {}
+      // liveInput makes the analyzer follow the track's real-time clock so
+      // dropped audio reads as silence instead of inflating the tempo
+      const [track] = this.mediaStream.getAudioTracks();
+
+      this.bpmAnalyzer = await createRealtimeBpmAnalyzer(this.audioContext, {
+        liveInput: track,
+      });
+
+      // The analyzer taps the same source as the AnalyserNode chain
+      this._mediaSource.connect(this.bpmAnalyzer.input);
+
+      this._offBpmReading = this.bpmAnalyzer.on('reading', (reading) => {
+        this.metrics.bpm = reading.bpm;
+        this._bpmExact = reading.bpmExact;
+      });
+    } catch (error) {
+      // BPM is optional — the metrics engine keeps working without it
+      console.error('[igrajs/audio] BPM analysis unavailable:', error);
+    }
   }
 
   private _beatTimeout: any;
@@ -267,6 +247,8 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
 
     const mediaSource = this.audioContext.createMediaStreamSource(this.mediaStream);
     const analyserNode = this.audioContext.createAnalyser();
+
+    this._mediaSource = mediaSource;
 
     analyserNode.smoothingTimeConstant = smoothingTimeConstant;
     analyserNode.fftSize = binCount * 2;

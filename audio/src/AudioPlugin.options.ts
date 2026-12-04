@@ -26,10 +26,6 @@ export const AudioAnalysisPluginOptionsPaths: SketchPaths<AudioAnalysisOptions> 
     interval: {
       max: 1000,
     },
-    detectBPMInterval: {
-      min: 1000,
-      max: 10000,
-    },
     advanced: {
       smoothingTimeConstant: {
         min: 0,
