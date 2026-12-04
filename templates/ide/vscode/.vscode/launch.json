@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Open Chrome (dev mode)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:1337",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Run development mode",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run dev",
+      "serverReadyAction": {
+        "pattern": "(http://localhost:\\d+)",
+        "uriFormat": "%s",
+        "action": "debugWithChrome",
+        "webRoot": "${workspaceFolder}"
+      }
+    },
+    {
+      "name": "Run project",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run run"
+    },
+    {
+      "name": "Build project",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "npm run build"
+    }
+  ]
+}
