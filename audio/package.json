@@ -18,21 +18,34 @@
     "vj",
     "projection mapping"
   ],
+  "exports": {
+    ".": "./src/index.ts",
+    
+    "./*/index": "./src/*/index.ts",
+    "./*.js": "./src/*.ts",
+    "./*": "./src/*.ts"
+  },
+  "imports": {
+    
+    "#*/index": "./src/*/index.ts",
+    "#*.js": "./src/*.ts",
+    "#*": "./src/*.ts"
+  },
   "main": "dist/audio/src/index.js",
   "types": "dist/audio/src/index.d.ts",
   "scripts": {
-    "build": "npm run clean && tsc && tsc-alias",
-    "clean": "rimraf dist",
-    "reinstall": "rimraf node_modules && npm install"
+    "build": "swc ./src -d ./dist",
+    "rebuild": "pnpm run clean && pnpm run build",
+    "watch": "tsc -w",
+    "purge": "pnpm run clean && pnpm run rm_modules",
+    "clean": "pnpm rimraf dist",
+    "rm_modules": "pnpm rimraf node_modules pnpm-lock.yaml",
+    "reinstall": "pnpm run rm_modules && pnpm i"
   },
   "dependencies": {
-    "@igrajs/core": "file:../core",
+    "@igrajs/core": "workspace:*",
     "lodash": "^4.17.23",
     "rxjs": "^7.8.2",
     "web-audio-beat-detector": "^8.2.34"
-  },
-  "devDependencies": {
-    "tsc-alias": "^1.8.16",
-    "typescript": "^6.0.3"
   }
 }

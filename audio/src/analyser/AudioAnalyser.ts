@@ -297,7 +297,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       const waveform = new Uint8Array(new ArrayBuffer(this.binCount));
 
       // Get the waveform data
-      this.analyserNode.getByteTimeDomainData(waveform as Uint8Array<ArrayBuffer>);
+      this.analyserNode.getByteTimeDomainData(waveform);
 
       // convert this uint8 array to a normal array
       this.waveformData = Array.from(waveform).map((val) => val / 255);
@@ -312,7 +312,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       const frequencyData = new Uint8Array(new ArrayBuffer(this.binCount));
 
       // Get the frequency data
-      this.analyserNode.getByteFrequencyData(frequencyData as Uint8Array<ArrayBuffer>);
+      this.analyserNode.getByteFrequencyData(frequencyData);
 
       // convert this uint8 array to a normal array
       this.frequency.data = Array.from(frequencyData).map((val) => val / 255);
