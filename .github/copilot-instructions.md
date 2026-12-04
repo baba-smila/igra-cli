@@ -41,6 +41,8 @@ Per-package build:
 
 ## Key Patterns to Preserve
 
+IGRA targets desktop computers only. Do not design, adapt, or test the UI for mobile devices.
+
 1. **ESM everywhere** — `"type": "module"`, `.js` suffixes on relative imports, barrel `index.ts` per folder.
 2. **Globals** — `ASSETS` / `CONFIG` / `DEFAULTS` injected via Vite `define`; typed in [core/src/global.ts](../core/src/global.ts). Reference, never import.
 3. **Node/browser boundary** — `core/src/execute/` + `core/src/cli/` are Node-side; `core/src/runtime/`, `art/`, `math/` are browser-side.
