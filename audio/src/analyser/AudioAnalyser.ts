@@ -202,32 +202,60 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     }
   }
 
+  //#region Beat scheduling
   private _beatTimeout: any;
-  private beat() {
-    if (this.metrics.bpm) {
-      const quarterLength = 60000 / this.metrics.bpm;
-      const sixteenthLength = quarterLength / 4;
-      this._sixteenthCount += 1;
-      if (this._sixteenthCount % 2 == 0) this.metrics.eighth = 1;
-      else this.metrics.eighth = 0;
-      if (this._sixteenthCount % 4 == 0) this.metrics.quarter = 1;
-      else this.metrics.quarter = 0;
-      if (this._sixteenthCount % 8 == 0) this.metrics.half = 1;
-      else this.metrics.half = 0;
-      if (this._sixteenthCount % 16 == 0) this.metrics.whole = 1;
-      else this.metrics.whole = 0;
-      if (this._sixteenthCount % 32 == 0) this.metrics.double = 1;
-      else this.metrics.double = 0;
-      if (this._sixteenthCount % 64 == 0) this.metrics.quadruple = 1;
-      else this.metrics.quadruple = 0;
-      if (this._sixteenthCount == 64) {
-        this.metrics.octuple = 1;
-        this._sixteenthCount = 0;
-      } else this.metrics.octuple = 0;
+  private _beatAnchor: number = null; // Grid origin (performance.now() ms)
+  private _beatBpm: number = null; // Tempo the grid is currently anchored at
 
-      this._beatTimeout = setTimeout(() => this.beat(), sixteenthLength);
-    } else this._beatTimeout = setTimeout(() => this.beat(), 500);
+  /**
+   * Metronome-style beat flags driven by an absolute-time grid: each tick is
+   * scheduled against `anchor + count * sixteenthLength`, so setTimeout
+   * latency never accumulates as drift. The grid re-anchors whenever the
+   * detected tempo changes. Subdivisions are sixteenth-based: eighth (2),
+   * quarter (4), half (8), whole (16), double (32), quadruple (64),
+   * octuple (128).
+   */
+  private beat() {
+    const bpm = this._bpmExact || this.metrics.bpm;
+
+    if (!bpm) {
+      this._beatTimeout = setTimeout(() => this.beat(), 500);
+      return;
+    }
+
+    const sixteenthLength = 60000 / bpm / 4;
+
+    if (bpm !== this._beatBpm) {
+      // Tempo changed — re-anchor the grid so the tick executing right now
+      // is slot 1 (anchor + 1 * sixteenthLength == now)
+      this._beatBpm = bpm;
+      this._beatAnchor = performance.now() - sixteenthLength;
+      this._sixteenthCount = 0;
+    }
+
+    this._sixteenthCount += 1;
+
+    // Rebase at the full cycle so the counter never grows unbounded while
+    // the grid origin stays mathematically identical
+    if (this._sixteenthCount === 128) {
+      this._beatAnchor += 128 * sixteenthLength;
+      this._sixteenthCount = 0;
+    }
+
+    const count = this._sixteenthCount;
+    this.metrics.eighth = count % 2 == 0 ? 1 : 0;
+    this.metrics.quarter = count % 4 == 0 ? 1 : 0;
+    this.metrics.half = count % 8 == 0 ? 1 : 0;
+    this.metrics.whole = count % 16 == 0 ? 1 : 0;
+    this.metrics.double = count % 32 == 0 ? 1 : 0;
+    this.metrics.quadruple = count % 64 == 0 ? 1 : 0;
+    this.metrics.octuple = count == 0 ? 1 : 0;
+
+    // Absolute-time scheduling: delay to the next grid slot, not a fixed step
+    const next = this._beatAnchor + (this._sixteenthCount + 1) * sixteenthLength;
+    this._beatTimeout = setTimeout(() => this.beat(), Math.max(0, next - performance.now()));
   }
+  //#endregion
 
   private initializeFrequencies() {
     this.frequency.list = new Array(this.binCount)
