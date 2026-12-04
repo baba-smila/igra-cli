@@ -1,0 +1,7 @@
+{
+  "label": "Body presence",
+  "description": "A camera-based pose sketch using @igrajs/body.",
+  "dependencies": {
+    "@igrajs/body": "^{{coreVersion}}"
+  }
+}

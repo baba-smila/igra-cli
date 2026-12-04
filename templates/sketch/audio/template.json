@@ -1,0 +1,7 @@
+{
+  "label": "Audio reactive",
+  "description": "A microphone-reactive canvas sketch using @igrajs/audio.",
+  "dependencies": {
+    "@igrajs/audio": "^{{coreVersion}}"
+  }
+}

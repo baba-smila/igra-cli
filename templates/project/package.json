@@ -1,0 +1,13 @@
+{
+  "name": "{{projectName}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "igra dev",
+    "run": "igra run",
+    "build": "igra build"
+  },
+  "dependencies": {
+    "@igrajs/core": "^{{coreVersion}}"
+  }
+}
