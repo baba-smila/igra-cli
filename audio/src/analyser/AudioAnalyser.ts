@@ -336,18 +336,22 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
   }
 
   private determineFrequencies() {
+    // Keys must match frequency.list exactly — getFrequencyVolume and
+    // AudioDraw.spectrum read volume by list values.
     this.frequency.volume = this.frequency.data.reduce((acc, vol, i) => {
-      const frequency = (i * this.audioContext.sampleRate) / this.analyserNode.fftSize;
-      acc[Math.floor(frequency)] = vol;
+      acc[this.frequency.list[i]] = vol;
       return acc;
     }, {});
   }
 
   private drumDetection() {
     for (let [drum, ranges] of Object.entries(drumRanges)) {
+      // A hit in any band counts: take the loudest band instead of last-wins
+      let volume = 0;
       for (let range of ranges) {
-        this.metrics[drum] = this.getFrequencyVolume(range[0], range[1]);
+        volume = Math.max(volume, this.getFrequencyVolume(range[0], range[1]));
       }
+      this.metrics[drum] = volume;
     }
   }
 
@@ -366,6 +370,9 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       volume: { threshold, algorithm },
     } = this.options.advanced;
     const frequencies = this.frequency.data.slice(start, end);
+
+    if (!frequencies.length) return 0;
+
     let volume: number;
 
     if (algorithm == 'amplitude') {
@@ -393,7 +400,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
     if (!end) return this.frequency.volume[start];
 
     end = this._closestFreqCache[end] ??= this.frequency.list.reduce((prev, curr) =>
-      Math.abs(curr - start) < Math.abs(prev - start) ? curr : prev,
+      Math.abs(curr - end) < Math.abs(prev - end) ? curr : prev,
     );
 
     const startIndex = this.frequency.list.indexOf(start);
@@ -415,7 +422,7 @@ export class AudioAnalyser implements PluginAPI<AudioAnalyserOptions> {
       if (waveform) this.updateWaveform();
       if (frequency) this.updateFrequency();
 
-      // this.onUpdated.next();
+      this.onUpdated.next();
     } finally {
       this._updating = false;
     }
