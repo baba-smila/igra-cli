@@ -1,0 +1,16 @@
+packages:
+  - "core"
+  - "audio"
+  - "body"
+  - "sketches"
+  - "create-igra"
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  core-js: true
+  esbuild: true
+  tree-sitter: true
+  tree-sitter-javascript: true
+  tree-sitter-typescript: true
+overrides:
+  '@igrajs/core': link:core
