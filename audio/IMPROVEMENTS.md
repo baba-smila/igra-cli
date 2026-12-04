@@ -1,37 +1,37 @@
-# @igrajs/audio — Improvement List
+﻿# @igrajs/audio — Improvement List
 
-Findings from a full architecture pass (2026-10-24). Verified against source. Tags: severity 🔴 high / 🟡 medium / 🟢 low · effort **S** <1h, **M** hours, **L** days.
+Original findings from the 2026-10-24 architecture pass; overhauled 2026-12-04 — most items below were fixed in the analysis-overhaul commit series (see `git log --grep=audio`). Tags: severity 🔴 high / 🟡 medium / 🟢 low · effort **S** <1h, **M** hours, **L** days.
 
-## 🐛 Bugs
+## ✅ Resolved (2026-12-04 overhaul)
 
-| # | Item | Location | Sev | Effort |
-| --- | --- | --- | --- | --- |
-| 1 | **Inverted `guitarHigh` frequency range** — `guitarHigh: [[500, 100]]` has start > end, so the range matches nothing and the drum metric always reads 0. Almost certainly meant `[5000, 10000]` | [src/analyser/AudioAnalyser.ts:81](src/analyser/AudioAnalyser.ts#L81) | 🔴 | S |
-| 2 | **`onUpdated` never fires** — public RxJS `Subject<void>` is advertised but the only `.next()` call is commented out (line 418). Consumers subscribing to it wait forever. Either emit in `update()` or delete the field | [src/analyser/AudioAnalyser.ts:124](src/analyser/AudioAnalyser.ts#L124), [:418](src/analyser/AudioAnalyser.ts#L418) | 🟡 | S |
-| 3 | **`value.map()` on a raw number** — works only because core's prototype extensions happen to be loaded first; breaks silently (NaN) or loudly (TypeError) if load order changes or value isn't a finite number. Import a real `map`/`lerp` helper from core math instead | [src/AudioResponse.ts:31](src/AudioResponse.ts#L31) | 🟡 | S |
-| 4 | **`convertBlobToAudioBuffer()`** resolves implicitly without error handling — a failed decode rejects unhandled during BPM capture | [src/analyser/AudioAnalyser.ts](src/analyser/AudioAnalyser.ts) | 🟡 | S |
-| 5 | **Dispose-order hazard** — `AudioAnalyser` holds `_disposeResource` separately from media-recorder cleanup; if the resource is disposed elsewhere first, the recorder/intervals can leak | [src/analyser/AudioAnalyser.ts](src/analyser/AudioAnalyser.ts) | 🟡 | M |
+| Item | Resolution |
+| --- | --- |
+| Inverted `guitarHigh` range; drums always 0/NaN | Instrument model replaced entirely: `kick/snare/hihat/bass/melody/presence` bands + `kickHit/snareHit/hihatHit` onset flags |
+| `getFrequencyVolume` end-bin resolved against start (empty slice → NaN) | Fixed; empty slices guard to 0; covered by regression tests |
+| `frequency.volume` keyed by floored Hz while `frequency.list` holds floats | Keys now match `frequency.list` exactly |
+| Multi-range drums last-wins | Loudest band wins |
+| `onUpdated` never fired | Emits after every `update()` tick |
+| `AudioResponse` relied on `Number.prototype.map` extension | Uses core `mapRange` directly; non-finite values guarded |
+| `AudioDraw.waveform` double-normalized (`/255` on 0–1 data) | Fixed; `waveform` is now `static` like `spectrum` |
+| `AudioMapping` defaults overwrote user options and mutated the caller (`_.merge(options, defaults)`) | `d()` merge — user wins, caller untouched; regression-tested |
+| Manual `validate()` requirement / stale mappings | `volume()` auto-revalidates on bin-layout or array-length change |
+| MediaRecorder + `web-audio-beat-detector` BPM pipeline (10s+ lag, unhandled decode rejections, dispose hazards) | Replaced with `realtime-bpm-analyzer` v6 AudioWorklet streaming (`liveInput` clock correction); clean disposal |
+| `beat()` setTimeout drift + 64-reset making octuple == quadruple | Absolute-time beat grid (anchor + count × sixteenth), re-anchors on tempo change, true 128-sixteenth cycle |
+| Per-tick allocations (`Uint8Array` + `Array.from().map()` + volume-object rebuild) | Buffers preallocated in `init()`, all updates in place |
+| No tests | `vitest` suite (`pnpm test`): DSP features, onset detector, bin lookup, mapping strategies |
+| *(core)* `mapRange` clamp broke descending output ranges | Fixed in `core/src/math/range.ts`; found by the mapping tests |
 
-## 🏛️ Architecture
+Also added: spectral features (`centroid`/`centroidHz`/`flux`/`rms`) via pure helpers in [src/analyser/features.ts](src/analyser/features.ts).
+
+**Breaking changes shipped:** `metrics.guitarLow/Mid/High` removed (were dead); `detectBPMInterval` option removed (`bpm: boolean` added); `AudioDraw.waveform` is static now. No sketch consumed any of these.
+
+## 📋 Remaining
 
 | # | Item | Sev | Effort |
 | --- | --- | --- | --- |
-| 1 | **Inconsistent update contract vs. `@igrajs/body`** — audio uses a manual `setInterval` in `init()`; body uses core's `Renderer` base class with auto-interval `render()`. Consumers can't tell when data refreshes without reading source. Standardize on `Renderer` (recommended) or define an explicit `Updatable` contract in core | 🟡 | M |
-| 2 | **Monolithic `AudioAnalyser`** — node chain setup, waveform/frequency extraction, region metrics, drum detection, BPM capture/scheduling, and disposal all in one class. Split BPM into its own module (mirrors body's PoseDetection/BodySegmentation split) | 🟡 | M |
-| 3 | **`beat()` magic numbers** — 7 subdivision levels with hardcoded multiples and an unexplained 64-reset on octuple; no comment on timing accuracy vs. interval drift | 🟢 | S |
-| 4 | **`AudioMapping` cache validity is manual** — callers must know to call `validate()`; a stale mapping after `binCount` change silently reads wrong bins | 🟢 | S |
-
-## 🔧 DX & Tooling
-
-| # | Item | Sev | Effort |
-| --- | --- | --- | --- |
-| 1 | **No tests** — drum ranges, mapping strategies, and metric math are exactly the kind of pure logic that's cheap to test | 🟡 | M |
-| 2 | **Types scattered** — metric/option types live inside `.options.ts` and class files; consider `AudioAnalysis.types.ts` for the metrics model (body does this with `Observer`) | 🟢 | S |
-| 3 | **Naming** — `AudioPlugin.ts` vs body's `BodyRecognition.plugin.ts`: pick one convention across plugins | 🟢 | S |
-| 4 | **Undocumented perf caching** — closest-frequency cache for drum detection is a deliberate optimization; add a comment or it will look accidental | 🟢 | S |
-
-## Priority shortlist
-
-1. Fix `guitarHigh` range (Bug-1) — one-line fix, restores a dead metric.
-2. Resolve `onUpdated` (Bug-2) — either it works or it doesn't exist.
-3. Decouple `AudioResponse` from prototype extensions (Bug-3) — removes a hidden cross-package load-order dependency.
+| 1 | **Monolithic `AudioAnalyser`** — node chain, metrics, BPM wiring and beat grid still live in one class; `features.ts` extraction was the first step. Candidate next split: beat grid + BPM wiring into `analyser/BeatTracker.ts` | 🟢 | M |
+| 2 | **Update contract vs. `@igrajs/body`** — audio deliberately keeps its own `setInterval` (owner decision: the analyser is not a renderer). If a shared contract is ever wanted, define an `Updatable` interface in core rather than forcing `Renderer` | 🟢 | M |
+| 3 | **Types scattered** — metric/option types live inside `.options.ts` and class files; consider `AudioAnalyser.types.ts` (body does this with `Observer`) | 🟢 | S |
+| 4 | **Naming** — `AudioPlugin.ts` vs body's `BodyRecognition.plugin.ts`: pick one convention across plugins | 🟢 | S |
+| 5 | **Undocumented perf caching** — `_closestFreqCache` for bin lookup is deliberate; comment it or it will look accidental | 🟢 | S |
+| 6 | **Beat-grid phase** — subdivisions are tempo-accurate but not phase-aligned to real beats; `realtime-bpm-analyzer` emits a `kick` event (`contextTime`, `strength`) that could anchor the grid to actual downbeats | 🟡 | M |

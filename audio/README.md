@@ -1,6 +1,6 @@
 # @igrajs/audio
 
-Audio-analysis plugin for **IGRAjs**. Turns a microphone or audio file into sketch-ready metrics: volume, frequency regions, drum detection, BPM-synchronized beats, waveform/spectrum data — plus helpers to map audio onto arrays of things and draw it all.
+Audio-analysis plugin for **IGRAjs**. Turns a microphone or audio file into sketch-ready metrics: volume, frequency regions, instrument bands with onset (hit) detection, realtime BPM with beat-grid flags, spectral features (brightness/flux/RMS), waveform/spectrum data — plus helpers to map audio onto arrays of things and draw it all.
 
 ## Install
 
@@ -39,10 +39,13 @@ export default sketch(
 | --- | --- |
 | `metrics.volume` | Overall loudness 0–1 (amplitude or average, configurable) |
 | `metrics.low / mid / high / lowNmid / midNhi / all` | Frequency-region energies |
-| `metrics.kick / snare / guitarLow…` | Drum-band detection |
-| `metrics.bpm` + beat flags (`eighth`…`octuple`) | Beat tracking via `web-audio-beat-detector` |
+| `metrics.kick / snare / hihat / bass / melody / presence` | Instrument band energies (0–1) |
+| `metrics.kickHit / snareHit / hihatHit` | Onset flags — 1 on the tick a hit lands (adaptive flux detection) |
+| `metrics.bpm` + beat flags (`eighth`…`octuple`) | Realtime BPM (`realtime-bpm-analyzer`) + drift-free beat grid |
+| `metrics.centroid / centroidHz / flux / rms` | Spectral brightness, transient energy, RMS loudness |
 | `waveformData` | Normalized time-domain samples |
 | `frequency.list / data / volume` | FFT bins, raw data, per-bin volume |
+| `onUpdated` | RxJS `Subject` emitting after every analysis tick |
 
 ## Mapping audio onto arrays
 
@@ -74,8 +77,9 @@ All options are live-tunable from the sketch pane (Tweakpane):
 
 - `binCount` — FFT size, 32–8192 (default 2048)
 - `interval` — analysis update rate in ms (default 50)
-- `detectBPMInterval` — BPM re-capture cadence (default 30 000)
+- `bpm` — toggle realtime BPM detection (default `true`)
 - `advanced` — smoothing, decibel range, high/low-pass frequency bounds, volume mode
+- `advanced.onset` — hit-detection tuning: `sensitivity`, `refractoryMs`, `minEnergy`
 - `mapping` — default `AudioMapping` options
 
 ## Development (this repo)
@@ -83,10 +87,11 @@ All options are live-tunable from the sketch pane (Tweakpane):
 ```bash
 pnpm run build   # SWC transpile to dist/ (no type checking)
 pnpm run watch   # tsc -w type-watch
+pnpm test        # vitest unit suite (DSP math, onset detection, mapping)
 ```
 
 ## Documentation
 
 - [AGENTS.md](AGENTS.md) — full architecture deep-dive
-- [IMPROVEMENTS.md](IMPROVEMENTS.md) — known bugs (incl. a dead drum metric) and improvement plan
+- [IMPROVEMENTS.md](IMPROVEMENTS.md) — findings log and remaining improvement plan
 - Core framework: [../core/README.md](../core/README.md)
