@@ -3,7 +3,7 @@ import { applyStyle, applyStrokeStyle, Style, StrokeStyle } from '@igrajs/core/a
 import { RenderContext } from '@igrajs/core/types/class/RenderContext.js';
 
 export class AudioDraw {
-  waveform(
+  static waveform(
     context: RenderContext,
     audio: AudioAnalyser,
     x: number,
