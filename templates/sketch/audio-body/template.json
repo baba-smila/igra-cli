@@ -1,8 +1,0 @@
-{
-  "label": "Audio + body",
-  "description": "A microphone- and camera-reactive sketch using both plugins.",
-  "dependencies": {
-    "@igrajs/audio": "^{{coreVersion}}",
-    "@igrajs/body": "^{{coreVersion}}"
-  }
-}
