@@ -105,7 +105,7 @@ globalThis.fetch = async (input) => {
   const url = new URL(String(input));
   if (url.hostname === 'registry.npmjs.org') return Response.json({version:'1.3.7'});
   if (url.hostname === 'api.github.com') return Response.json({tree:Object.keys(files).map(path => ({path,type:'blob'}))});
-  const path = decodeURIComponent(url.pathname.slice('/baba-smila/igrajs/main/'.length));
+  const path = decodeURIComponent(url.pathname.slice('/baba-smila/igra-templates/main/'.length));
   if (url.hostname !== 'raw.githubusercontent.com' || !(path in files)) throw new Error('Unexpected request: ' + url);
   return new Response(files[path]);
 };

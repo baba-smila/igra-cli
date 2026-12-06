@@ -3,6 +3,9 @@
   "version": "1.3.7",
   "description": "Global launcher and project generator for IGRAjs.",
   "license": "MIT",
+  "repository": "https://github.com/baba-smila/igra-cli",
+  "homepage": "https://github.com/baba-smila/igra-cli",
+  "bugs": "https://github.com/baba-smila/igra-cli/issues",
   "type": "module",
   "bin": {
     "igra": "./bin/igra.js"
