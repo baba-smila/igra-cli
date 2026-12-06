@@ -62,7 +62,7 @@ test('packed CLI and initializer work outside the workspace with project-local c
     'bin',
     'igra.js',
   );
-  assert.match(run(process.execPath, [globalEntry, '--version'], { cwd: root }).stdout, /^1\.3\.7/);
+  assert.match(run(process.execPath, [globalEntry, '--version'], { cwd: root }).stdout, /^1\.0\.0-alpha\.0/);
   const wrapperPack = run(npm, ['pack', '--json', '--pack-destination', root], {
     cwd: join(repo, 'create-igra'),
   });
@@ -87,7 +87,7 @@ test('packed CLI and initializer work outside the workspace with project-local c
   );
   const cli = join(host, 'node_modules', '@igrajs', 'cli', 'bin', 'igra.js');
   const create = join(host, 'node_modules', '@igrajs', 'cli', 'bin', 'create.js');
-  assert.match(run(process.execPath, [cli, '--version'], { cwd: root }).stdout, /^1\.3\.7/);
+  assert.match(run(process.execPath, [cli, '--version'], { cwd: root }).stdout, /^1\.0\.0-alpha\.0/);
 
   const files = await collect(join(repo, 'templates'), 'templates');
   const preload = join(root, 'fetch.mjs');
@@ -103,7 +103,12 @@ if (process.env.IGRA_TEST_INCOMPATIBLE) {
 }
 globalThis.fetch = async (input) => {
   const url = new URL(String(input));
-  if (url.hostname === 'registry.npmjs.org') return Response.json({version:'1.3.7'});
+  if (url.hostname === 'registry.npmjs.org') {
+    if (!url.pathname.endsWith('/next')) {
+      throw new Error('Expected next dist-tag lookup, got ' + url);
+    }
+    return Response.json({version:'1.0.0-alpha.0'});
+  }
   if (url.hostname === 'api.github.com') return Response.json({tree:Object.keys(files).map(path => ({path,type:'blob'}))});
   const path = decodeURIComponent(url.pathname.slice('/baba-smila/igra-templates/main/'.length));
   if (url.hostname !== 'raw.githubusercontent.com' || !(path in files)) throw new Error('Unexpected request: ' + url);
@@ -123,8 +128,8 @@ globalThis.fetch = async (input) => {
   assert.match(created.stderr, /compatibility.*unknown/);
   const project = join(root, 'art');
   const manifest = JSON.parse(await readFile(join(project, 'package.json'), 'utf8'));
-  assert.equal(manifest.dependencies['@igrajs/core'], '^1.3.7');
-  assert.equal(manifest.devDependencies['@igrajs/cli'], 'latest');
+  assert.equal(manifest.dependencies['@igrajs/core'], '^1.0.0-alpha.0');
+  assert.equal(manifest.devDependencies['@igrajs/cli'], 'next');
   assert.match(
     await readFile(join(project, 'src', 'sketches', 'main', 'main.js'), 'utf8'),
     /sketch\(/,
@@ -156,7 +161,7 @@ globalThis.fetch = async (input) => {
     join(fakeCore, 'package.json'),
     JSON.stringify({
       name: '@igrajs/core',
-      version: '1.3.7',
+      version: '1.0.0-alpha.0',
       type: 'module',
       exports: './index.js',
       bin: { igra: './bin/run.js' },

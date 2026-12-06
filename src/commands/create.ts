@@ -94,7 +94,7 @@ export async function createProject(
   const coreVersion = await latestCoreVersion();
   if (!supportsCore(coreVersion)) {
     throw new Error(
-      `The latest @igrajs/core ${coreVersion} is not compatible with this CLI. Update the CLI before creating a project.`,
+      `The next-tagged @igrajs/core ${coreVersion} release is not compatible with this CLI. Update the CLI before creating a project.`,
     );
   }
   warnTemplateCompatibility(sketchTemplate, coreVersion);
@@ -428,11 +428,11 @@ async function shouldInstall(installFlag: boolean | undefined): Promise<boolean>
 }
 
 async function latestCoreVersion(): Promise<string> {
-  const response = await fetch('https://registry.npmjs.org/@igrajs%2fcore/latest', {
+  const response = await fetch('https://registry.npmjs.org/@igrajs%2fcore/next', {
     signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) {
-    throw new Error(`Cannot find the latest @igrajs/core release on npm (${response.status}).`);
+    throw new Error(`Cannot find the next-tagged @igrajs/core release on npm (${response.status}).`);
   }
   const data: unknown = await response.json();
   if (

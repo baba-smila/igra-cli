@@ -4,7 +4,7 @@ The IGRA command creates projects and sketches and launches the version of
 the IGRA tooling installed in the current project.
 
 ```bash
-npm install -g @igrajs/cli
+npm install -g @igrajs/cli@next
 igra create project my-art
 cd my-art
 igra dev
@@ -15,12 +15,12 @@ igra build
 Alternatively, create a project without a global install:
 
 ```bash
-npm create igra@latest my-art
+npm create igra@next my-art
 ```
 
 Project creation fetches the latest templates from GitHub and selects the
-latest published `@igrajs/core`. Dependencies are installed by default; use
-`--no-install` to skip installation. Supported creation options include
+`next`-tagged `@igrajs/core` prerelease. Dependencies are installed by default;
+use `--no-install` to skip installation. Supported creation options include
 `--language js|ts`, `--template <id>`, and
 `--ide vscode|cursor|windsurf|jetbrains|none`. Node.js 20.19+ in the 20.x
 series, or 22.12 and later, is required.
@@ -29,7 +29,7 @@ The launcher finds the nearest project declaring `@igrajs/core`, installs
 missing dependencies, and runs its core's CLI. Installation uses the project's
 `packageManager` or lockfile, falling back to npm. Conflicting package-manager
 metadata is rejected. Existing lockfiles may be updated.
-This launcher accepts core versions `>=1.3.7 <2.0.0`; unsupported versions
+This launcher accepts core versions `>=1.0.0-alpha.0 <2.0.0`; unsupported versions
 fail explicitly rather than falling back to another core.
 
 pnpm 12 may require explicit approval of native dependency build scripts. If
